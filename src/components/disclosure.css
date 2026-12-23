@@ -78,6 +78,7 @@
 /* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */
 .dads-disclosure::details-content {
   display: grid;
+  overflow: clip;
   grid-template-rows: 0fr;
   transition:
     grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
@@ -88,9 +89,27 @@
   grid-template-rows: 1fr;
 }
 
+/*
+ * Safariは閉じ始めた瞬間に中身の計算を止めるため、高さが途中で飛ぶ。
+ * 中身を残したまま visibility で隠して避ける。Chromeでは、閉じた中身も
+ * ページ内検索で見つかるように、上の content-visibility のまま使う
+ */
+@supports not (interpolate-size: allow-keywords) {
+  .dads-disclosure::details-content {
+    content-visibility: visible;
+    visibility: hidden;
+    transition:
+      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
+      visibility calc(var(--lav-duration-slow) * 0.7);
+  }
+
+  .dads-disclosure[open]::details-content {
+    visibility: visible;
+  }
+}
+
 .dads-disclosure__content {
   position: relative;
-  overflow: hidden;
   min-height: 0;
   margin: 0;
   padding: 0 0.25rem 0 2rem;
