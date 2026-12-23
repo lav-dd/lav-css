@@ -99,36 +99,62 @@ const copyCode = async (button) => {
   button.timer = setTimeout(() => setText(button, label, "コピー"), 1600);
 };
 
+/* ---- 目次 ---- */
+
+const side = $("#side");
+const menu = $(".menu");
+menu.addEventListener("click", () => {
+  const on = menu.ariaExpanded !== "true";
+  menu.ariaExpanded = String(on);
+  side.classList.toggle("is-shown", on);
+});
+/* 左の目次で、今のページが見える位置までスクロールしておく */
+const current = $("[aria-current]", side);
+if (current.offsetTop > side.clientHeight - 80) side.scrollTop = current.offsetTop - side.clientHeight / 2;
+
+/* 右の目次で、読んでいる区画に印を付ける */
+const tocLinks = $$(".toc a");
+if (tocLinks.length) {
+  const secs = tocLinks.map((a) => $(a.hash));
+  const mark = () => {
+    const end = scrollY + innerHeight >= root.scrollHeight - 4;
+    const at = end ? secs.length - 1 : secs.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.35);
+    tocLinks.forEach((a, i) => (i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  };
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+}
+
 /* ---- 一覧 ---- */
 
 const startIndex = () => {
-  const grid = $(".grid");
+  const grid = $(".list");
+  const groups = $$(".group", grid);
   const tiles = $$(".tile", grid);
   const search = $("#q");
   const auto = $("#auto");
 
-  /* 絞り込み。残ったタイルが、元の場所から滑って移る */
+  /* 絞り込み。残った行が、元の場所から滑って移る */
   const filter = () => {
-    const cat = $('[name="cat"]:checked').value;
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     const before = new Map(tiles.filter((t) => !t.hidden).map((t) => [t, [t.offsetLeft, t.offsetTop]]));
     const height = grid.offsetHeight;
-    for (const t of tiles) t.hidden = !((!cat || t.dataset.cat === cat) && words.every((w) => t.dataset.words.includes(w)));
+    for (const t of tiles) t.hidden = !words.every((w) => t.dataset.words.includes(w));
+    for (const g of groups) g.hidden = !$(".tile:not([hidden])", g);
     const shown = tiles.filter((t) => !t.hidden);
     $(".none").textContent = shown.length ? "" : "該当するコンポーネントはありません。";
     if (still.matches) return;
-    /* 下の区画も一緒に滑らせる。高さを動かすとタイルが伸びるので、余白で動かす */
+    /* 下の区画も一緒に滑らせる。余白で動かす */
     grid.animate({ marginBottom: [`${height - grid.offsetHeight}px`, "0px"] }, timing("out"));
     for (const t of shown) {
       const from = before.get(t);
-      if (!from) t.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }], timing("out"));
+      if (!from) t.animate([{ opacity: 0 }, { opacity: 1 }], timing("out"));
       else if (from[0] !== t.offsetLeft || from[1] !== t.offsetTop)
         t.animate([{ translate: `${from[0] - t.offsetLeft}px ${from[1] - t.offsetTop}px` }, { translate: "0 0" }], timing("spring"));
     }
   };
   search.addEventListener("input", filter);
-  for (const input of $$('[name="cat"]')) input.addEventListener("change", filter);
-  if (search.value || !$('[name="cat"][value=""]').checked) filter();
+  if (search.value) filter();
 
   /* 自動再生 */
   let timer = 0;
@@ -293,7 +319,7 @@ const startComponent = (component) => {
   /* 見本と設定 */
   const panel = $(".panel");
   const sample = $(".plate .sample");
-  const code = $(".stage code");
+  const code = $(".stage .code code");
   let html = component.render(defaults(component));
   /* 見本の前後の改行を外して、patch の数え方を揃える */
   sample.replaceChildren(document.importNode(parse(html), true));
@@ -345,7 +371,7 @@ const startComponent = (component) => {
       await wait(ms + 700);
       first.click();
     },
-    /* カードの中では transform が付くので、上の見本のダイアログを開く */
+    /* 上の見本のダイアログを開く */
     async modal(el, ms) {
       const dialog = $(".plate dialog");
       dialog.classList.toggle("is-slow", isOn(slow));
@@ -382,9 +408,9 @@ const startComponent = (component) => {
     for (const el of [dot, $("circle", dot)]) for (const a of el.getAnimations()) a.cancel();
     delete card.dataset.busy;
   };
-  for (const card of $$(".motion")) card.addEventListener("click", (e) => e.isTrusted && !e.target.closest(".sample") && playCard(card));
+  for (const card of $$(".motion")) $(".motion-text .dads-button", card).addEventListener("click", (e) => e.isTrusted && playCard(card));
 };
 
 const { page } = document.body.dataset;
 if (page === "index") startIndex();
-else startComponent(components.find((c) => c.id === page));
+else if (page !== "start") startComponent(components.find((c) => c.id === page));

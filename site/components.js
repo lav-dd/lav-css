@@ -641,8 +641,7 @@ export const components = [
     cls: "dads-button",
     cat: "操作",
     lead: "保存や送信などの操作に使います。ページ遷移にはリンクを使ってください。",
-    span: "w2",
-    tile: () => '<button class="dads-button" type="button" data-type="outline" data-size="lg">保存する</button>',
+    tile: () => '<button class="dads-button" type="button" data-type="solid-fill" data-size="lg">保存する</button>',
     controls: [
       seg("type", "種類", ["solid-fill", "outline", "text"], "solid-fill"),
       seg("size", "サイズ", ["lg", "md", "sm", "xs"], "lg"),
@@ -687,7 +686,6 @@ export const components = [
     cat: "選択",
     words: "トグル 切り替え",
     lead: "押すとすぐに反映される設定に使います。オン・オフ用と、2つのモードの切り替え用があります。",
-    span: "w2",
     tile: () => `${switchOnOff({ id: "t-switch", on: true, extra: ' aria-label="通知"' })}\n${switchMode({})}`,
     controls: [
       seg("kind", "種類", [["on-off", "オン・オフ"], ["mode", "モード"]], "on-off"),
@@ -741,7 +739,6 @@ export const components = [
       { title: "エラー", html: group({ id: "agree", label: "利用規約", mark: required, error: "＊同意が必要です。", items: [checkbox({ label: "利用規約に同意する", error: true })] }) },
       {
         title: "一部だけ選んだ状態",
-        wide: true,
         html: `<div id="days">
   ${indent(checkbox({ label: "平日すべて", extra: " data-all" }), 2)}
   ${indent(["月曜日", "火曜日", "水曜日"].map((label, i) => checkbox({ label, on: i === 1 })).join("\n"), 2)}
@@ -777,7 +774,6 @@ update();`,
     short: "dads-card-example-*",
     cat: "表示",
     lead: "一覧の1件分をまとめる枠です。DADSに共通のクラスはなく、作例ごとのクラスを使います。",
-    span: "h2",
     tile: () => cards[1](),
     controls: [seg("example", "作例", ["1", "2", "3", "4", "5", "6"], "1")],
     render: (s, id = "") => cards[s.example](id),
@@ -789,7 +785,6 @@ update();`,
     examples: [
       {
         title: "並べる",
-        wide: true,
         html: `<ul class="dads-card-example-1-list">
 ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たんばらラベンダーパーク|群馬県。7月中旬から咲きます。", "河口湖のラベンダー|山梨県。6月下旬から咲きます。"].map((row) => {
   const [title, body] = row.split("|");
@@ -839,7 +834,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "表示",
     words: "通知 お知らせ アラート",
     lead: "処理の結果やエラー、お知らせをページの中に出します。",
-    span: "w2",
     tile: () => banner({ id: "t-banner" }),
     controls: [
       pick("type", "種類", Object.keys(bannerTypes), "success"),
@@ -905,7 +899,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "入力",
     words: "複数行 文字数 カウンター フォーム",
     lead: "複数行の文章を入力する欄です。文字数カウンターを付けられます。",
-    span: "w2",
     tile: () => field({ id: "t-memo", label: "お問い合わせ内容", control: textarea({ id: "t-memo", max: 30 }).replace('rows="4"', 'rows="2"') }),
     controls: [seg("state", "状態", states, ""), toggle("counter", "文字数カウンター", true)],
     render: (s, id = "") =>
@@ -990,7 +983,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "入力",
     words: "ラベル 必須 任意 エラー フォーム",
     lead: "入力欄に、ラベル、必須の表示、補足、エラーを付けます。",
-    span: "w2",
     tile: () => field({ id: "t-zip", label: "郵便番号", mark: required, support: "ハイフンなしの7桁", control: textInput({ id: "t-zip", extra: ' inputmode="numeric" autocomplete="off" aria-describedby="t-zip-support"' }) }),
     controls: [
       seg("size", "サイズ", sizes, "md"),
@@ -1029,7 +1021,7 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       { name: "ホバー", dur: ["base", 1.6], ease: "out", note: "2pxの下線が左から引かれる", play: "hover" },
       { name: "アイコン", dur: ["slow", 1], ease: "spring", note: "右上に2px動く", play: "hover", state: { tab: true } },
     ],
-    examples: [{ title: "文の中で使う", wide: true, html: '<p>退会の手続きは、<a class="dads-link" href="#">アカウントの設定</a>から行えます。データは30日後に消えます。</p>' }],
+    examples: [{ title: "文の中で使う", html: '<p>退会の手続きは、<a class="dads-link" href="#">アカウントの設定</a>から行えます。データは30日後に消えます。</p>' }],
     attrs: [
       ["class", ["dads-link"], "必須。href のないaタグには効かない"],
       ["dads-link__icon", [], "新しいタブで開くアイコンに付けるクラス"],
@@ -1042,7 +1034,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "表示",
     words: "タイトル",
     lead: "大きさは10段階です。左の印と、下線を付けられます。",
-    span: "w2",
     tile: () => heading({ size: "36", chip: true, text: "お知らせ" }),
     controls: [
       pick("size", "サイズ", ["64", "57", "45", "36", "32", "28", "24", "20", "18", "16"], "36"),
@@ -1058,7 +1049,7 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       { name: "下線", dur: ["slow", 1.4], ease: "out", note: "左から56px引かれる", play: "replay", state: { chip: false, rule: "6" } },
     ],
     examples: [
-      { title: "サイズ", wide: true, html: ["45", "36", "28", "20", "16"].map((size) => heading({ size, text: `${size}px　お知らせ` })).join("\n") },
+      { title: "サイズ", html: ["45", "36", "28", "20", "16"].map((size) => heading({ size, text: `${size}px　お知らせ` })).join("\n") },
       { title: "下線", html: ["8", "4"].map((rule) => heading({ size: "28", rule, text: "お知らせ" })).join("\n") },
       { title: "上の小さい文字", html: heading({ size: "28", chip: true, shoulder: true, text: "お知らせ" }) },
     ],
@@ -1077,7 +1068,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "表示",
     words: "開閉 折りたたみ よくある質問 faq details",
     lead: "見出しを押すと中身が開きます。よくある質問のように、同じ形の項目が並ぶところに使います。",
-    span: "w2",
     tile: () => accordion({ ...question, open: true }),
     controls: [toggle("open", "最初から開く"), toggle("back", "「先頭に戻る」リンク")],
     render: (s, id = "") => accordion({ ...question, ...s, id: `${id}question` }),
@@ -1193,7 +1183,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "表示",
     words: "一覧 ファイル 行",
     lead: "ファイルやページなどを、1行に1件ずつ並べます。行を押せるようにしたり、チェックボックスを付けたりできます。",
-    span: "w2",
     tile: () => resource({ ...files[0], id: "t-file" }),
     controls: [
       seg("style", "スタイル", ["list", "frame"], "frame"),
@@ -1309,7 +1298,6 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     cat: "表示",
     words: "データテーブル 表 並べ替え ソート",
     lead: "項目の多いデータを、行と列に並べます。幅が足りないときは横にスクロールします。",
-    span: "w2",
     tile: () => table({ id: "t-table", dense: true, hover: true, date: false }),
     controls: [
       seg("size", "行の高さ", [["", "標準"], ["dense", "dense"]], ""),
@@ -1375,7 +1363,6 @@ for (const button of dialog.querySelectorAll('[command="close"]')) button.addEve
       },
       {
         title: "開いている間、後ろのページを固定する",
-        wide: true,
         code: "html {\n  scrollbar-gutter: stable;\n}\nhtml:has(:modal) {\n  overflow: clip;\n  scrollbar-gutter: auto;\n}\nbody:has(:modal) {\n  overflow: auto;\n  scrollbar-gutter: stable;\n}",
         note: "このCSSは lav.css に入っていないので、使う側で足します。",
       },

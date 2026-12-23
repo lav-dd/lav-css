@@ -96,8 +96,18 @@ const copyButton = (type = "outline") =>
 const codeBox = (code, html = highlight(code)) =>
   `<div class="code"><pre tabindex="0" role="region" aria-label="コード"><code>${html}</code></pre>${copyButton()}</div>`;
 
+/* 左の目次と一覧は、種類ごとにこの順で並べる */
+const cats = ["操作", "選択", "入力", "表示"].map((name) => ({ name, items: components.filter((c) => c.cat === name) }));
+const ordered = cats.flatMap((cat) => cat.items);
+
+const sideLink = (href, name, on) => `<li><a href="${href}"${on ? ' aria-current="page"' : ""}>${name}</a></li>`;
+const sideNav = (id) => `<nav id="side" class="side" aria-label="サイト"><div>
+<ul>${sideLink("start.html", "使い方", id === "start")}${sideLink("index.html", "コンポーネント一覧", id === "index")}<li class="small-only"><a href="https://github.com/lav-dd/lav-css">GitHub</a></li></ul>
+${cats.map((cat) => `<h2>${cat.name}</h2>\n<ul>${cat.items.map((c) => sideLink(`${c.id}.html`, c.name, id === c.id)).join("")}</ul>`).join("\n")}
+</div></nav>`;
+
 /* @view-transition は、CSSファイルの読み込みを待つと間に合わないことがあるので、HTMLに直接書く */
-const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html>
+const page = ({ title, description, id, body, toc = "", scripts = "" }) => `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -120,12 +130,19 @@ ${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab",
 </head>
 <body data-page="${id}">
 <a class="skip" href="#main">本文へ移動</a>
-<header class="wrap bar">
+<header class="bar"><div class="wrap">
 <a class="logo" href="index.html">${logo}lav</a>
-<nav aria-label="サイト"><a href="${id === "index" ? "#start" : "index.html"}">${id === "index" ? "使い方" : "一覧"}</a><a href="https://github.com/lav-dd/lav-css">GitHub</a></nav>
+<a class="repo" href="https://github.com/lav-dd/lav-css">GitHub</a>
 ${labelled("dark", "ダーク")}
-</header>
+<button class="dads-button menu" type="button" data-type="outline" data-size="sm" aria-expanded="false" aria-controls="side">メニュー</button>
+</div></header>
+<div class="wrap layout">
+${sideNav(id)}
+<main id="main">
 ${body}
+</main>
+${toc}
+</div>
 <footer class="wrap foot"><p>個人制作です。デジタル庁の公式プロジェクトではありません。</p><p>MIT License　© 2026 tommykey0925</p></footer>
 ${scripts}</body>
 </html>
@@ -133,43 +150,43 @@ ${scripts}</body>
 
 /* ---- 一覧 ---- */
 
-const tile = (c, i) => `<section class="tile ${c.span ?? ""}" style="--i: ${i}; view-transition-name: tile-${c.id}" data-tile="${c.id}" data-cat="${c.cat}" data-words="${esc(`${c.name} ${c.cls} ${c.words ?? ""}`.toLowerCase())}">
-<div class="demo">
+const tile = (c) => `<section class="tile" data-tile="${c.id}" data-words="${esc(`${c.name} ${c.cls} ${c.words ?? ""}`.toLowerCase())}">
+<div class="name"><h3><a href="${c.id}.html">${c.name}</a></h3><code>${c.short ?? c.cls}</code><p>${c.lead}</p></div>
+<div class="demo" style="view-transition-name: tile-${c.id}">
 ${c.tile()}
 </div>
-<div class="name"><h2><a href="${c.id}.html">${c.name}</a></h2><code>${c.short ?? c.cls}</code><a class="go" href="${c.id}.html" tabindex="-1" aria-hidden="true">${arrow()}</a></div>
 </section>`;
-
-const start = `<link rel="stylesheet" href="src/fonts.css">
-<link rel="stylesheet" href="src/lav.css">
-
-<button class="dads-button" type="button"
-  data-type="solid-fill" data-size="md">保存する</button>`;
 
 const index = page({
   title: "lav コンポーネント一覧",
   description: "デジタル庁デザインシステム（DADS）とクラス名が同じ、紫色のデザインシステム「lav」のコンポーネント一覧。",
   id: "index",
-  body: `<main id="main" class="wrap">
-<div class="lead">
-<div><h1>コンポーネント</h1><p>デジタル庁デザインシステム（DADS）とクラス名が同じ、紫色のデザインシステムです。</p></div>
-<div class="search dads-input-text">${arrow("M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4")}<input id="q" class="dads-input-text__input" type="search" data-size="lg" aria-label="コンポーネントを検索" placeholder="名前・クラス名で検索" autocomplete="off"></div>
-</div>
+  body: `<div class="title"><h1>コンポーネント</h1><p>デジタル庁デザインシステム（DADS）とクラス名が同じ、紫色のデザインシステムです。</p></div>
 <div class="tools">
-<fieldset class="cats"><legend class="dads-u-visually-hidden">種類で絞り込む</legend>${["すべて", "操作", "選択", "入力", "表示"].map((cat, i) => `<label><input type="radio" name="cat" value="${i ? cat : ""}"${i ? "" : " checked"}><span>${cat}</span></label>`).join("")}</fieldset>
+<div class="search dads-input-text">${arrow("M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4")}<input id="q" class="dads-input-text__input" type="search" data-size="md" aria-label="コンポーネントを検索" placeholder="名前・クラス名で検索" autocomplete="off"></div>
 ${labelled("auto", "自動再生")}
 </div>
-<div class="grid">
-${components.map(tile).join("\n")}
+<div class="list">
+${cats.map((cat) => `<section class="group">\n<h2>${cat.name}</h2>\n${cat.items.map(tile).join("\n")}\n</section>`).join("\n")}
 </div>
 <p class="none" role="status"></p>
-${components.flatMap((c) => c.outside?.() ?? []).join("\n")}
-</main>
-<section id="start" class="start"><div class="wrap">
-<div><h2>使い方</h2><p>srcフォルダーを自分のプロジェクトに置いて、2つのCSSを読み込みます。HTMLは、DADSのHTML版と同じクラス名と属性で書きます。対応済みのコンポーネントなら、DADS用に書いたHTMLもそのまま使えます。</p></div>
-${codeBox(start)}
-</div></section>`,
+${components.flatMap((c) => c.outside?.() ?? []).join("\n")}`,
 });
+
+/* ---- 使い方 ---- */
+
+const start = page({
+  title: "使い方 | lav",
+  description: "lavのCSSを読み込む方法。",
+  id: "start",
+  body: `<div class="title"><h1>使い方</h1><p>srcフォルダーを自分のプロジェクトに置いて、2つのCSSを読み込みます。</p></div>
+${codeBox(`<link rel="stylesheet" href="src/fonts.css">
+<link rel="stylesheet" href="src/lav.css">`)}
+<p>HTMLは、DADSのHTML版と同じクラス名と属性で書きます。対応済みのコンポーネントなら、DADS用に書いたHTMLもそのまま使えます。</p>
+${codeBox(`<button class="dads-button" type="button"
+  data-type="solid-fill" data-size="md">保存する</button>`)}`,
+});
+
 
 /* ---- 部品のページ ---- */
 
@@ -188,19 +205,18 @@ const motionCard = (c, m, i) => {
   const path = curve(ease).map(([x, y]) => `${(8 + x * 264).toFixed(1)} ${(104 - y * 70).toFixed(1)}`).join("L");
   const ms = duration(m.dur);
   return `<li class="motion" data-play="${m.play}" data-on="${esc(m.on ?? "")}" data-ms="${ms}" data-ease="${ease}">
-<div class="motion-head"><h3>${m.name}</h3><b>${ms}ms</b></div>
+<div class="motion-text"><h3>${m.name}</h3><p>${m.note}</p>
+<div class="motion-time"><svg class="curve" viewBox="0 0 280 120" aria-hidden="true"><path class="guide" d="M8 34H272M8 104H272"/><path class="line" d="M${path}"/><g><circle cx="8" cy="104" r="9"/></g></svg><span>${ms}ms</span></div>
+<button class="dads-button" type="button" data-type="outline" data-size="sm">再生<span class="dads-u-visually-hidden">（${m.name}）</span></button></div>
 <div class="sample" inert>
 ${c.render({ ...defaults(c), ...m.state }, `m${i}-`)}
 </div>
-<svg class="curve" viewBox="0 0 280 120" aria-hidden="true"><path class="guide" d="M8 34H272M8 104H272"/><path class="line" d="M${path}"/><g><circle cx="8" cy="104" r="8"/></g></svg>
-<p>${m.note}</p>
-<button class="dads-button" type="button" data-type="outline" data-size="sm">再生<span class="dads-u-visually-hidden">（${m.name}）</span></button>
 </li>`;
 };
 
-const example = (e) => `<li class="example${e.wide ? " wide" : ""}">
+const example = (e) => `<li class="example">
 <h3>${e.title}</h3>
-${e.html ? `<div class="sample">\n${e.html}\n</div>\n` : ""}${e.note ? `<p class="note">${e.note}</p>\n` : ""}<details><summary>コード</summary>${codeBox((e.code ?? e.html) + (e.script ? `\n\n<script type="module">\n${e.script.replace(/^(?=.)/gm, "  ")}\n</script>` : ""))}</details>
+${e.note ? `<p class="note">${e.note}</p>\n` : ""}${e.html ? `<div class="sample">\n${e.html}\n</div>\n` : ""}<details><summary>コード</summary>${codeBox((e.code ?? e.html) + (e.script ? `\n\n<script type="module">\n${e.script.replace(/^(?=.)/gm, "  ")}\n</script>` : ""))}</details>
 </li>`;
 
 const attribute = ([name, values, note]) =>
@@ -209,52 +225,50 @@ const attribute = ([name, values, note]) =>
 const near = (c, label, d) => (c ? `<a href="${c.id}.html">${label === "前" ? arrow(d) : ""}<span><small>${label}</small>${c.name}</span>${label === "次" ? arrow(d) : ""}</a>` : "<span></span>");
 
 const componentPage = (c, i) => {
-  const state = defaults(c);
-  const html = c.render(state);
+  const html = c.render(defaults(c));
+  const sections = [
+    c.motion.length && {
+      id: "motion",
+      name: "アニメーション",
+      body: `<div class="sec-head"><p>OSの「視差効果を減らす」がオンの環境では再生しません。</p>${labelled("slow", "スロー再生")}</div>
+<ul class="motions">
+${c.motion.map((m, n) => motionCard(c, m, n)).join("\n")}
+</ul>`,
+    },
+    { id: "examples", name: "使用例", body: `<ul class="examples">\n${c.examples.map(example).join("\n")}\n</ul>` },
+    {
+      id: "attrs",
+      name: "属性とクラス",
+      body: `<table class="attrs"><thead><tr><th scope="col">名前</th><th scope="col">値</th><th scope="col">説明</th></tr></thead><tbody>
+${c.attrs.map(attribute).join("\n")}
+</tbody></table>`,
+    },
+    c.scripts && {
+      id: "js",
+      name: "JavaScript",
+      body: `<p>${c.scriptNote ?? "動かすには、CSSのほかに次のファイルを読み込みます。"}</p>
+${codeBox(c.scripts.map((name) => `<script type="module" src="src/components/${name}"></script>`).join("\n"))}`,
+    },
+  ].filter(Boolean);
   return page({
     title: `${c.name} | lav`,
     description: `${c.name}（${c.cls}）。${c.lead}`,
     id: c.id,
     scripts: c.examples.filter((e) => e.script).map((e) => `<script type="module">\n${e.script}\n</script>\n`).join(""),
-    body: `<main id="main" class="wrap">
-<div class="title"><h1>${c.name}</h1><code>${c.cls}</code><p>${c.lead}</p></div>
-<div class="cols">
-<div class="stage" style="view-transition-name: tile-${c.id}">
-<div class="plate"><div class="sample">
+    toc: `<nav class="toc" aria-label="このページの内容"><h2>このページの内容</h2>
+<ul>${sections.map((s) => `<li><a href="#${s.id}">${s.name}</a></li>`).join("")}</ul></nav>`,
+    body: `<div class="title"><h1>${c.name}</h1><code>${c.cls}</code><p>${c.lead}</p></div>
+<div class="stage">
+<div class="plate" style="view-transition-name: tile-${c.id}"><div class="sample">
 ${html}
 </div></div>
-${codeBox(html)}
-</div>
 <form class="panel" aria-label="見本の設定">
 ${c.controls.map(control).join("\n")}
 </form>
+${codeBox(html)}
 </div>
-${
-  c.motion.length
-    ? `<section class="sec"><div class="sec-head"><div><h2>アニメーション</h2><p>カードを押すと再生します。</p></div>${labelled("slow", "スロー再生")}</div>
-<ul class="motions">
-${c.motion.map((m, n) => motionCard(c, m, n)).join("\n")}
-</ul>
-<p class="note">OSの「視差効果を減らす」がオンの環境では再生しません。</p></section>`
-    : ""
-}
-<section class="sec"><h2>使用例</h2>
-<ul class="examples">
-${c.examples.map(example).join("\n")}
-</ul></section>
-<section class="sec"><h2>属性とクラス</h2>
-<table class="attrs"><thead><tr><th scope="col">名前</th><th scope="col">値</th><th scope="col">説明</th></tr></thead><tbody>
-${c.attrs.map(attribute).join("\n")}
-</tbody></table></section>
-${
-  c.scripts
-    ? `<section class="sec"><h2>JavaScript</h2>
-<p>${c.scriptNote ?? "動かすには、CSSのほかに次のファイルを読み込みます。"}</p>
-<div class="wide-code">${codeBox(c.scripts.map((name) => `<script type="module" src="src/components/${name}"></script>`).join("\n"))}</div></section>`
-    : ""
-}
-<nav class="near" aria-label="前後のコンポーネント">${near(components[i - 1], "前", "M19 12H5M11 6l-6 6 6 6")}${near(components[i + 1], "次")}</nav>
-</main>`,
+${sections.map((s) => `<section class="sec" id="${s.id}"><h2>${s.name}</h2>\n${s.body}</section>`).join("\n")}
+<nav class="near" aria-label="前後のコンポーネント">${near(ordered[i - 1], "前", "M19 12H5M11 6l-6 6 6 6")}${near(ordered[i + 1], "次")}</nav>`,
   });
 };
 
@@ -267,5 +281,6 @@ for (const name of ["images", "site.css", "site.js", "components.js", "favicon.s
   cpSync(join(here, name), join(dist, name), { recursive: true });
 writeFileSync(join(dist, "states.css"), statesCss());
 writeFileSync(join(dist, "index.html"), index);
-components.forEach((c, i) => writeFileSync(join(dist, `${c.id}.html`), componentPage(c, i)));
-console.log(`site/dist に ${components.length + 1} ページを書き出しました`);
+writeFileSync(join(dist, "start.html"), start);
+ordered.forEach((c, i) => writeFileSync(join(dist, `${c.id}.html`), componentPage(c, i)));
+console.log(`site/dist に ${components.length + 2} ページを書き出しました`);
