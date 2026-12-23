@@ -31,24 +31,30 @@
 | パンくずリスト | `breadcrumb.css` | `dads-breadcrumb` |
 | アコーディオン | `accordion.css` | `dads-accordion` |
 | ディスクロージャー | `disclosure.css` | `dads-disclosure` |
+| 注釈ブロック | `notice-block.css` | `dads-notice-block` |
+| リソースリスト | `resource-list.css` | `dads-resource-list` |
+| コンボボックス | `combobox-select.css` | `dads-combobox-select` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の3つは、DADSのスクリプトをそのまま入れています。使うものだけ読み込みます。
+次の4つは、DADSのスクリプトをそのまま入れています。使うものだけ読み込みます。
 
 | ファイル | 用途 |
 |---|---|
 | `switch-on-off.js` | スイッチ（オン・オフ）を動かす |
 | `switch-mode.js` | スイッチ（モードの切り替え）を動かす |
 | `textarea-counter.js` | 複数行の入力欄の文字数を数える |
+| `combobox-select.js` | コンボボックスを開き、選択肢を絞り込む |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
 ```
 
 お知らせ枠の「閉じる」には、lavのスクリプト `notification-banner.js` を使います。読み込むだけで、枠の高さが縮み、下の内容がなめらかに上がります。自分のコードから閉じるときは、`closeNotificationBanner(枠の要素)` を呼びます。スクリプトなしで枠に `hidden` を付けたときは、枠が薄くなって消えるだけです。
+
+注釈ブロックの `data-color="light-blue"` は、lavでは紫で表示します。
 
 アコーディオンとディスクロージャーは `<details>` なので、スクリプトは要りません。開閉の動きは `::details-content` で付けています。対応していないブラウザでは、動きなしで開閉します。
 

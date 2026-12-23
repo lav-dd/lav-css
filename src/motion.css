@@ -28,6 +28,12 @@
   }
 }
 
+@keyframes lav-grow-y {
+  from {
+    scale: 1 calc(1 - var(--lav-motion));
+  }
+}
+
 @keyframes lav-shake {
   20% {
     translate: calc(-7px * var(--lav-motion)) 0;
