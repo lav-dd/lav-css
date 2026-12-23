@@ -28,6 +28,7 @@
   min-width: 0;
   width: 352px;
   max-width: 100%;
+  color: var(--lav-color-text);
   font-family: var(--font-family-sans);
   text-decoration: none;
   overflow-wrap: anywhere;
