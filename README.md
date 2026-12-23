@@ -48,7 +48,7 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 <script type="module" src="src/components/switch-on-off.js"></script>
 ```
 
-お知らせ枠の「閉じる」ボタンは、使う側で枠に `hidden` を付けてください。縮みながら消えます。
+お知らせ枠の「閉じる」には、lavのスクリプト `notification-banner.js` を使います。読み込むだけで、枠の高さが縮み、下の内容がなめらかに上がります。自分のコードから閉じるときは、`closeNotificationBanner(枠の要素)` を呼びます。スクリプトなしで枠に `hidden` を付けたときは、枠が薄くなって消えるだけです。
 
 アコーディオンとディスクロージャーは `<details>` なので、スクリプトは要りません。開閉の動きは `::details-content` で付けています。対応していないブラウザでは、動きなしで開閉します。
 
