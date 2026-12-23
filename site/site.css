@@ -973,13 +973,20 @@ tbody code {
 /* ---- ページの移動。タイルが、部品のページの見本へ広がる ---- */
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
   ::view-transition-group(*) {
     animation-duration: var(--lav-duration-slow);
     animation-timing-function: var(--lav-ease-out);
+  }
+
+  /* 広がるタイル以外は、先に消す */
+  ::view-transition-old(*):only-child {
+    animation-duration: var(--lav-duration-fast);
+  }
+
+  ::view-transition-new(*):only-child,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--lav-duration-base);
   }
 }
 

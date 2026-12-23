@@ -96,6 +96,7 @@ const copyButton = (type = "outline") =>
 const codeBox = (code, html = highlight(code)) =>
   `<div class="code"><pre tabindex="0" role="region" aria-label="コード"><code>${html}</code></pre>${copyButton()}</div>`;
 
+/* @view-transition は、CSSファイルの読み込みを待つと間に合わないことがあるので、HTMLに直接書く */
 const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -107,6 +108,7 @@ const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try { const theme = localStorage.getItem("lav-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="src/fonts.css">
