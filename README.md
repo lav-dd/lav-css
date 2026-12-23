@@ -7,7 +7,7 @@
 ## 今あるもの
 
 - `src/lav.css`：全部をまとめて読み込むファイル
-- `src/fonts.css`：書体（IBM Plex Sans JP）をGoogle Fontsから読み込むファイル
+- `src/fonts.css`：書体（Shippori Mincho）をGoogle Fontsから読み込むファイル
 - `src/tokens.css`：色、文字、角丸、余白、影、動きのCSS変数
 - `src/motion.css`：ふわっと出る、順番に出る、などの動き
 - `src/components/`：部品のCSS
@@ -62,6 +62,7 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 body {
   background: var(--lav-color-bg);
   color: var(--lav-color-text);
+  font-family: var(--font-family-sans);
 }
 ```
 
@@ -75,7 +76,9 @@ body {
 
 ### 書体
 
-`fonts.css` を読み込まないと、端末の標準の書体になります。ほかの書体にするときは、`--font-family-sans` を上書きします。
+明朝のShippori Minchoです。`fonts.css` を読み込まないと、端末の明朝になります。
+
+変数名の `--font-family-sans` は、DADSの名前に合わせたものです。ほかの書体にするときは、この変数を上書きします。ボタンの文字が上下にずれて見えたら、`--lav-font-shift` も調整してください（`0em` で補正なし）。
 
 ### 動き
 
