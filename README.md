@@ -123,6 +123,20 @@ lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/
 
 `light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。選択欄の一覧の見た目とスクロールに合わせた動きは、対応しているブラウザでだけ付きます。
 
+## 一覧サイト
+
+https://lav-dd.github.io/lav-css/ でコンポーネントの見本を見られます。`main` を更新すると、GitHub Actionsが組み立てて公開します。
+
+中身は `site/` にあります。手元で見るときはNode.jsで組み立てます（22で確認）。追加のパッケージは要りません。
+
+```sh
+node site/build.mjs
+```
+
+`site/dist` にHTMLができるので、好きなサーバーで開きます。たとえば `python3 -m http.server -d site/dist` です。
+
+見本のHTMLと説明は `site/components.js` に書きます。1つ追加すると、一覧とそのコンポーネントのページの両方に載ります。`src` のCSSはそのまま読み込むので、値を変えたら組み立て直してください。
+
 ## ライセンス
 
 [MIT License](LICENSE)。DADS由来の部分は [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) を参照してください。
