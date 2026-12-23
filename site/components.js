@@ -1,0 +1,732 @@
+/*
+ * 一覧サイトに載せる部品のデータ。build.mjs とブラウザの両方で読み込む
+ *
+ * render(設定, idの頭) が返すHTMLを、見本とコードの両方に使う
+ * motion の dur は [--lav-duration- の名前, 倍率]、ease は --lav-ease- の名前。数値は build.mjs が tokens.css から読む
+ */
+
+export const esc = (text) =>
+  String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* コードに色を付ける */
+export const highlight = (code) =>
+  code.replace(/(<\/?[a-z][\w-]*)|([\w:-]+)=("[^"]*")|[<>&]/g, (all, tag, name, value) => {
+    if (tag) return `<b>${esc(tag)}</b>`;
+    if (name) return `${name}=<i>${esc(value)}</i>`;
+    return esc(all);
+  });
+
+const indent = (text, n) => text.trim().replace(/\n/g, `\n${" ".repeat(n)}`);
+const when = (on, text) => (on ? text : "");
+
+const sizes = ["lg", "md", "sm"];
+const states = [["", "通常"], ["error", "エラー"], ["readonly", "編集不可"], ["disabled", "無効"]];
+const stateAttr = (state) =>
+  ({ error: ' aria-invalid="true"', readonly: " readonly", disabled: " disabled" })[state] ?? "";
+
+const newTabIcon = (cls) => `<svg class="${cls}" width="16" height="16" viewBox="0 0 48 48" role="img" aria-label="新規タブで開きます">
+  <path d="M22 6V9H9V39H39V26H42V42H6V6H22ZM42 6V20H39V11.2L21 29L19 27L36.8 9H28V6H42Z" fill="currentcolor"/>
+</svg>`;
+const plusIcon = (cls, size = 24) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+  <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>
+</svg>`;
+const checkIcon = (cls) => `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+  <path d="m10.6 16.6-4.3-4.3L7.7 11l2.9 2.9 5.7-5.6 1.3 1.4z"/>
+</svg>`;
+const menuIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" role="img" aria-label="メニュー">
+  <circle cx="12" cy="4.5" r="1.5"/>
+  <circle cx="12" cy="12" r="1.5"/>
+  <circle cx="12" cy="19.5" r="1.5"/>
+</svg>`;
+const sprig = `<svg width="64" height="64" viewBox="0 0 64 64" fill="#fff" aria-hidden="true">
+  <path d="M31 62V30h2v32zM32 4q5 5 0 11-5-6 0-11zM23 13q7 1 8 8-7-1-8-8zM41 13q-1 7-8 8 1-7 8-8zM21 24q8 1 10 9-8-1-10-9zM43 24q-2 8-10 9 2-8 10-9zM22 36q7 1 9 8-7-1-9-8zM42 36q-2 7-9 8 2-7 9-8z"/>
+</svg>`;
+
+/* ラベル付きの入力欄 */
+const field = ({ id, label, size = "md", mark = "", support = "", direction = "", control }) => `<div class="dads-form-control-label" data-size="${size}"${when(direction, ` data-direction="${direction}"`)}>
+  <label class="dads-form-control-label__label" for="${id}">
+    ${label}${when(mark, `\n    ${mark}`)}
+  </label>${when(support, `\n  <p id="${id}-support" class="dads-form-control-label__support-text">${support}</p>`)}
+  <div class="dads-form-control-label__field">
+    ${indent(control, 4)}
+  </div>
+</div>`;
+const required = '<span class="dads-form-control-label__requirement" data-required="true">※必須</span>';
+const optional = '<span class="dads-form-control-label__requirement">任意</span>';
+const locked = '<span class="dads-form-control-label__status">編集不可</span>';
+
+/* 選択肢のグループ */
+const group = ({ id, label, size = "md", mark = "", support = "", error = "", items }) => `<fieldset class="dads-form-control-label" data-size="${size}"${when(support || error, ` aria-describedby="${[error && `${id}-error`, support && `${id}-support`].filter(Boolean).join(" ")}"`)}>
+  <legend class="dads-form-control-label__legend">
+    <span class="dads-form-control-label__label">
+      ${label}${when(mark, `\n      ${mark}`)}
+    </span>
+  </legend>${when(support, `\n  <p id="${id}-support" class="dads-form-control-label__support-text">${support}</p>`)}
+  <div class="dads-form-control-label__field">
+    ${indent(items.join("\n"), 4)}${when(error, `\n    <p id="${id}-error" class="dads-form-control-label__error-text">${error}</p>`)}
+  </div>
+</fieldset>`;
+
+const textInput = ({ id, size = "md", state = "", value = "", type = "text", extra = "", error = "" }) => `<span class="dads-input-text">
+  <input id="${id}" class="dads-input-text__input" type="${type}" data-size="${size}"${when(value, ` value="${esc(value)}"`)}${extra}${stateAttr(state)}${when(error, ` aria-describedby="${id}-error"`)}>${when(error, `\n  <span id="${id}-error" class="dads-input-text__error-text">${error}</span>`)}
+</span>`;
+
+const textarea = ({ id, state = "", max = 0, value = "", error = "" }) => `<span class="dads-textarea">
+  <textarea id="${id}" class="dads-textarea__textarea" rows="4" cols="32"${stateAttr(state)}${when(error, ` aria-describedby="${id}-error"`)}>${esc(value)}</textarea>${when(max, `\n  <dads-textarea-counter class="dads-textarea__counter" for="${id}" max="${max}"></dads-textarea-counter>`)}${when(error, `\n  <span id="${id}-error" class="dads-textarea__error-text">${error}</span>`)}
+</span>`;
+
+const select = ({ id, size = "md", state = "", options, error = "", extra = "" }) => `<span class="dads-select">
+  <span class="dads-select__control">
+    <select id="${id}" class="dads-select__select" data-size="${size}"${extra}${stateAttr(state)}${when(error, ` aria-describedby="${id}-error"`)}>
+      ${indent(options.map((o) => `<option>${o}</option>`).join("\n"), 6)}
+    </select>
+    <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+    </svg>
+  </span>${when(error, `\n  <span id="${id}-error" class="dads-select__error-text">${error}</span>`)}
+</span>`;
+const prefectures = ["東京都", "大阪府", "福岡県"];
+
+/* kind: checkbox / radio */
+const choice = (kind, { label, size = "md", on = false, error = false, off = false, extra = "" }) => `<label class="dads-${kind}" data-size="${size}">
+  <span class="dads-${kind}__${kind}">
+    <input class="dads-${kind}__input" type="${kind}"${extra}${when(on, " checked")}${when(error, ' aria-invalid="true"')}${when(off, " disabled")}>
+  </span>
+  <span class="dads-${kind}__label">${esc(label)}</span>
+</label>`;
+const checkbox = (o) => choice("checkbox", o);
+const radio = (name, o) => choice("radio", { ...o, extra: ` name="${name}"` });
+
+export const switchOnOff = ({ id, on = false, off = false, extra = "" }) => `<dads-switch-on-off class="dads-switch-on-off">
+  <button id="${id}" class="dads-switch-on-off__button" type="button" role="switch" aria-checked="${on}"${extra}${when(off, " disabled")} data-js-toggle>
+    <svg class="dads-switch-on-off__track" viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
+      <rect class="dads-switch-on-off__rail" x="1" y="1" width="54" height="34" rx="17" stroke-width="2"/>
+      <g class="dads-switch-on-off__thumb">
+        <circle cx="18" cy="18" r="12" fill="currentcolor"/>
+        <path class="dads-switch-on-off__icon" d="M16.4 22.3l-4.1-4.1 1.2-1.3 2.9 2.9 6-6.1 1.3 1.2z"/>
+      </g>
+    </svg>
+  </button>
+</dads-switch-on-off>`;
+const modeOption = (label, on, off) => `<button class="dads-switch-mode__option" type="button" role="switch" aria-checked="${on}"${when(off, " disabled")} data-js-option>
+  <span class="dads-switch-mode__label">${label}</span>
+</button>`;
+const switchMode = ({ labels = ["リスト", "地図"], second = false, off = false }) => `<dads-switch-mode class="dads-switch-mode">
+  ${indent(modeOption(labels[0], !second, off), 2)}
+  <svg class="dads-switch-mode__control" viewBox="0 0 60 28" width="60" height="28" aria-hidden="true">
+    <rect class="dads-switch-mode__rail" x="7" y="7" width="46" height="14" rx="7" stroke-width="2"/>
+    <circle class="dads-switch-mode__thumb" cx="14" cy="14" r="13" stroke-width="2"/>
+  </svg>
+  ${indent(modeOption(labels[1], second, off), 2)}
+</dads-switch-mode>`;
+
+const info = '<circle cx="12" cy="12" r="10" fill="currentcolor"/>\n<circle cx="12" cy="8" r="1" fill="Canvas"/>\n<path d="M11 11h2v6h-2z" fill="Canvas"/>';
+const bannerTypes = {
+  success: ["成功", '<circle cx="12" cy="12" r="10" fill="currentcolor"/>\n<path d="m17.6 9.6-7 7-4.3-4.3L7.7 11l2.9 2.9 5.7-5.6 1.3 1.4Z" fill="Canvas"/>', "変更を保存しました", "プロフィールに反映されています。"],
+  error: ["エラー", '<path d="M8.25 21 3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" fill="currentcolor"/>\n<path d="m12 13.4-2.85 2.85-1.4-1.4L10.6 12 7.75 9.15l1.4-1.4L12 10.6l2.85-2.85 1.4 1.4L13.4 12l2.85 2.85-1.4 1.4L12 13.4Z" fill="Canvas"/>', "保存できませんでした", "通信状況を確認して、もう一度保存してください。"],
+  warning: ["警告", '<path d="M1 21 12 2l11 19H1Z" fill="currentcolor"/>\n<path d="M13 15h-2v-5h2v5Z" fill="Canvas"/>\n<circle cx="12" cy="17" r="1" fill="Canvas"/>', "パスワードの期限が近づいています", "12月31日までに変更してください。"],
+  "info-1": ["インフォメーション", info, "新しいバージョンがあります", "再読み込みすると更新されます。"],
+  "info-2": ["インフォメーション", info, "1月5日にメンテナンスを行います", "午前2時から4時まで利用できません。"],
+};
+const banner = ({ id, type = "success", style = "standard", close = true, actions = false, body = true }) => {
+  const [alt, icon, title, text] = bannerTypes[type];
+  return `<div class="dads-notification-banner" data-style="${style}" data-type="${type}">
+  <h2 class="dads-notification-banner__heading">
+    <svg class="dads-notification-banner__icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="${alt}">
+      ${indent(icon, 6)}
+    </svg>
+    <span class="dads-notification-banner__heading-text">${title}</span>
+  </h2>${when(close, `
+  <button class="dads-notification-banner__close" type="button" aria-labelledby="${id}-close">
+    <svg class="dads-notification-banner__close-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m6.4 18.6-1-1 5.5-5.6-5.6-5.6 1.1-1 5.6 5.5 5.6-5.6 1 1.1L13 12l5.6 5.6-1 1L12 13l-5.6 5.6Z" fill="currentcolor"/>
+    </svg>
+    <span id="${id}-close" class="dads-notification-banner__close-label">閉じる</span>
+  </button>`)}${when(body, `
+  <div class="dads-notification-banner__body">
+    <p>${text}</p>
+  </div>`)}${when(actions, `
+  <div class="dads-notification-banner__actions">
+    <button class="dads-button" type="button" data-size="md" data-type="outline">あとで</button>
+    <button class="dads-button" type="button" data-size="md" data-type="solid-fill">確認する</button>
+  </div>`)}
+</div>`;
+};
+
+const chip = (style, color, text, icon = "") =>
+  `<span class="dads-chip-label" data-style="${style}" data-color="${color}">${when(icon, `\n  ${indent(icon, 2)}\n  `)}${esc(text)}${when(icon, "\n")}</span>`;
+const chipColors = ["gray", "blue", "light-blue", "cyan", "green", "lime", "yellow", "orange", "red", "magenta", "purple"];
+
+const heading = ({ size, chip: mark, rule, shoulder, text, icon }) => {
+  const tag = shoulder ? "hgroup" : "div";
+  return `<${tag} class="dads-heading" data-size="${size}"${when(mark, " data-chip")}${when(rule, ` data-rule="${rule}"`)}>${when(shoulder, '\n  <p class="dads-heading__shoulder">2026年12月</p>')}
+  <h2 class="dads-heading__heading">${when(icon, `
+    <span class="dads-heading__icon">
+      ${indent(plusIcon("dads-heading__icon-svg"), 6)}
+    </span>
+    `)}${esc(text)}${when(icon, "\n  ")}</h2>
+</${tag}>`;
+};
+
+const photo = (cls, width = 352, height = 235) =>
+  `<img${when(cls, ` class="${cls}"`)} src="images/lavender.svg" width="${width}" height="${height}" alt="ラベンダー畑">`;
+const small = (type, label) => `<button class="dads-button" type="button" data-size="sm" data-type="${type}">${label}</button>`;
+const cards = {
+  1: () => `<a class="dads-card-example-1" href="#">
+  <div class="dads-card-example-1__image">
+    ${indent(sprig, 4)}
+  </div>
+  <div class="dads-card-example-1__main">
+    <h2>富良野のラベンダー畑</h2>
+    <p>北海道。7月が見頃です。</p>
+  </div>
+</a>`,
+  2: () => `<div class="dads-card-example-2">
+  <div class="dads-card-example-2__main">
+    <div class="dads-card-example-2__main-header">
+      <h2 class="dads-card-example-2__heading">富良野のラベンダー畑</h2>
+      <div class="dads-card-example-2__function">
+        <button type="button">
+          ${indent(menuIcon, 10)}
+        </button>
+      </div>
+    </div>
+    <p class="dads-card-example-2__contents">北海道。7月が見頃です。駅から歩いて10分ほどで着きます。</p>
+    <div class="dads-card-example-2__divider"></div>
+    <div class="dads-card-example-2__links">
+      <a class="dads-card-example-2__learn-more" href="#">詳しく見る</a>
+    </div>
+  </div>
+  <div class="dads-card-example-2__image">
+    ${photo("dads-card-example-2__image-img")}
+  </div>
+</div>`,
+  3: () => `<div class="dads-card-example-3">
+  <div class="dads-card-example-3__main">
+    <div class="dads-card-example-3__main-header">
+      <div class="dads-card-example-3__heading">
+        <h2 class="dads-card-example-3__title">
+          <a class="dads-link" href="#">ラベンダーの育て方</a>
+        </h2>
+        <span class="dads-card-example-3__label">園芸</span>
+      </div>
+      <img class="dads-card-example-3__avatar" src="images/avatar.svg" width="64" height="64" alt="著者のアイコン">
+    </div>
+    <div class="dads-card-example-3__contents">
+      <p>水やりの回数と、剪定の時期をまとめました。</p>
+    </div>
+  </div>
+  <div class="dads-card-example-3__sub">
+    <div class="dads-card-example-3__contents">
+      <p>${photo("", 304, 203)}</p>
+    </div>
+    <ul class="dads-card-example-3__actions">
+      <li>${small("outline", "お気に入り")}</li>
+    </ul>
+  </div>
+</div>`,
+  4: () => `<div class="dads-card-example-4">
+  <h2 class="dads-card-example-4__heading">富良野のラベンダー畑</h2>
+  <div class="dads-card-example-4__function">
+    <button type="button">
+      ${indent(menuIcon, 6)}
+    </button>
+  </div>
+  <div class="dads-card-example-4__contents">
+    ${photo("", 415, 277)}
+  </div>
+  <ul class="dads-card-example-4__actions">
+    <li>${small("outline", "地図")}</li>
+    <li>${small("solid-fill", "詳しく見る")}</li>
+  </ul>
+</div>`,
+  5: () => `<div class="dads-card-example-5">
+  <a class="dads-card-example-5__link" href="#">
+    <h2 class="dads-card-example-5__heading">
+      ${photo("dads-card-example-5__image-img", 398, 265)}
+      <span class="dads-card-example-5__image-label">
+        <span class="dads-card-example-5__month">7月</span>
+        <span class="dads-card-example-5__date">12<span class="dads-u-visually-hidden">日</span></span>
+      </span>
+      <span class="dads-card-example-5__label">イベント</span>
+      <b class="dads-card-example-5__title">ラベンダーの摘み取り体験</b>
+    </h2>
+  </a>
+  <div class="dads-card-example-5__sub">
+    <div class="dads-card-example-5__contents">所要時間は40分です。道具は貸し出します。</div>
+    <ul class="dads-card-example-5__actions">
+      <li>${small("outline", "共有する")}</li>
+      <li>${small("solid-fill", "申し込む")}</li>
+    </ul>
+  </div>
+</div>`,
+  6: (id) => `<div class="dads-card-example-6">
+  <div class="dads-card-example-6__main">
+    <h2 class="dads-card-example-6__heading">
+      <label for="${id}course">摘み取り体験コース</label>
+    </h2>
+    <p class="dads-card-example-6__contents">所要時間は40分です。</p>
+  </div>
+  <div class="dads-card-example-6__image">
+    <span class="dads-card-example-6__checkbox">
+      <span class="dads-checkbox" data-size="sm">
+        <span class="dads-checkbox__checkbox">
+          <input id="${id}course" class="dads-checkbox__input" type="checkbox">
+        </span>
+      </span>
+    </span>
+    ${photo("dads-card-example-6__image-img")}
+  </div>
+</div>`,
+};
+
+const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
+const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
+const text = (name, label, value) => ({ kind: "text", name, label, value });
+const pick = (name, label, options, value) => ({ kind: "select", name, label, options, value });
+
+const errors = { name: "＊氏名を入力してください。", memo: "＊お問い合わせ内容を入力してください。", pref: "＊都道府県を選んでください。" };
+const focusMotion = { name: "フォーカスしたとき", dur: ["slow", 1], ease: "spring", note: "外側に輪が5px広がる", play: "focus" };
+const shakeMotion = { name: "エラーになったとき", dur: ["slow", 0.7], ease: "out", note: "左右に最大7px揺れて、エラーの文が8px上から出る", play: "replay", state: { state: "error" } };
+
+export const components = [
+  {
+    id: "button",
+    name: "ボタン",
+    cls: "dads-button",
+    cat: "操作",
+    lead: "保存や送信などの操作に使います。ページ遷移にはリンクを使ってください。",
+    span: "w2",
+    tile: () => '<button class="dads-button" type="button" data-type="outline" data-size="lg">保存する</button>',
+    controls: [
+      seg("type", "種類", ["solid-fill", "outline", "text"], "solid-fill"),
+      seg("size", "サイズ", ["lg", "md", "sm", "xs"], "lg"),
+      text("text", "ラベル", "保存する"),
+      toggle("icon", "アイコン"),
+      toggle("off", "無効にする"),
+    ],
+    render: (s) =>
+      `<button class="dads-button" type="button"\n  data-type="${s.type}" data-size="${s.size}"${when(s.off, " disabled")}>${when(s.icon, `\n  ${indent(plusIcon("dads-button__icon"), 2)}\n  `)}${esc(s.text)}${when(s.icon, "\n")}</button>`,
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "2px上がって影が付き、光の帯が横切る", play: "hover" },
+      { name: "押したとき", dur: ["fast", 1], ease: "bounce", note: "0.94倍に縮む", play: "press" },
+      { name: "離したとき", dur: ["slow", 1], ease: "bounce", note: "元の大きさに戻り、外側に輪が14px広がる", play: "release" },
+    ],
+    examples: [
+      ...["solid-fill", "outline", "text"].map((type) => ({
+        title: type,
+        html: [...["lg", "md", "sm", "xs"].map((size) => `<button class="dads-button" type="button" data-type="${type}" data-size="${size}">保存する</button>`), `<button class="dads-button" type="button" data-type="${type}" data-size="md" disabled>保存する</button>`].join("\n"),
+      })),
+      {
+        title: "リンクとして使う",
+        html: `<a class="dads-button" href="#" data-type="outline" data-size="md">
+  別のタブで開く
+  ${indent(newTabIcon("dads-button__icon"), 2)}
+</a>
+<a class="dads-button" role="link" aria-disabled="true" data-type="outline" data-size="md">無効のリンク</a>`,
+      },
+    ],
+    attrs: [
+      ["class", ["dads-button"], "必須"],
+      ["data-type", ["solid-fill", "outline", "text"], "種類"],
+      ["data-size", ["lg", "md", "sm", "xs"], "サイズ。smとxsも、押せる範囲の高さは44px"],
+      ["disabled", [], "無効にする。aタグでは aria-disabled=\"true\" を使う"],
+      ["dads-button__icon", [], "アイコンに付けるクラス"],
+    ],
+  },
+  {
+    id: "switch",
+    name: "スイッチ",
+    cls: "dads-switch-on-off / dads-switch-mode",
+    short: "dads-switch-*",
+    cat: "選択",
+    words: "トグル 切り替え",
+    lead: "押すとすぐに反映される設定に使います。オン・オフ用と、2つのモードの切り替え用があります。",
+    span: "w2",
+    tile: () => `${switchOnOff({ id: "t-switch", on: true, extra: ' aria-label="通知"' })}\n${switchMode({})}`,
+    controls: [
+      seg("kind", "種類", [["on-off", "オン・オフ"], ["mode", "モード"]], "on-off"),
+      toggle("off", "無効にする"),
+    ],
+    render: (s, id = "") =>
+      s.kind === "mode" ? switchMode({ off: s.off }) : switchOnOff({ id: `${id}notice`, off: s.off, extra: ' aria-label="通知を受け取る"' }),
+    motion: [
+      { name: "オンにしたとき", dur: ["slow", 1], ease: "spring", note: "つまみが20px動き、チェックが回りながら出る", play: "click", on: "[data-js-toggle]" },
+      { name: "押している間", dur: ["slow", 1], ease: "spring", note: "つまみが横に1.28倍伸びる", play: "press", on: "[data-js-toggle]" },
+      { name: "モードを替えたとき", dur: ["slow", 1], ease: "spring", note: "つまみが32px動く", play: "click", on: '[data-js-option][aria-checked="false"]', state: { kind: "mode" } },
+    ],
+    examples: [
+      {
+        title: "ラベルと組み合わせる",
+        html: field({ id: "mail", label: "メール通知", support: "返信が付いたときに届きます。", control: switchOnOff({ id: "mail", on: true, extra: ' aria-describedby="mail-support"' }) }),
+      },
+      { title: "無効", html: `${switchOnOff({ id: "off-1", off: true, extra: ' aria-label="通知を受け取る"' })}\n${switchOnOff({ id: "off-2", on: true, off: true, extra: ' aria-label="通知を受け取る"' })}\n${switchMode({ off: true })}` },
+    ],
+    scripts: ["switch-on-off.js", "switch-mode.js"],
+    attrs: [
+      ["aria-checked", ["true", "false"], "オンとオフ。モード用では、選んでいるほうを true にする"],
+      ["data-js-toggle", [], "オン・オフ用のボタンに付ける"],
+      ["data-js-option", [], "モード用の2つのボタンに付ける"],
+      ["disabled", [], "無効にする"],
+      ["change", [], "切り替わったときに、ボタンから出るイベント"],
+    ],
+  },
+  {
+    id: "checkbox",
+    name: "チェックボックス",
+    cls: "dads-checkbox",
+    cat: "選択",
+    lead: "複数選べる項目に使います。",
+    tile: () => `<div>\n${checkbox({ label: "メールで通知する", on: true })}\n${checkbox({ label: "ログイン状態を保持" })}\n</div>`,
+    controls: [
+      seg("size", "サイズ", sizes, "md"),
+      text("label", "ラベル", "メールで通知する"),
+      toggle("on", "チェックを入れる", true),
+      toggle("error", "エラー"),
+      toggle("off", "無効にする"),
+    ],
+    render: (s) => checkbox(s),
+    motion: [
+      { name: "チェックしたとき", dur: ["slow", 1], ease: "spring", note: "塗りが中心から広がり、チェックが左から描かれる", play: "click", on: "input", state: { on: false, size: "lg" } },
+      { name: "押している間", dur: ["fast", 1], ease: "bounce", note: "0.82倍に縮む", play: "press", state: { size: "lg" } },
+      { name: "離したとき", dur: ["slow", 1], ease: "out", note: "外側に輪が8px広がる", play: "release", state: { size: "lg" } },
+    ],
+    examples: [
+      { title: "グループにする", html: group({ id: "notice", label: "通知の方法", support: "いくつでも選べます。", items: ["メール", "アプリ", "SMS"].map((label, i) => checkbox({ label, on: i < 2 })) }) },
+      { title: "エラー", html: group({ id: "agree", label: "利用規約", mark: required, error: "＊同意が必要です。", items: [checkbox({ label: "利用規約に同意する", error: true })] }) },
+      {
+        title: "一部だけ選んだ状態",
+        wide: true,
+        html: `<div id="days">
+  ${indent(checkbox({ label: "平日すべて", extra: " data-all" }), 2)}
+  ${indent(["月曜日", "火曜日", "水曜日"].map((label, i) => checkbox({ label, on: i === 1 })).join("\n"), 2)}
+</div>`,
+        script: `const days = document.querySelector("#days");
+const all = days.querySelector("[data-all]");
+const each = [...days.querySelectorAll("input:not([data-all])")];
+
+const update = () => {
+  all.checked = each.every((input) => input.checked);
+  all.indeterminate = !all.checked && each.some((input) => input.checked);
+};
+
+days.addEventListener("change", (e) => {
+  if (e.target === all) each.forEach((input) => (input.checked = all.checked));
+  update();
+});
+update();`,
+      },
+    ],
+    attrs: [
+      ["data-size", sizes, "サイズ"],
+      ["checked", [], "最初から選んでおく"],
+      ["aria-invalid", ["true"], "エラーの色にする"],
+      ["disabled", [], "無効にする"],
+      ["indeterminate", [], "一部だけ選んだ状態。HTMLには書けないので、JavaScriptで設定する"],
+    ],
+  },
+  {
+    id: "card",
+    name: "カード",
+    cls: "dads-card-example-1 〜 6",
+    short: "dads-card-example-*",
+    cat: "表示",
+    lead: "一覧の1件分をまとめる枠です。DADSに共通のクラスはなく、作例ごとのクラスを使います。",
+    span: "h2",
+    tile: () => cards[1](),
+    controls: [seg("example", "作例", ["1", "2", "3", "4", "5", "6"], "1")],
+    render: (s, id = "") => cards[s.example](id),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "6px上がって影が伸びる", play: "hover" },
+      { name: "押したとき", dur: ["slow", 1], ease: "spring", note: "0.98倍に縮む。全体を押せるカードだけ", play: "press" },
+      { name: "選んだとき", dur: ["base", 1], ease: "out", note: "紫の枠が3px付く。作例6だけ", play: "click", on: "input", state: { example: "6" } },
+    ],
+    examples: [
+      {
+        title: "並べる",
+        wide: true,
+        html: `<ul class="dads-card-example-1-list">
+${["富良野のラベンダー畑|北海道。7月が見頃です。", "たんばらラベンダーパーク|群馬県。7月中旬から咲きます。", "河口湖のラベンダー|山梨県。6月下旬から咲きます。"].map((row) => {
+  const [title, body] = row.split("|");
+  return `  <li>\n    ${indent(cards[1]().replace("富良野のラベンダー畑", title).replace("北海道。7月が見頃です。", body), 4)}\n  </li>`;
+}).join("\n")}
+</ul>`,
+      },
+    ],
+    attrs: [
+      ["dads-card-example-1", [], "全体がリンク。絵の代わりにアイコンを置く"],
+      ["dads-card-example-2", [], "絵が左。幅36rem以下では絵が上になる"],
+      ["dads-card-example-3", [], "見出しがリンク。著者のアイコン付き"],
+      ["dads-card-example-4", [], "メニューとボタン付き"],
+      ["dads-card-example-5", [], "絵の上に日付が載る"],
+      ["dads-card-example-6", [], "チェックボックスで選ぶ"],
+      ["dads-card-example-*-list", [], "並べるときに、ulに付けるクラス"],
+    ],
+  },
+  {
+    id: "input-text",
+    name: "インプットテキスト",
+    cls: "dads-input-text",
+    cat: "入力",
+    words: "入力欄 テキストフィールド フォーム",
+    lead: "1行の文字を入力する欄です。フォームコントロールラベルと組み合わせて使います。",
+    tile: () => field({ id: "t-name", label: "氏名", control: textInput({ id: "t-name", extra: ' placeholder="山田 花子" autocomplete="off"' }) }),
+    controls: [seg("size", "サイズ", sizes, "md"), seg("state", "状態", states, "")],
+    render: (s, id = "") =>
+      field({ id: `${id}name`, label: "氏名", size: s.size, mark: s.state === "readonly" ? locked : required, control: textInput({ id: `${id}name`, size: s.size, state: s.state, value: ["readonly", "disabled"].includes(s.state) ? "山田 花子" : "", error: when(s.state === "error", errors.name) }) }),
+    motion: [focusMotion, shakeMotion].map((m) => ({ ...m, on: m.play === "focus" ? "input" : undefined })),
+    examples: [
+      { title: "補足を付ける", html: field({ id: "mail", label: "メールアドレス", mark: required, support: "確認のメールを送ります。", control: textInput({ id: "mail", type: "email", extra: ' autocomplete="email" aria-describedby="mail-support"' }) }) },
+      { title: "サイズ", html: sizes.map((size) => textInput({ id: `size-${size}`, size, extra: ` aria-label="${size}" placeholder="${size}"` })).join("\n") },
+    ],
+    attrs: [
+      ["data-size", sizes, "高さ。56px、48px、40px"],
+      ["aria-invalid", ["true"], "エラーの色にする。付いたときに揺れる"],
+      ["readonly", [], "読み取り専用。枠が破線になる"],
+      ["disabled", [], "無効にする"],
+      ["dads-input-text__error-text", [], "エラーの文に付けるクラス"],
+    ],
+  },
+  {
+    id: "notification-banner",
+    name: "ノティフィケーションバナー",
+    cls: "dads-notification-banner",
+    cat: "表示",
+    words: "通知 お知らせ アラート",
+    lead: "処理の結果やエラー、お知らせをページの中に出します。",
+    span: "w2",
+    tile: () => banner({ id: "t-banner" }),
+    controls: [
+      pick("type", "種類", Object.keys(bannerTypes), "success"),
+      seg("style", "スタイル", ["standard", "color-chip"], "standard"),
+      toggle("close", "閉じるボタン", true),
+      toggle("actions", "操作ボタン"),
+    ],
+    render: (s, id = "") => banner({ ...s, id: `${id}banner` }),
+    motion: [
+      { name: "出るとき", dur: ["slow", 1], ease: "spring", note: "28px下から0.94倍で出て、アイコンが遅れて回る", play: "replay" },
+      { name: "閉じるとき", dur: ["base", 1], ease: "out", note: "0.92倍に縮みながら消える", play: "close" },
+      { name: "左の帯", dur: ["slow", 1.2], ease: "out", note: "上から下へ伸びる。color-chipだけ", play: "replay", state: { style: "color-chip", type: "info-1" } },
+    ],
+    examples: [
+      ...Object.keys(bannerTypes).map((type) => ({ title: type, html: banner({ id: `type-${type}`, type, close: false }) })),
+      {
+        title: "閉じる",
+        html: banner({ id: "closable", type: "info-1", style: "color-chip" }),
+        script: `document.addEventListener("click", (e) => {
+  const button = e.target.closest(".dads-notification-banner__close");
+  if (button) button.closest(".dads-notification-banner").hidden = true;
+});`,
+        note: "このページでは、閉じても1秒ほどで戻ります。",
+      },
+    ],
+    attrs: [
+      ["data-type", Object.keys(bannerTypes), "種類。info-1は紫、info-2は灰色"],
+      ["data-style", ["standard", "color-chip"], "color-chipは左に帯が付く"],
+      ["hidden", [], "閉じる。付けると縮みながら消える"],
+      ["dads-notification-banner__actions", [], "ボタンを並べる場所。中のボタンは種類に合わせた色になる"],
+      ["dads-notification-banner__mobile-close", [], "狭い画面用の、アイコンだけの閉じるボタン"],
+    ],
+  },
+  {
+    id: "radio",
+    name: "ラジオボタン",
+    cls: "dads-radio",
+    cat: "選択",
+    lead: "選択肢から1つだけ選ぶときに使います。",
+    tile: () => `<div role="radiogroup" aria-label="支払い方法">\n${radio("t-pay", { label: "クレジットカード", on: true })}\n${radio("t-pay", { label: "銀行振込" })}\n</div>`,
+    controls: [seg("size", "サイズ", sizes, "md"), toggle("error", "エラー"), toggle("off", "無効にする")],
+    render: (s, id = "") =>
+      group({ id: `${id}pay`, label: "支払い方法", size: s.size, mark: required, error: when(s.error, "＊支払い方法を選んでください。"), items: ["クレジットカード", "銀行振込"].map((label, i) => radio(`${id}pay`, { ...s, label, on: !s.error && i === 0 })) }),
+    motion: [
+      { name: "選んだとき", dur: ["slow", 1], ease: "bounce", note: "中の丸が弾みながら出る", play: "click", on: "input:not(:checked)" },
+      { name: "押している間", dur: ["fast", 1], ease: "bounce", note: "0.82倍に縮む", play: "press", on: ".dads-radio" },
+      { name: "離したとき", dur: ["slow", 1], ease: "out", note: "外側に輪が8px広がる", play: "release", on: ".dads-radio" },
+    ],
+    examples: [
+      { title: "補足を付ける", html: group({ id: "ship", label: "配送方法", support: "お急ぎ便は送料が500円かかります。", items: ["通常", "お急ぎ便", "店舗で受け取る"].map((label, i) => radio("ship", { label, on: i === 0 })) }) },
+      { title: "サイズ", html: sizes.map((size) => radio("size", { label: size, size, on: size === "md" })).join("\n") },
+    ],
+    attrs: [
+      ["data-size", sizes, "サイズ"],
+      ["name", [], "同じグループの選択肢に、同じ名前を付ける"],
+      ["checked", [], "最初から選んでおく"],
+      ["aria-invalid", ["true"], "エラーの色にする"],
+      ["disabled", [], "無効にする"],
+    ],
+  },
+  {
+    id: "textarea",
+    name: "テキストエリア",
+    cls: "dads-textarea",
+    cat: "入力",
+    words: "複数行 文字数 カウンター フォーム",
+    lead: "複数行の文章を入力する欄です。文字数カウンターを付けられます。",
+    span: "w2",
+    tile: () => field({ id: "t-memo", label: "お問い合わせ内容", control: textarea({ id: "t-memo", max: 30 }).replace('rows="4"', 'rows="2"') }),
+    controls: [seg("state", "状態", states, ""), toggle("counter", "文字数カウンター", true)],
+    render: (s, id = "") =>
+      field({ id: `${id}memo`, label: "お問い合わせ内容", mark: s.state === "readonly" ? locked : required, control: textarea({ id: `${id}memo`, state: s.state, max: s.counter ? 100 : 0, value: ["readonly", "disabled"].includes(s.state) ? "届いた商品のサイズが違いました。" : "", error: when(s.state === "error", errors.memo) }) }),
+    motion: [{ ...focusMotion, on: "textarea" }, shakeMotion].map((m) => ({ ...m, state: { ...m.state, counter: false } })),
+    examples: [{ title: "文字数の上限を超えたとき", html: field({ id: "over", label: "自己紹介", control: textarea({ id: "over", max: 20, value: "東京でフロントエンドの開発をしています。最近は明朝体が好きです。" }) }) }],
+    scripts: ["textarea-counter.js"],
+    scriptNote: "文字数カウンターを使うときだけ読み込みます。",
+    attrs: [
+      ["aria-invalid", ["true"], "エラーの色にする。付いたときに揺れる"],
+      ["readonly", [], "読み取り専用。枠が破線になる"],
+      ["disabled", [], "無効にする"],
+      ["dads-textarea-counter", [], "文字数カウンター。for に入力欄のid、max に上限を書く"],
+      ["dads-textarea__error-text", [], "エラーの文に付けるクラス"],
+    ],
+  },
+  {
+    id: "chip-label",
+    name: "チップラベル",
+    cls: "dads-chip-label",
+    cat: "表示",
+    words: "タグ バッジ",
+    lead: "状態や分類を示す小さなラベルです。ボタンとしては使いません。",
+    tile: () => `<div class="lav-stagger chips">\n${[chip("filled-2", "purple", "新着"), chip("filled-1", "yellow", "下書き"), chip("filled-1", "green", "公開中"), chip("outlined", "red", "期限切れ")].join("\n")}\n</div>`,
+    controls: [
+      seg("style", "スタイル", ["text", "outlined", "filled-1", "filled-2"], "filled-1"),
+      pick("color", "色", chipColors, "purple"),
+      text("text", "ラベル", "公開中"),
+      toggle("icon", "アイコン"),
+    ],
+    render: (s) => chip(s.style, s.color, s.text, when(s.icon, checkIcon("dads-chip-label__icon"))),
+    motion: [],
+    examples: ["filled-1", "filled-2", "outlined", "text"].map((style) => ({ title: style, html: chipColors.map((color) => chip(style, color, color)).join("\n") })),
+    attrs: [
+      ["data-style", ["text", "outlined", "filled-1", "filled-2"], "スタイル"],
+      ["data-color", chipColors, "色。purpleはlavの紫で、ほかはDADSの色"],
+      ["dads-chip-label__icon", [], "アイコンに付けるクラス"],
+    ],
+  },
+  {
+    id: "select",
+    name: "セレクトボックス",
+    cls: "dads-select",
+    cat: "選択",
+    words: "プルダウン ドロップダウン フォーム",
+    lead: "選択肢の中から1つ選ぶ欄です。パソコンのChromeやEdgeでは、開いた一覧もlavの見た目になります。",
+    tile: () => select({ id: "t-pref", options: prefectures, extra: ' aria-label="都道府県"' }),
+    controls: [seg("size", "サイズ", sizes, "md"), seg("state", "状態", states.filter(([s]) => s !== "readonly"), "")],
+    render: (s, id = "") =>
+      field({ id: `${id}pref`, label: "都道府県", size: s.size, mark: required, control: select({ id: `${id}pref`, size: s.size, state: s.state, options: prefectures, error: when(s.state === "error", errors.pref) }) }),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 1], ease: "spring", note: "矢印が裏返り、一覧が10px上から出る", play: "open", on: "select" },
+      { ...focusMotion, on: "select" },
+      shakeMotion,
+    ],
+    examples: [
+      {
+        title: "選択肢をまとめる",
+        html: field({
+          id: "area",
+          label: "お住まいの地域",
+          control: select({ id: "area", options: ["東京都"] }).replace(
+            "<option>東京都</option>",
+            indent('<optgroup label="関東">\n  <option>東京都</option>\n  <option>神奈川県</option>\n</optgroup>\n<optgroup label="関西">\n  <option>大阪府</option>\n  <option>京都府</option>\n</optgroup>', 6),
+          ),
+        }),
+      },
+      { title: "サイズ", html: sizes.map((size) => select({ id: `size-${size}`, size, options: prefectures, extra: ` aria-label="${size}"` })).join("\n") },
+    ],
+    attrs: [
+      ["data-size", sizes, "高さ。56px、48px、40px"],
+      ["aria-invalid", ["true"], "エラーの色にする。付いたときに揺れる"],
+      ["disabled", [], "無効にする"],
+      ["dads-select__chevron", [], "矢印のアイコンに付けるクラス。selectのすぐ後に置く"],
+      ["dads-select__error-text", [], "エラーの文に付けるクラス"],
+    ],
+  },
+  {
+    id: "form-control-label",
+    name: "フォームコントロールラベル",
+    cls: "dads-form-control-label",
+    cat: "入力",
+    words: "ラベル 必須 任意 エラー フォーム",
+    lead: "入力欄に、ラベル、必須の表示、補足、エラーを付けます。",
+    span: "w2",
+    tile: () => field({ id: "t-zip", label: "郵便番号", mark: required, support: "ハイフンなしの7桁", control: textInput({ id: "t-zip", extra: ' inputmode="numeric" autocomplete="off" aria-describedby="t-zip-support"' }) }),
+    controls: [
+      seg("size", "サイズ", sizes, "md"),
+      seg("mark", "表示", [["required", "必須"], ["optional", "任意"], ["", "なし"]], "required"),
+      seg("direction", "ラベルの位置", [["", "上"], ["horizontal", "左"]], ""),
+      toggle("support", "補足", true),
+    ],
+    render: (s, id = "") =>
+      field({ id: `${id}zip`, label: "郵便番号", size: s.size, direction: s.direction, mark: { required, optional }[s.mark], support: when(s.support, "ハイフンなしの7桁"), control: textInput({ id: `${id}zip`, size: s.size, extra: ` inputmode="numeric"${when(s.support, ` aria-describedby="${id}zip-support"`)}` }) }),
+    motion: [],
+    examples: [
+      { title: "複数の選択肢に付ける", html: group({ id: "time", label: "希望の時間帯", mark: optional, support: "あとから変更できます。", items: ["午前", "午後"].map((label) => checkbox({ label })) }) },
+      { title: "編集できない項目", html: field({ id: "member", label: "会員番号", mark: locked, control: textInput({ id: "member", state: "readonly", value: "0012-3456" }) }) },
+    ],
+    attrs: [
+      ["data-size", sizes, "ラベルの大きさ"],
+      ["data-direction", ["horizontal"], "幅48rem以上で、ラベルを左に置く"],
+      ["data-required", ["true"], "必須の表示を赤にする。requirement のクラスと一緒に付ける"],
+      ["dads-form-control-label__status", [], "「編集不可」などの表示に付けるクラス"],
+      ["dads-form-control-label__error-text", [], "選択肢のグループのエラーに付けるクラス"],
+    ],
+  },
+  {
+    id: "link",
+    name: "リンク",
+    cls: "dads-link",
+    cat: "操作",
+    lead: "別のページやファイルへの移動に使います。",
+    tile: () => '<a class="dads-link" href="#">変更履歴を見る</a>',
+    controls: [text("text", "ラベル", "変更履歴を見る"), toggle("tab", "新しいタブで開く")],
+    render: (s) =>
+      s.tab
+        ? `<a class="dads-link" href="#" target="_blank">\n  ${esc(s.text)}\n  ${indent(newTabIcon("dads-link__icon"), 2)}\n</a>`
+        : `<a class="dads-link" href="#">${esc(s.text)}</a>`,
+    motion: [
+      { name: "ホバー", dur: ["base", 1.6], ease: "out", note: "2pxの下線が左から引かれる", play: "hover" },
+      { name: "アイコン", dur: ["slow", 1], ease: "spring", note: "右上に2px動く", play: "hover", state: { tab: true } },
+    ],
+    examples: [{ title: "文の中で使う", wide: true, html: '<p>退会の手続きは、<a class="dads-link" href="#">アカウントの設定</a>から行えます。データは30日後に消えます。</p>' }],
+    attrs: [
+      ["class", ["dads-link"], "必須。href のないaタグには効かない"],
+      ["dads-link__icon", [], "新しいタブで開くアイコンに付けるクラス"],
+    ],
+  },
+  {
+    id: "heading",
+    name: "見出し",
+    cls: "dads-heading",
+    cat: "表示",
+    words: "タイトル",
+    lead: "大きさは10段階です。左の印と、下線を付けられます。",
+    span: "w2",
+    tile: () => heading({ size: "36", chip: true, text: "お知らせ" }),
+    controls: [
+      pick("size", "サイズ", ["64", "57", "45", "36", "32", "28", "24", "20", "18", "16"], "36"),
+      text("text", "文字", "お知らせ"),
+      seg("rule", "下線", [["", "なし"], "8", "6", "4", "2"], ""),
+      toggle("chip", "左の印", true),
+      toggle("shoulder", "上の小さい文字"),
+      toggle("icon", "アイコン"),
+    ],
+    render: (s) => heading(s),
+    motion: [
+      { name: "左の印", dur: ["slow", 1.2], ease: "bounce", note: "180度回りながら出る", play: "replay" },
+      { name: "下線", dur: ["slow", 1.4], ease: "out", note: "左から56px引かれる", play: "replay", state: { chip: false, rule: "6" } },
+    ],
+    examples: [
+      { title: "サイズ", wide: true, html: ["45", "36", "28", "20", "16"].map((size) => heading({ size, text: `${size}px　お知らせ` })).join("\n") },
+      { title: "下線", html: ["8", "4"].map((rule) => heading({ size: "28", rule, text: "お知らせ" })).join("\n") },
+      { title: "上の小さい文字", html: heading({ size: "28", chip: true, shoulder: true, text: "お知らせ" }) },
+    ],
+    attrs: [
+      ["data-size", ["64", "57", "45", "36", "32", "28", "24", "20", "18", "16"], "文字の大きさ（px）"],
+      ["data-chip", [], "左に印を付ける"],
+      ["data-rule", ["8", "6", "4", "2"], "下線の太さ（px）"],
+      ["dads-heading__shoulder", [], "上の小さい文字に付けるクラス"],
+      ["dads-heading__icon", [], "アイコンを囲むspanに付けるクラス"],
+    ],
+  },
+];
+
+export const defaults = (component) => Object.fromEntries(component.controls.map((c) => [c.name, c.value]));
