@@ -28,6 +28,9 @@
 | 小さなラベル | `chip-label.css` | `dads-chip-label` |
 | 見出し | `heading.css` | `dads-heading` |
 | カード | `card.css` | `dads-card-example-1` 〜 `6` |
+| パンくずリスト | `breadcrumb.css` | `dads-breadcrumb` |
+| アコーディオン | `accordion.css` | `dads-accordion` |
+| ディスクロージャー | `disclosure.css` | `dads-disclosure` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
@@ -46,6 +49,8 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 ```
 
 お知らせ枠の「閉じる」ボタンは、使う側で枠に `hidden` を付けてください。縮みながら消えます。
+
+アコーディオンとディスクロージャーは `<details>` なので、スクリプトは要りません。開閉の動きは `::details-content` で付けています。対応していないブラウザでは、動きなしで開閉します。
 
 ## 使い方
 
