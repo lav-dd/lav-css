@@ -34,12 +34,15 @@
 | 注釈ブロック | `notice-block.css` | `dads-notice-block` |
 | リソースリスト | `resource-list.css` | `dads-resource-list` |
 | コンボボックス | `combobox-select.css` | `dads-combobox-select` |
+| タブ | `tab.css` | `dads-tab` |
+| テーブル | `table.css` | `dads-table` |
+| モーダルダイアログ | `modal-dialog.css` | `dads-modal-dialog` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の4つは、DADSのスクリプトをそのまま入れています。使うものだけ読み込みます。
+次の7つは、DADSのスクリプトをそのまま入れています。使うものだけ読み込みます。
 
 | ファイル | 用途 |
 |---|---|
@@ -47,12 +50,33 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `switch-mode.js` | スイッチ（モードの切り替え）を動かす |
 | `textarea-counter.js` | 複数行の入力欄の文字数を数える |
 | `combobox-select.js` | コンボボックスを開き、選択肢を絞り込む |
+| `tab.js` | タブを切り替える（Tabキーで移動） |
+| `tab-aria.js` | タブを切り替える（矢印キーで移動） |
+| `scroll-shadow.js` | 横にはみ出すテーブルの端に影を付ける |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
 ```
 
 お知らせ枠の「閉じる」には、lavのスクリプト `notification-banner.js` を使います。読み込むだけで、枠の高さが縮み、下の内容がなめらかに上がります。自分のコードから閉じるときは、`closeNotificationBanner(枠の要素)` を呼びます。スクリプトなしで枠に `hidden` を付けたときは、枠が薄くなって消えるだけです。
+
+タブには、lavのスクリプト `tab-motion.js` も用意しています。`tab.js` か `tab-aria.js` と一緒に読み込むと、選択中の印が次のタブまで滑り、パネルの枠の高さが0.4秒ほどで変わります。
+
+モーダルダイアログは `<dialog>` なので、開閉にスクリプトは要りません。開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
+
+```css
+html {
+  scrollbar-gutter: stable;
+}
+html:has(:modal) {
+  overflow: clip;
+  scrollbar-gutter: auto;
+}
+body:has(:modal) {
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+```
 
 注釈ブロックの `data-color="light-blue"` は、lavでは紫で表示します。
 

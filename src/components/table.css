@@ -1,0 +1,397 @@
+/*
+ * テーブル
+ * data-size="dense": 行を詰める
+ * data-row-stripe / data-row-hover-highlight / data-selectable: 行の色分け、ホバー、選択
+ * 横にはみ出す表は dads-scroll-shadow で囲み、scroll-shadow.js も読み込む
+ */
+
+.dads-table {
+  --_border-color: var(--lav-color-border);
+  --_padding: 1rem;
+  --_header-bg: var(--lav-color-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-table[data-size="dense"] {
+  --_padding: 0.625rem 1rem;
+  line-height: 1.4;
+}
+
+.dads-table__caption {
+  font-weight: bold;
+  font-size: 1.0625rem;
+}
+
+/* 表を白い面にする。枠線を重ねる表では角丸が効かないので、切り抜いて輪郭を上に描く */
+.dads-table__table {
+  position: relative;
+  border-collapse: collapse;
+  background-color: var(--lav-color-surface);
+  clip-path: inset(0 round var(--lav-radius-tile));
+}
+
+.dads-table__table::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--_border-color);
+  border-radius: var(--lav-radius-tile);
+  content: "";
+  pointer-events: none;
+}
+
+.dads-table__table :is(td, th) {
+  padding: var(--_padding);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.dads-table__table th {
+  font-weight: bold;
+}
+
+.dads-table__table :is(tr, td, th) {
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-base) var(--lav-ease-out);
+}
+
+:is(.dads-table__col-header, .dads-table__row-header, .dads-table__sort-header) {
+  background-color: var(--_header-bg);
+}
+
+/* しま模様 */
+.dads-table[data-row-stripe] tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--lav-color-soft) 45%, transparent);
+}
+
+/* ホバー */
+@media (hover: hover) {
+  .dads-table[data-row-hover-highlight] tr:hover,
+  .dads-table[data-selectable] tbody tr:hover {
+    background-color: color-mix(in srgb, var(--lav-color-soft) 55%, transparent);
+  }
+}
+
+/* 行の選択。左に紫の線が伸びる */
+.dads-table[data-selectable] tbody tr > :first-child {
+  box-shadow: inset 0 0 0 var(--lav-color-link);
+}
+
+.dads-table[data-selectable] tbody tr:has(:checked) {
+  --_border-color: var(--lav-color-soft-active);
+  background-color: var(--lav-color-soft);
+}
+
+.dads-table[data-selectable] tbody tr:has(:checked) > :first-child {
+  box-shadow: inset 4px 0 0 var(--lav-color-link);
+}
+
+/* 選択用の列。セルのどこを押しても選べる */
+.dads-table :is(td, th):has(> :is(.dads-checkbox, .dads-radio):only-child) {
+  position: relative;
+  box-sizing: border-box;
+  width: 3rem;
+  padding: 0;
+}
+
+.dads-table :is(td, th) > :is(.dads-checkbox, .dads-radio):only-child {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  width: auto;
+}
+
+/* 並べ替え */
+.dads-table__sort-header {
+  padding-block: 0.75rem;
+}
+
+.dads-table[data-size="dense"] .dads-table__sort-header {
+  padding-block: 0;
+}
+
+.dads-table__sort-inner {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  column-gap: 0.25rem;
+}
+
+.dads-table__sort-label {
+  display: flex;
+  align-items: start;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+}
+
+.dads-table[data-size="dense"] .dads-table__sort-label {
+  padding-block: 0.6875rem;
+}
+
+.dads-table__sort-button {
+  position: relative;
+  display: inline-flex;
+  align-items: start;
+  column-gap: 0.25rem;
+  border: 0;
+  border-radius: var(--border-radius-4);
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: underline 1px color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--lav-duration-base) var(--lav-ease-out),
+    text-decoration-color var(--lav-duration-base) var(--lav-ease-out);
+}
+
+/* 押せる範囲を広げる */
+.dads-table__sort-button::before {
+  position: absolute;
+  inset: -0.5rem 0;
+  content: "";
+}
+
+.dads-table__sort-header:is([aria-sort="ascending"], [aria-sort="descending"])
+  .dads-table__sort-button {
+  color: var(--lav-color-link);
+}
+
+.dads-table__sort-icon {
+  flex-shrink: 0;
+  margin-top: calc((1lh - 1.5rem) / 2);
+}
+
+.dads-table__sort-svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+/* 並べ替えた向きに、矢印がはずむ */
+@keyframes lav-sort {
+  from {
+    translate: 0 calc(var(--_from) * var(--lav-motion));
+  }
+}
+
+@keyframes lav-sort-reverse {
+  from {
+    translate: 0 calc(var(--_from) * var(--lav-motion));
+  }
+}
+
+[aria-sort="ascending"] > .dads-table__sort-inner .dads-table__sort-svg {
+  --_from: 0.5rem;
+  animation: lav-sort var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+[aria-sort="descending"] > .dads-table__sort-inner .dads-table__sort-svg {
+  --_from: -0.5rem;
+  animation: lav-sort-reverse var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-table__action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-right: -1rem;
+  border: 0;
+  border-radius: var(--border-radius-full);
+  background: none;
+  padding: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-table__action:active {
+  scale: calc(1 - 0.1 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
+}
+
+.dads-table__action-svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (hover: hover) {
+  .dads-table__sort-button:hover {
+    color: var(--lav-color-link-hover);
+    text-decoration-color: currentcolor;
+  }
+
+  .dads-table__sort-button:hover .dads-table__sort-svg {
+    scale: calc(1 + 0.18 * var(--lav-motion));
+  }
+
+  .dads-table__action:hover {
+    background-color: var(--lav-color-soft-active);
+  }
+}
+
+.dads-table__sort-button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+/* セルの端に接するので、枠は内側に出す */
+.dads-table__action:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* 幅と罫線の指定 */
+.dads-table [data-width="full"] {
+  width: 100%;
+}
+
+.dads-table [data-layout="fixed"] {
+  table-layout: fixed;
+}
+
+.dads-table [data-cell-border=""] :where(td, th) {
+  border: 1px solid var(--_border-color);
+}
+
+.dads-table [data-cell-border~="top"] :where(td, th) {
+  border-top: 1px solid var(--_border-color);
+}
+
+.dads-table [data-cell-border~="right"] :where(td, th) {
+  border-right: 1px solid var(--_border-color);
+}
+
+.dads-table [data-cell-border~="bottom"] :where(td, th) {
+  border-bottom: 1px solid var(--_border-color);
+}
+
+.dads-table [data-cell-border~="left"] :where(td, th) {
+  border-left: 1px solid var(--_border-color);
+}
+
+/* 見出しと中身の境目は、[data-cell-border] より優先する */
+:last-of-type > :is(.dads-table__col-header, .dads-table__sort-header) {
+  border-bottom: 2px solid var(--lav-color-soft-active);
+}
+
+.dads-table__row-header:last-of-type {
+  border-right: 2px solid var(--lav-color-soft-active);
+}
+
+.dads-table [data-border=""] {
+  border: 1px solid var(--_border-color);
+}
+
+.dads-table [data-border~="top"] {
+  border-top: 1px solid var(--_border-color);
+}
+
+.dads-table [data-border~="right"] {
+  border-right: 1px solid var(--_border-color);
+}
+
+.dads-table [data-border~="bottom"] {
+  border-bottom: 1px solid var(--_border-color);
+}
+
+.dads-table [data-border~="left"] {
+  border-left: 1px solid var(--_border-color);
+}
+
+.dads-table [data-border="hidden"] {
+  border-style: hidden;
+}
+
+.dads-table [data-border~="top-hidden"] {
+  border-top-style: hidden;
+}
+
+.dads-table [data-border~="right-hidden"] {
+  border-right-style: hidden;
+}
+
+.dads-table [data-border~="bottom-hidden"] {
+  border-bottom-style: hidden;
+}
+
+.dads-table [data-border~="left-hidden"] {
+  border-left-style: hidden;
+}
+
+/* 背景の指定。名前はDADSのまま、色はlavの面と淡い紫にする */
+.dads-table [data-bg="white"] {
+  background-color: var(--lav-color-surface);
+}
+
+.dads-table [data-bg="solid-gray-50"] {
+  background-color: color-mix(in srgb, var(--lav-color-soft) 45%, var(--lav-color-surface));
+}
+
+.dads-table [data-bg="solid-gray-100"] {
+  background-color: var(--lav-color-soft);
+}
+
+.dads-table [data-bg="transparent"] {
+  background-color: transparent;
+}
+
+/* 横スクロール。影の色はスクリプトが style で付けるので、上書きする */
+dads-scroll-shadow {
+  border-radius: var(--lav-radius-tile);
+}
+
+dads-scroll-shadow:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-scroll-shadow__left,
+.dads-scroll-shadow__right {
+  z-index: 1;
+}
+
+.dads-scroll-shadow__left {
+  background: linear-gradient(to right, rgb(27 18 60 / 0.28), transparent) !important;
+}
+
+.dads-scroll-shadow__right {
+  background: linear-gradient(to left, rgb(27 18 60 / 0.28), transparent) !important;
+}
+
+@media (forced-colors: active) {
+  .dads-table[data-selectable] tbody tr:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

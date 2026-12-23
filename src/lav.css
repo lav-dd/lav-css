@@ -14,6 +14,7 @@
 @import "./components/heading.css";
 @import "./components/input-text.css";
 @import "./components/link.css";
+@import "./components/modal-dialog.css";
 @import "./components/notice-block.css";
 @import "./components/notification-banner.css";
 @import "./components/radio.css";
@@ -21,4 +22,6 @@
 @import "./components/select.css";
 @import "./components/switch-mode.css";
 @import "./components/switch-on-off.css";
+@import "./components/tab.css";
+@import "./components/table.css";
 @import "./components/textarea.css";
