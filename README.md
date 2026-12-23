@@ -6,23 +6,35 @@
 
 ## 今あるもの
 
+- `src/lav.css`：全部をまとめて読み込むファイル
 - `src/tokens.css`：色、文字、角丸、余白、影のCSS変数
+- `src/components/`：部品のCSS
 
-部品のCSSはこれから追加します。
+| 部品 | ファイル | 主なクラス名 |
+|---|---|---|
+| ボタン | `button.css` | `dads-button` |
+| リンク | `link.css` | `dads-link` |
+| 入力欄 | `input-text.css` | `dads-input-text` |
+| 入力欄のラベル | `form-control-label.css` | `dads-form-control-label` |
+| 見出し | `heading.css` | `dads-heading` |
+| カード | `card.css` | `dads-card-example-1` 〜 `6` |
+
+HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ## 使い方
 
-`src/tokens.css` を読み込み、変数を使います。
-
 ```html
-<link rel="stylesheet" href="src/tokens.css">
+<link rel="stylesheet" href="src/lav.css">
+
+<button class="dads-button" data-type="solid-fill" data-size="md">予約する</button>
 ```
 
+ページの背景と文字色は、使う側で指定します。
+
 ```css
-.example {
-  background: var(--lav-color-surface);
+body {
+  background: var(--lav-color-bg);
   color: var(--lav-color-text);
-  border-radius: var(--lav-radius-card);
 }
 ```
 
@@ -44,7 +56,7 @@
 
 ### DADSの部品と組み合わせる
 
-[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)の `global.css` の後に読み込むと、キーカラーを使う部品が紫になります。リンクやスイッチなど、青を直接指定している部品は青のままです。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
+lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)のCSSを一緒に読み込んで使えます。`global.css` の後に `lav.css` を読み込むと、キーカラーを使う部品が紫になります。リンクやスイッチなど、青を直接指定している部品は青のままです。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
 
 `light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。
 

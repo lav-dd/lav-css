@@ -1,0 +1,37 @@
+/* リンク */
+
+.dads-link:any-link {
+  border-radius: var(--border-radius-4);
+  color: var(--lav-color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.dads-link:visited {
+  color: var(--lav-color-link-visited);
+}
+
+@media (hover: hover) {
+  .dads-link:hover {
+    color: var(--lav-color-link-hover);
+    text-decoration-thickness: 3px;
+  }
+}
+
+.dads-link:active {
+  color: var(--lav-color-link-hover);
+  text-decoration-thickness: 1px;
+}
+
+.dads-link:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-link__icon {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.15em;
+}

@@ -1,0 +1,84 @@
+/*
+ * 入力欄
+ * data-size: lg / md / sm
+ */
+
+.dads-input-text {
+  display: block;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-170);
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-input-text__input {
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid var(--lav-color-border-control);
+  border-radius: var(--lav-radius-field);
+  background-color: var(--lav-color-field);
+  padding: 0.5rem 1rem;
+  color: var(--lav-color-text);
+  font: inherit;
+  line-height: var(--line-height-140);
+}
+
+.dads-input-text__input::placeholder {
+  color: var(--lav-color-text-muted);
+  opacity: 1;
+}
+
+.dads-input-text__input[data-size="sm"] {
+  height: 2.5rem;
+}
+
+.dads-input-text__input[data-size="md"] {
+  height: 3rem;
+}
+
+.dads-input-text__input[data-size="lg"] {
+  height: 3.5rem;
+}
+
+.dads-input-text__input:read-only:not(:disabled) {
+  border-style: dashed;
+}
+
+@media (hover: hover) {
+  .dads-input-text__input:not(:read-only):hover {
+    border-color: var(--lav-color-link);
+  }
+}
+
+.dads-input-text__input:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-input-text__input:is(:user-invalid, [aria-invalid="true"]),
+.dads-input-text__input:is(:user-invalid, [aria-invalid="true"]):hover {
+  border-color: var(--lav-color-error);
+}
+
+.dads-input-text__input:is(:disabled, [aria-disabled="true"]),
+.dads-input-text__input:is(:disabled, [aria-disabled="true"]):hover {
+  border-color: var(--lav-color-border);
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+}
+
+@media (forced-colors: active) {
+  .dads-input-text__input:is(:disabled, [aria-disabled="true"]),
+  .dads-input-text__input:is(:disabled, [aria-disabled="true"]):hover {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+.dads-input-text__error-text {
+  margin: var(--lav-space-8) 0 0;
+  display: block;
+  color: var(--lav-color-error);
+}

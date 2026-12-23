@@ -1,0 +1,744 @@
+/*
+ * カード
+ * DADSに共通のクラスはなく、作例ごとに dads-card-example-1 〜 6 がある
+ */
+
+/* ---- 作例1: 全体がリンクのカード ---- */
+
+.dads-card-example-1-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-1-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.dads-card-example-1 {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 352px;
+  max-width: 100%;
+  font-family: var(--font-family-sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-1:focus-visible {
+  border-radius: var(--lav-radius-card);
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-card-example-1__image {
+  position: relative;
+  box-sizing: content-box;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--lav-color-border);
+  border-radius: var(--lav-radius-card) var(--lav-radius-card) 0 0;
+  background-color: light-dark(var(--color-key-600), var(--color-key-800));
+}
+
+.dads-card-example-1__image svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4rem;
+  height: 4rem;
+  z-index: 0;
+  translate: 0 -0.75rem;
+}
+
+.dads-card-example-1__main {
+  flex-grow: 1;
+  position: relative;
+  margin-top: -1.5rem;
+  display: grid;
+  align-content: start;
+  row-gap: 1rem;
+  border: 1px solid var(--lav-color-border);
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  padding: 1rem 1.5rem;
+}
+
+.dads-card-example-1__main :is(h2, h3, h4) {
+  margin: 0;
+  min-width: 0;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 0.0625rem;
+  text-underline-offset: 0.1875rem;
+}
+
+@media (hover: hover) {
+  .dads-card-example-1:hover .dads-card-example-1__main :is(h2, h3, h4) {
+    text-decoration-thickness: 0.1875rem;
+  }
+}
+
+.dads-card-example-1__main p {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+/* ---- 作例2: 横並びの絵、ボタン、リンク ---- */
+
+.dads-card-example-2-list {
+  margin: 0;
+  display: grid;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-2-list > li {
+  min-width: 0;
+}
+
+.dads-card-example-2 {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template:
+    "image main" auto /
+    minmax(auto, min(50%, 22rem)) 1fr;
+  max-width: 64rem;
+  border: 1px solid var(--lav-color-border);
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  font-family: var(--font-family-sans);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-2__main {
+  position: relative;
+  grid-area: main;
+  display: grid;
+  row-gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1.5rem;
+}
+
+.dads-card-example-2__main-header {
+  display: flex;
+  justify-content: space-between;
+  column-gap: 1rem;
+  min-width: 0;
+}
+
+.dads-card-example-2__heading {
+  margin: 0;
+  min-width: 0;
+  padding-top: 0.25rem;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-2__function {
+  margin-right: -1.5rem;
+  flex-shrink: 0;
+}
+
+.dads-card-example-2__function > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--lav-radius-label);
+  background-color: var(--lav-color-surface);
+  padding: 0;
+  color: var(--lav-color-text);
+}
+
+@media (hover: hover) {
+  .dads-card-example-2__function > button:hover {
+    background-color: var(--lav-color-soft);
+  }
+}
+
+.dads-card-example-2__function > button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-card-example-2__contents {
+  margin-top: 0;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.dads-card-example-2__block-link {
+  grid-area: 1 / 1 / -1 / -1;
+  display: grid;
+  grid-template: subgrid / subgrid;
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.dads-card-example-2__divider {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--lav-color-border);
+}
+
+.dads-card-example-2__links {
+  display: flex;
+  column-gap: 1rem;
+  justify-content: end;
+}
+
+.dads-card-example-2__learn-more:any-link {
+  background: var(--lav-color-primary);
+  display: flex;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--lav-color-on-primary);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .dads-card-example-2__learn-more:hover {
+    background: var(--lav-color-primary-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 0.0625rem;
+    text-underline-offset: 0.1875rem;
+  }
+}
+
+.dads-card-example-2__learn-more:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-card-example-2__image {
+  position: relative;
+  grid-area: image;
+  border-right: 1px solid var(--lav-color-border);
+}
+
+.dads-card-example-2__image-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--lav-radius-card) - 1px) 0 0
+    calc(var(--lav-radius-card) - 1px);
+  object-fit: cover;
+}
+
+/* 幅の狭い画面では絵を上に置く */
+@media (max-width: 36rem) {
+  .dads-card-example-2 {
+    grid-template: "image" 11rem "main" auto / minmax(0, 1fr);
+  }
+
+  .dads-card-example-2__image {
+    border-right: 0;
+    border-bottom: 1px solid var(--lav-color-border);
+  }
+
+  .dads-card-example-2__image-img {
+    border-radius: calc(var(--lav-radius-card) - 1px)
+      calc(var(--lav-radius-card) - 1px) 0 0;
+  }
+}
+
+/* ---- 作例3: 見出しのリンク、絵、ボタン ---- */
+
+.dads-card-example-3-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(auto, 354px));
+  gap: 2rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-3-list > li {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.dads-card-example-3 {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  border-radius: var(--lav-radius-card);
+  border: 1px solid var(--lav-color-border);
+  background-color: var(--lav-color-surface);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  font-family: var(--font-family-sans);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-3__main {
+  display: grid;
+  align-content: start;
+  row-gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1.5rem;
+  padding-bottom: 0;
+}
+
+.dads-card-example-3__main-header {
+  display: flex;
+  align-items: start;
+  column-gap: 1rem;
+  min-width: 0;
+}
+
+.dads-card-example-3__avatar {
+  order: -1;
+  flex-shrink: 0;
+}
+
+.dads-card-example-3__heading {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5rem;
+  min-width: 0;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-3__title {
+  margin: 0;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-3__label {
+  order: -1;
+}
+
+.dads-card-example-3__contents {
+  display: flex;
+  flex-direction: column;
+  row-gap: 1rem;
+  min-width: 0;
+}
+
+.dads-card-example-3__contents > p {
+  margin: 0;
+}
+
+.dads-card-example-3__contents img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.dads-card-example-3__sub {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1.5rem;
+}
+
+.dads-card-example-3__sub > * {
+  min-width: 0;
+}
+
+.dads-card-example-3__actions {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 作例4: 枠だけのカード ---- */
+
+.dads-card-example-4-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-4-list > li {
+  min-width: 0;
+}
+
+.dads-card-example-4 {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 1rem;
+  box-sizing: border-box;
+  width: 465px;
+  max-width: 100%;
+  border: 1px solid var(--lav-color-border);
+  border-radius: var(--lav-radius-card);
+  padding: 1rem 1.5rem;
+  background-color: var(--lav-color-surface);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  font-family: var(--font-family-sans);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-4__heading {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.25rem;
+  min-width: 0;
+  padding-top: 0.25rem;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-4__function {
+  flex-shrink: 0;
+}
+
+.dads-card-example-4__function button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--lav-radius-label);
+  background-color: var(--lav-color-surface);
+  padding: 0;
+  color: var(--lav-color-text);
+}
+
+@media (hover: hover) {
+  .dads-card-example-4__function button:hover {
+    background-color: var(--lav-color-soft);
+  }
+}
+
+.dads-card-example-4__function button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-card-example-4__contents {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.dads-card-example-4__contents img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.dads-card-example-4__actions {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 作例5: 日付の付いた絵とボタン ---- */
+
+.dads-card-example-5-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-5-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.dads-card-example-5 {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 400px;
+  max-width: 100%;
+  border-radius: var(--lav-radius-card);
+  border: 1px solid var(--lav-color-border);
+  background-color: var(--lav-color-surface);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  font-family: var(--font-family-sans);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-5__link:any-link {
+  display: block;
+  border-radius: calc(var(--lav-radius-card) - 1px)
+    calc(var(--lav-radius-card) - 1px) 0 0;
+  padding-bottom: 1rem;
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.dads-card-example-5__link:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+}
+
+.dads-card-example-5__heading {
+  margin: 0;
+  font: inherit;
+}
+
+.dads-card-example-5__image-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--lav-radius-card) - 1px)
+    calc(var(--lav-radius-card) - 1px) 0 0;
+}
+
+.dads-card-example-5__image-label {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  box-sizing: border-box;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 0.25rem;
+  width: 3.625rem;
+  border-radius: 0.5rem;
+  background-color: var(--lav-color-surface);
+  padding: 0.5rem;
+}
+
+.dads-card-example-5__month {
+  color: var(--lav-color-link);
+  font-weight: bold;
+  font-size: 0.875rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-5__date {
+  font-weight: bold;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-5__label {
+  margin: 1rem 1.5rem 0.5rem;
+  display: block;
+}
+
+.dads-card-example-5__title {
+  margin: 0 1.5rem;
+  display: block;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 0.0625rem;
+  text-underline-offset: 0.1875rem;
+}
+
+@media (hover: hover) {
+  .dads-card-example-5__link:hover .dads-card-example-5__title {
+    text-decoration-thickness: 0.1875rem;
+  }
+}
+
+.dads-card-example-5__sub {
+  flex-grow: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 2rem;
+  padding: 0 1.5rem 1rem;
+}
+
+.dads-card-example-5__sub > * {
+  min-width: 0;
+}
+
+.dads-card-example-5__actions {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 作例6: チェックボックスで選ぶカード ---- */
+
+.dads-card-example-6-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-card-example-6-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.dads-card-example-6 {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas:
+    "image"
+    "main";
+  grid-template-rows: auto 1fr;
+  width: 354px;
+  max-width: 100%;
+  border-radius: var(--lav-radius-card);
+  border: 1px solid var(--lav-color-border);
+  background-color: var(--lav-color-surface);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  font-family: var(--font-family-sans);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-card-example-6:has(:checked) {
+  background-color: var(--lav-color-soft);
+}
+
+.dads-card-example-6__main {
+  grid-area: main;
+  padding: 1rem 1.5rem;
+}
+
+.dads-card-example-6__heading {
+  margin: 0;
+  color: var(--lav-color-text);
+  font-weight: bold;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.dads-card-example-6__heading label::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+}
+
+.dads-card-example-6__contents {
+  margin: 1rem 0 0;
+}
+
+.dads-card-example-6__image {
+  position: relative;
+  grid-area: image;
+  min-width: 0;
+  border-bottom: 1px solid var(--lav-color-border);
+}
+
+.dads-card-example-6__checkbox {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  background-color: var(--lav-color-surface);
+  border-radius: var(--lav-radius-label);
+  border: 1px solid var(--lav-color-border);
+}
+
+.dads-card-example-6__image-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--lav-radius-card) - 1px)
+    calc(var(--lav-radius-card) - 1px) 0 0;
+}

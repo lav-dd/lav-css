@@ -258,6 +258,7 @@
   --lav-color-surface: light-dark(var(--color-neutral-white), #2a2249);
   --lav-color-field: light-dark(var(--color-neutral-white), #1d1735);
   --lav-color-soft: light-dark(var(--color-key-200), #3a2f63);
+  --lav-color-soft-active: light-dark(var(--color-key-300), #4b3c80);
   --lav-color-border: light-dark(var(--color-neutral-solid-gray-100), #443a69);
   --lav-color-border-control: light-dark(var(--color-neutral-solid-gray-500), #8c80b5);
 
@@ -266,6 +267,7 @@
   --lav-color-text-muted: light-dark(var(--color-neutral-solid-gray-600), #b8aedb);
   --lav-color-link: light-dark(var(--color-key-900), var(--color-key-400));
   --lav-color-link-hover: light-dark(var(--color-key-1000), var(--color-key-300));
+  --lav-color-link-visited: light-dark(var(--color-primitive-magenta-900), #f0a6e4);
 
   /* 主役のボタン */
   --lav-color-primary: light-dark(var(--color-key-900), var(--color-key-800));
