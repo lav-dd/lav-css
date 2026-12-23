@@ -118,6 +118,7 @@ const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html
 <script type="module" src="src/components/switch-on-off.js"></script>
 <script type="module" src="src/components/switch-mode.js"></script>
 <script type="module" src="src/components/textarea-counter.js"></script>
+<script type="module" src="src/components/combobox-select.js"></script>
 <script type="module" src="site.js"></script>
 </head>
 <body data-page="${id}">

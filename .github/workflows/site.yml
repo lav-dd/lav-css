@@ -15,12 +15,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# 組み立てと公開は別のジョブに分ける。同じジョブで続けると、
+# 送った直後のファイルが見つからずに公開が失敗することがある
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5

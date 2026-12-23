@@ -347,6 +347,129 @@ const questions = [
 const [question] = questions;
 const reset = { title: "メールが届かないとき", body: "迷惑メールフォルダーを確認してください。見つからなければ、10分後にもう一度送ってください。" };
 
+const notice = ({ style, color, title = "", label = "", body }) => `<div class="dads-notice-block" role="note" data-style="${style}" data-color="${color}">${when(title, `
+  <div class="dads-notice-block__header">${when(label, `\n    ${chip("outlined", "purple", label)}\n    `)}${title}${when(label, "\n  ")}</div>`)}
+  <div class="dads-notice-block__body">
+    ${indent(body, 4)}
+  </div>
+</div>`;
+const receipt = { title: "領収書の宛名", body: "<p>発行したあとは変更できません。注文を確定する前に確認してください。</p>" };
+
+const fileIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentcolor" stroke-width="1.6" aria-hidden="true">
+  <path d="M6 3h8l4 4v14H6zM13.5 3v4.5H18M9 12h6M9 16h6"/>
+</svg>`;
+const resource = ({ id, style = "frame", kind = "link", whole = true, action = false, off = false, on = false, title, label, support, sub }) => {
+  const tag = kind === "link" && whole ? "a" : "div";
+  const name = { link: whole ? title : `<a href="#">${title}</a>`, checkbox: `<label for="${id}">${title}</label>`, "": title }[kind];
+  return `<div class="dads-resource-list" data-style="${style}"${when(kind === "checkbox" && whole, ' data-interaction="whole"')}>
+  <${tag} class="dads-resource-list__body"${when(tag === "a", ' href="#"')}>${when(kind === "checkbox", `
+    <label class="dads-checkbox" data-size="md">
+      <span class="dads-checkbox__checkbox">
+        <input id="${id}" class="dads-checkbox__input" type="checkbox"${when(on, " checked")}${when(off, " disabled")}>
+      </span>
+    </label>`)}
+    ${indent(fileIcon, 4)}
+    <div class="dads-resource-list__contents">
+      <h3 class="dads-resource-list__title">${name}</h3>
+      <div class="dads-resource-list__label">
+        <p>${label}</p>
+      </div>
+      <div class="dads-resource-list__support">
+        <p>${support}</p>
+      </div>
+    </div>
+    <div class="dads-resource-list__sub">
+      <p>${sub}</p>
+    </div>
+  </${tag}>${when(action, `
+  <div class="dads-resource-list__action">
+    <button class="dads-resource-list__action-button" type="button">
+      ${indent(menuIcon, 6)}
+    </button>
+  </div>`)}
+</div>`;
+};
+const files = [
+  { title: "12月の請求書", label: "注文番号 1042", support: "12月20日に発行", sub: "240KB" },
+  { title: "11月の領収書", label: "注文番号 0987", support: "11月30日に発行", sub: "180KB" },
+];
+const resources = (common) => `<ul style="display: grid; row-gap: 1rem; margin: 0; padding: 0; list-style: none">
+${files.map((file, i) => `  <li>\n    ${indent(resource({ ...file, ...common, id: `${common.id}-${i + 1}`, on: i === 0 }), 4)}\n  </li>`).join("\n")}
+</ul>`;
+
+const areas = [
+  ["北海道", "ほっかいどう", "北海道"], ["宮城県", "みやぎけん", "東北"], ["東京都", "とうきょうと", "関東"], ["神奈川県", "かながわけん", "関東"], ["新潟県", "にいがたけん", "中部"], ["愛知県", "あいちけん", "中部"],
+  ["京都府", "きょうとふ", "近畿"], ["大阪府", "おおさかふ", "近畿"], ["広島県", "ひろしまけん", "中国"], ["福岡県", "ふくおかけん", "九州"], ["沖縄県", "おきなわけん", "九州"],
+].map(([name, kana, area]) => `<option value="${name}" data-sort-key="${kana}" data-sub-label="${area}地方">${name}</option>`).join("\n");
+const searchIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true"><path d="m21 20.5-6-6a7.4 7.4 0 0 0 1.9-5A7.4 7.4 0 0 0 9.5 2 7.5 7.5 0 1 0 14 15.5l6 6 1-1ZM3.5 9.5a6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6 6 6 0 0 1-6-6Z"/></svg>`;
+const sortIcon = `<svg class="dads-button__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-label="現在：なし"><path class="dads-combobox-select__sort-icon-none" d="M17 18.11L21.27 14L22 14.7L16.5 20L11 14.7L11.73 14L16 18.12V4H17V18.12ZM8 5.88L12.27 10L13 9.3L7.5 4L2 9.3L2.73 10L7 5.88V20H8V5.88Z"/><path class="dads-combobox-select__sort-icon-asc" d="M17 18.12L21.27 14L22 14.7L16.5 20L11 14.7L11.73 14L16 18.12V4H17V18.12ZM14 8.92L11.73 11L9 8.52V20H6V8.52L3.27 11L1 8.93L7.5 3L14 8.93Z"/><path class="dads-combobox-select__sort-icon-desc" d="M7 5.88L2.73 10L2 9.3L7.5 4L13 9.3L12.27 10L8 5.88V20H7V5.88ZM10 15.08L12.27 13L15 15.48V4H18V15.48L20.73 13L23 15.07L16.5 21L10 15.07Z"/></svg>`;
+const combobox = ({ id, size = "md", multiple = false, tools = false, state = "", options = areas, extra = "" }) => `<dads-combobox-select class="dads-combobox-select" style="width: 20rem">
+  <span class="dads-select" data-js-select>
+    <span class="dads-select__control">
+      <select id="${id}" class="dads-select__select" name="${id}" data-size="${size}"${extra}${when(multiple, " multiple")}${stateAttr(state)}${when(state === "error", ` aria-describedby="${id}-error"`)}>
+        ${when(!multiple, `<option value="">選択してください</option>\n        `)}${indent(options, 8)}
+      </select>
+      <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+      </svg>
+    </span>
+  </span>
+  <button class="dads-combobox-select__trigger" type="button" data-size="${size}" data-js-trigger role="combobox" aria-haspopup="dialog" aria-expanded="false">
+    <span class="dads-combobox-select__opener" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+        <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z"/>
+      </svg>
+    </span>
+  </button>
+  <div class="dads-combobox-select__picker" data-size="${size}" data-js-picker role="dialog" aria-label="選択" popover="auto">
+    <span class="dads-u-visually-hidden" aria-live="polite" data-js-search-results-announcer></span>
+    <div class="dads-combobox-select__search">
+      <div class="dads-input-text">
+        <span hidden data-js-search-label>検索</span>
+        ${searchIcon}
+        <input class="dads-input-text__input" type="text" data-size="${size}" data-js-search-input role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off">
+      </div>
+    </div>${when(tools, `
+    <div class="dads-combobox-select__controls">
+      <button class="dads-button" type="button" data-type="text" data-size="md" data-js-clear-button>選択解除</button>
+      <button class="dads-button dads-combobox-select__sort-button" type="button" data-type="text" data-size="md" data-js-sort-button data-sort="none">
+        ${sortIcon}
+        並び替え
+      </button>
+      <label class="dads-checkbox dads-combobox-select__selection-filter" data-size="sm">
+        <span class="dads-checkbox__checkbox">
+          <input class="dads-checkbox__input" type="checkbox" data-js-selection-filter>
+        </span>
+        <span class="dads-checkbox__label">選択済みのみ表示</span>
+      </label>
+    </div>`)}
+    <div class="dads-combobox-select__listbox" role="listbox" aria-label="候補" data-js-listbox></div>
+  </div>
+  <template data-js-option-template>
+    <div class="dads-combobox-select__option" role="option">
+      <span class="dads-combobox-select__option-text">
+        <span class="dads-combobox-select__option-label" data-slot="label"></span>
+        <span class="dads-combobox-select__option-sub-label" data-slot="subLabel"></span>
+      </span>
+      <span class="dads-combobox-select__check-state" data-slot="checkState"></span>
+    </div>
+  </template>
+  <template data-js-option-check-template>
+    <span class="dads-combobox-select__option-check">
+      <svg width="20" height="20" viewBox="0 0 14 14" fill="currentcolor" aria-hidden="true">
+        <path d="M5.6 11.2L12.65 4.15L11.25 2.75L5.6 8.4L2.75 5.55L1.35 6.95L5.6 11.2Z"/>
+      </svg>
+    </span>
+  </template>
+  <template data-js-group-child-icon-template>
+    <svg class="dads-combobox-select__group-child-icon" width="12" height="26" viewBox="0 0 12 26" fill="none" stroke="currentcolor" stroke-width="1" aria-hidden="true">
+      <path d="M1.5 0.5v14h10"/>
+    </svg>
+  </template>
+</dads-combobox-select>${when(state === "error", `\n<span id="${id}-error" class="dads-combobox-select__error-text">${errors.pref}</span>`)}`;
+
+const noticeStyles = ["border-rounded", "border-solid", "fill-rounded", "fill-solid"];
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -879,6 +1002,117 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       ["dads-disclosure__icon", [], "三角のアイコンに付けるクラス"],
       ["dads-disclosure__content", [], "中身に付けるクラス"],
       ["dads-disclosure__back-link", [], "「先頭に戻る」リンク。summaryのidへ移動する"],
+    ],
+  },
+  {
+    id: "notice-block",
+    name: "注釈ブロック",
+    cls: "dads-notice-block",
+    cat: "表示",
+    words: "補足 注意 囲み ノーティスブロック",
+    lead: "本文に添える補足や注意を囲んで示します。処理の結果を知らせるときは、ノティフィケーションバナーを使います。",
+    tile: () => notice({ style: "fill-solid", color: "light-blue", title: receipt.title, body: "<p>発行後は変更できません。</p>" }),
+    controls: [
+      pick("style", "スタイル", noticeStyles, "fill-solid"),
+      seg("color", "色", ["gray", "light-blue"], "light-blue"),
+      toggle("title", "タイトル", true),
+      toggle("label", "チップラベル"),
+    ],
+    render: (s) => notice({ style: s.style, color: s.color, title: when(s.title, receipt.title), label: when(s.label, "注意"), body: receipt.body }),
+    motion: [{ name: "左の帯", dur: ["slow", 1.2], ease: "out", note: "上から下へ伸びる。border-solidとfill-solidだけ", play: "replay" }],
+    examples: [
+      ...noticeStyles.map((style) => ({ title: style, html: ["gray", "light-blue"].map((color) => notice({ style, color, ...receipt })).join("\n") })),
+      { title: "ディスクロージャーを入れる", html: notice({ style: "border-solid", color: "light-blue", body: disclosure(reset) }) },
+    ],
+    attrs: [
+      ["data-style", noticeStyles, "スタイル。solidは左に帯が付く"],
+      ["data-color", ["gray", "light-blue"], "色。light-blueは、lavでは紫になる"],
+      ["dads-notice-block__header", [], "タイトルに付けるクラス。h3 などの見出しにも使える"],
+      ["dads-notice-block__body", [], "本文に付けるクラス"],
+    ],
+  },
+  {
+    id: "resource-list",
+    name: "リソースリスト",
+    cls: "dads-resource-list",
+    cat: "表示",
+    words: "一覧 ファイル 行",
+    lead: "ファイルやページなどを、1行に1件ずつ並べます。行を押せるようにしたり、チェックボックスを付けたりできます。",
+    span: "w2",
+    tile: () => resource({ ...files[0], id: "t-file" }),
+    controls: [
+      seg("style", "スタイル", ["list", "frame"], "frame"),
+      seg("kind", "種類", [["link", "リンク"], ["checkbox", "チェック"], ["", "なし"]], "link"),
+      toggle("whole", "行全体を押せる", true),
+      toggle("action", "メニューボタン", true),
+    ],
+    render: (s, id = "") => resource({ ...files[0], ...s, id: `${id}file` }),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "frameは3px上がって影が付く", play: "hover", on: ".dads-resource-list__body", state: { action: false } },
+      { name: "アイコン", dur: ["slow", 1], ease: "bounce", note: "ホバーで1.15倍になる", play: "hover", on: ".dads-resource-list__body", state: { action: false, style: "list" } },
+      { name: "選んだとき", dur: ["base", 1], ease: "out", note: "背景と枠線が紫になる", play: "click", on: "input", state: { action: false, kind: "checkbox" } },
+    ],
+    examples: [
+      { title: "並べる", html: resources({ id: "files", style: "list" }) },
+      { title: "チェックボックスで選ぶ", html: resources({ id: "picks", kind: "checkbox" }) },
+      { title: "選べない項目", html: resource({ ...files[1], id: "locked", kind: "checkbox", off: true }) },
+      { title: "タイトルだけをリンクにする", html: resource({ ...files[0], id: "inline", style: "list", whole: false, action: true }) },
+    ],
+    attrs: [
+      ["data-style", ["list", "frame"], "listは下線で区切り、frameは枠で囲む"],
+      ["data-interaction", ["whole"], "行のどこを押しても、チェックボックスやラジオボタンを選べる"],
+      ["dads-resource-list__body", [], "行の中身。aタグにすると、行全体がリンクになる"],
+      ["dads-resource-list__label", [], "タイトルの上の小さい文字に付けるクラス"],
+      ["dads-resource-list__support", [], "タイトルの下の補足に付けるクラス"],
+      ["dads-resource-list__sub", [], "右端の補足に付けるクラス"],
+      ["dads-resource-list__action-button", [], "行の右に置くアイコンボタンに付けるクラス"],
+    ],
+  },
+  {
+    id: "combobox-select",
+    name: "コンボボックス",
+    cls: "dads-combobox-select",
+    cat: "選択",
+    words: "選択支援 検索 絞り込み 複数選択 セレクトボックス フォーム",
+    lead: "文字を入力して、選択肢を絞り込める欄です。選択肢が多いときや、複数選ぶときに使います。",
+    tile: () => combobox({ id: "t-area", extra: ' aria-label="都道府県"' }),
+    controls: [
+      seg("size", "サイズ", sizes, "md"),
+      seg("state", "状態", states.filter(([s]) => s !== "readonly"), ""),
+      toggle("multiple", "複数選ぶ"),
+      toggle("tools", "選択解除と並び替え"),
+    ],
+    render: (s, id = "") => field({ id: `${id}area`, label: "都道府県", size: s.size, mark: required, control: combobox({ ...s, id: `${id}area` }) }),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 1], ease: "spring", note: "面が0.96倍から広がり、矢印が180度回る", play: "expand", on: ".dads-combobox-select__trigger" },
+      { ...focusMotion, on: ".dads-combobox-select__trigger" },
+      shakeMotion,
+    ],
+    examples: [
+      { title: "複数選ぶ", html: field({ id: "areas", label: "配送する地域", mark: optional, control: combobox({ id: "areas", multiple: true, tools: true, options: areas.replace('value="東京都"', 'value="東京都" selected').replace('value="大阪府"', 'value="大阪府" selected') }) }) },
+      {
+        title: "選択肢をまとめる",
+        html: field({
+          id: "expense",
+          label: "勘定科目",
+          control: combobox({
+            id: "expense",
+            options: '<optgroup label="旅費交通費">\n  <option value="train">電車・バス</option>\n  <option value="taxi">タクシー</option>\n  <option value="hotel">宿泊費</option>\n</optgroup>\n<optgroup label="通信費">\n  <option value="phone">電話</option>\n  <option value="internet">インターネット</option>\n</optgroup>',
+          }),
+        }),
+      },
+    ],
+    scripts: ["combobox-select.js"],
+    scriptNote: "動かすには、CSSのほかに次のファイルを読み込みます。読み込む前は、中の select がそのまま使えます。",
+    attrs: [
+      ["data-size", sizes, "高さ。56px、48px、44px。select、ボタン、開いた面、検索欄に同じ値を付ける"],
+      ["multiple", [], "selectに付ける。複数選べるようになる"],
+      ["data-sub-label", [], "optionに付ける。選択肢の横に出す補足"],
+      ["data-sort-key", [], "optionに付けるふりがな。検索と並び替えに使う"],
+      ["default-sort", ["asc", "desc"], "dads-combobox-selectに付ける。最初の並び順"],
+      ["data-label-placeholder", [], "dads-combobox-selectに付ける。未選択のときの文字"],
+      ["aria-invalid", ["true"], "selectに付ける。エラーの色になり、揺れる"],
+      ["disabled", [], "selectに付ける。無効にする"],
     ],
   },
 ];

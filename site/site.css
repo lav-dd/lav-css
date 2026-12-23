@@ -356,7 +356,7 @@ code {
   min-height: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list) {
   width: 100%;
 }
 
@@ -573,7 +573,7 @@ code {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, ul) {
   flex: 1 1 100%;
 }
 
@@ -581,7 +581,7 @@ code {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list) {
   width: 100%;
 }
 

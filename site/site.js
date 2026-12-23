@@ -179,10 +179,11 @@ const startIndex = () => {
     accordion: (t) => flip($("details", t)),
     disclosure: (t) => flip($("details", t)),
     "chip-label": (t) => restart($(".chips", t)),
+    "notice-block": (t) => restart($(".dads-notice-block", t)),
     heading: (t) => restart($(".dads-heading", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -193,7 +194,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "select"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "select", "combobox-select"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -260,6 +261,11 @@ const patch = (live, before, after) => {
       return;
     }
     if (old.isEqualNode(next)) return;
+    /* 読み込んだあとに中身を組み替える部品なので、丸ごと入れ替える */
+    if (old.localName === "dads-combobox-select") {
+      target.replaceWith(document.importNode(next, true));
+      return;
+    }
     for (const { name } of old.attributes) if (!next.hasAttribute(name)) target.removeAttribute(name);
     for (const { name, value } of next.attributes) if (old.getAttribute(name) !== value) target.setAttribute(name, value);
     if (old.hasAttribute("checked") !== next.hasAttribute("checked")) target.checked = next.hasAttribute("checked");
@@ -312,6 +318,11 @@ const startComponent = (component) => {
     click: (el) => el.click(),
     replay: (el) => el.replaceWith(el.cloneNode(true)),
     close: (el, ms) => closeAndBack(el, ms + 700),
+    async expand(el, ms) {
+      el.click();
+      await wait(ms + 700);
+      if (el.ariaExpanded === "true") el.click();
+    },
     async flip(el, ms) {
       flip(el);
       await wait(ms + 700);
