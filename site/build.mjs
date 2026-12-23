@@ -115,10 +115,7 @@ const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html
 <link rel="stylesheet" href="src/lav.css">
 <link rel="stylesheet" href="states.css">
 <link rel="stylesheet" href="site.css">
-<script type="module" src="src/components/switch-on-off.js"></script>
-<script type="module" src="src/components/switch-mode.js"></script>
-<script type="module" src="src/components/textarea-counter.js"></script>
-<script type="module" src="src/components/combobox-select.js"></script>
+${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab", "tab-aria", "tab-motion", "scroll-shadow"].map((name) => `<script type="module" src="src/components/${name}.js"></script>`).join("\n")}
 <script type="module" src="site.js"></script>
 </head>
 <body data-page="${id}">
@@ -166,6 +163,7 @@ ${labelled("auto", "自動再生")}
 ${components.map(tile).join("\n")}
 </div>
 <p class="none" role="status"></p>
+${components.flatMap((c) => c.outside?.() ?? []).join("\n")}
 </main>
 <section id="start" class="start"><div class="wrap">
 <div><h2>使い方</h2><p>srcフォルダーを自分のプロジェクトに置いて、2つのCSSを読み込みます。HTMLは、DADSのHTML版と同じクラス名と属性で書きます。対応済みのコンポーネントなら、DADS用に書いたHTMLもそのまま使えます。</p></div>
@@ -202,10 +200,7 @@ ${c.render({ ...defaults(c), ...m.state }, `m${i}-`)}
 
 const example = (e) => `<li class="example${e.wide ? " wide" : ""}">
 <h3>${e.title}</h3>
-<div class="sample">
-${e.html}
-</div>
-${e.note ? `<p class="note">${e.note}</p>\n` : ""}<details><summary>コード</summary>${codeBox(e.html + (e.script ? `\n\n<script type="module">\n${e.script.replace(/^(?=.)/gm, "  ")}\n</script>` : ""))}</details>
+${e.html ? `<div class="sample">\n${e.html}\n</div>\n` : ""}${e.note ? `<p class="note">${e.note}</p>\n` : ""}<details><summary>コード</summary>${codeBox((e.code ?? e.html) + (e.script ? `\n\n<script type="module">\n${e.script.replace(/^(?=.)/gm, "  ")}\n</script>` : ""))}</details>
 </li>`;
 
 const attribute = ([name, values, note]) =>
@@ -248,7 +243,7 @@ ${c.motion.map((m, n) => motionCard(c, m, n)).join("\n")}
 ${c.examples.map(example).join("\n")}
 </ul></section>
 <section class="sec"><h2>属性とクラス</h2>
-<table><thead><tr><th scope="col">名前</th><th scope="col">値</th><th scope="col">説明</th></tr></thead><tbody>
+<table class="attrs"><thead><tr><th scope="col">名前</th><th scope="col">値</th><th scope="col">説明</th></tr></thead><tbody>
 ${c.attrs.map(attribute).join("\n")}
 </tbody></table></section>
 ${

@@ -77,6 +77,11 @@ document.addEventListener("click", (e) => {
   const close = e.target.closest(".dads-notification-banner__close");
   if (close) closeAndBack(close.closest(".dads-notification-banner"), 1600);
 
+  /* command に対応していないブラウザのための代わり */
+  const button = "commandForElement" in HTMLButtonElement.prototype ? null : e.target.closest("[commandfor]");
+  const dialog = button && document.getElementById(button.getAttribute("commandfor"));
+  if (dialog) button.getAttribute("command") === "close" ? dialog.close() : dialog.showModal();
+
   const copy = e.target.closest("[data-copy]");
   if (copy) copyCode(copy);
 });
@@ -180,10 +185,19 @@ const startIndex = () => {
     disclosure: (t) => flip($("details", t)),
     "chip-label": (t) => restart($(".chips", t)),
     "notice-block": (t) => restart($(".dads-notice-block", t)),
+    tab: (t) => {
+      const tabs = $$(".dads-tab__tab", t);
+      const next = tabs[(tabs.findIndex((el) => el.ariaSelected === "true") + 1) % tabs.length];
+      /* タブのスクリプトはフォーカスも移すので、押す間だけ受け付けない状態にする */
+      const demo = $(".demo", t);
+      demo.inert = true;
+      next.click();
+      demo.inert = false;
+    },
     heading: (t) => restart($(".dads-heading", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -194,7 +208,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "select", "combobox-select"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -253,16 +267,18 @@ const patch = (live, before, after) => {
     live.replaceChildren(...[...after.childNodes].map((node) => document.importNode(node, true)));
     return;
   }
+  /* scroll-shadow.js が足す影は、元のHTMLにないので飛ばす */
+  const targets = [...live.childNodes].filter((node) => !node.matches?.('[class^="dads-scroll-shadow__"]'));
   before.childNodes.forEach((old, i) => {
     const next = after.childNodes[i];
-    const target = live.childNodes[i];
+    const target = targets[i];
     if (old.nodeType !== 1) {
       if (old.data !== next.data) target.data = next.data;
       return;
     }
     if (old.isEqualNode(next)) return;
     /* 読み込んだあとに中身を組み替える部品なので、丸ごと入れ替える */
-    if (old.localName === "dads-combobox-select") {
+    if (["dads-combobox-select", "dads-tab", "dads-tab-aria"].includes(old.localName)) {
       target.replaceWith(document.importNode(next, true));
       return;
     }
@@ -322,6 +338,22 @@ const startComponent = (component) => {
       el.click();
       await wait(ms + 700);
       if (el.ariaExpanded === "true") el.click();
+    },
+    async next(el, ms) {
+      const [first, second] = $$(".dads-tab__tab", el);
+      second.click();
+      await wait(ms + 700);
+      first.click();
+    },
+    /* カードの中では transform が付くので、上の見本のダイアログを開く */
+    async modal(el, ms) {
+      const dialog = $(".plate dialog");
+      dialog.classList.toggle("is-slow", isOn(slow));
+      dialog.showModal();
+      await wait(ms + 700);
+      dialog.close();
+      await wait(ms);
+      dialog.classList.remove("is-slow");
     },
     async flip(el, ms) {
       flip(el);

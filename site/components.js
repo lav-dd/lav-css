@@ -470,6 +470,161 @@ const combobox = ({ id, size = "md", multiple = false, tools = false, state = ""
 
 const noticeStyles = ["border-rounded", "border-solid", "fill-rounded", "fill-solid"];
 
+/* タブ。aria が true なら矢印キー、false ならTabキーで移動する */
+const plans = [
+  ["料金", "月額800円です。年払いにすると、1か月分が無料になります。"],
+  ["支払い方法", `<ul style="margin: 0; padding-left: 1.25rem">
+  <li>クレジットカード</li>
+  <li>口座振替</li>
+  <li>コンビニ払い（年払いのみ）</li>
+</ul>`],
+  ["解約", "設定の「契約」から、いつでも解約できます。解約した月の末日まで使えます。"],
+];
+const tab = ({ id, panels = plans, position = "top", aria = false }) => {
+  const list = aria
+    ? `<div class="dads-tab__list" role="tablist" aria-label="料金プラン">
+${panels.map(([name], i) => `    <a class="dads-tab__tab" href="#${id}-${i + 1}" role="tab" aria-selected="${i === 0}"><span>${name}</span></a>`).join("\n")}
+  </div>`
+    : `<ul class="dads-tab__list" data-js-tab-list aria-labelledby="${id}-heading">
+${panels.map(([name], i) => `    <li><a class="dads-tab__tab" href="#${id}-${i + 1}" data-js-tab${when(i === 0, ' aria-current="true"')}><span>${name}</span></a></li>`).join("\n")}
+  </ul>`;
+  const body = `<div class="dads-tab__panels">
+${panels.map(([, html], i) => `    <div id="${id}-${i + 1}" class="dads-tab__panel"${when(aria, ' role="tabpanel" tabindex="0"')}>\n      ${indent(html, 6)}\n    </div>`).join("\n")}
+  </div>`;
+  const name = aria ? "dads-tab-aria" : "dads-tab";
+  return `${when(!aria, `<h2 id="${id}-heading" class="dads-u-visually-hidden">料金プラン</h2>\n`)}<${name} class="dads-tab"${when(position !== "top", ` data-position="${position}"`)}>
+  ${(position === "bottom" ? [body, list] : [list, body]).join("\n  ")}
+</${name}>`;
+};
+const positions = ["top", "bottom", "left", "right"];
+
+const orders = [
+  ["1042", "12月20日", 4800, "準備中"],
+  ["1038", "12月12日", 2300, "発送済み"],
+  ["1031", "12月3日", 12600, "お届け済み"],
+];
+const sortIcons = {
+  none: "M17 18.11L21.27 14L22 14.7L16.5 20L11 14.7L11.73 14L16 18.12V4H17V18.12ZM8 5.88L12.27 10L13 9.3L7.5 4L2 9.3L2.73 10L7 5.88V20H8V5.88Z",
+  ascending: "M17 18.12L21.27 14L22 14.7L16.5 20L11 14.7L11.73 14L16 18.12V4H17V18.12ZM14 8.92L11.73 11L9 8.52V20H6V8.52L3.27 11L1 8.93L7.5 3L14 8.93Z",
+  descending: "M7 5.88L2.73 10L2 9.3L7.5 4L13 9.3L12.27 10L8 5.88V20H7V5.88ZM10 15.08L12.27 13L15 15.48V4H18V15.48L20.73 13L23 15.07L16.5 21L10 15.07Z",
+};
+const table = ({ id, dense = false, lines = "bottom", stripe = false, hover = false, select: selectable = false, sort = false, caption = false, row = false, date = true, on = -1 }) => {
+  const head = (text) => `<th class="dads-table__col-header" scope="col">${text}</th>`;
+  const check = (attributes) => `<label class="dads-checkbox" data-size="sm">
+  <span class="dads-checkbox__checkbox">
+    <input class="dads-checkbox__input" type="checkbox"${attributes}>
+  </span>
+</label>`;
+  const price = sort
+    ? `<th class="dads-table__sort-header" scope="col">
+  <div class="dads-table__sort-inner">
+    <div class="dads-table__sort-label">
+      <button class="dads-table__sort-button" type="button">
+        金額
+        <span class="dads-table__sort-icon">
+          <svg class="dads-table__sort-svg" width="24" height="24" fill="currentcolor" aria-hidden="true">
+            <path d="${sortIcons.none}"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+</th>`
+    : head("金額");
+  const heads = [selectable && head('<span class="dads-u-visually-hidden">選択</span>'), head("注文番号"), date && head("注文日"), price, head("状態")];
+  const rows = orders.map(([number, day, amount, status], i) => {
+    const cells = [
+      selectable && `<td>\n  ${indent(check(` aria-labelledby="${id}-${number}"${when(i === on, " checked")}`), 2)}\n</td>`,
+      row ? `<th id="${id}-${number}" class="dads-table__row-header" scope="row">${number}</th>` : `<td id="${id}-${number}">${number}</td>`,
+      date && `<td>${day}</td>`,
+      `<td${when(sort, ` data-value="${amount}"`)}>${amount.toLocaleString("ja-JP")}円</td>`,
+      `<td>${status}</td>`,
+    ];
+    return `<tr>\n  ${indent(cells.filter(Boolean).join("\n"), 2)}\n</tr>`;
+  });
+  const tag = caption ? "figure" : "div";
+  return `<dads-scroll-shadow style="--scroll-shadow-padding: 0px">
+  <${tag} class="dads-table" style="flex-grow: 1"${when(dense, ' data-size="dense"')}${when(stripe, " data-row-stripe")}${when(hover, " data-row-hover-highlight")}${when(selectable, " data-selectable")}>${when(caption, '\n    <figcaption class="dads-table__caption">12月の注文</figcaption>')}
+    <table class="dads-table__table" data-width="full"${when(lines, ` data-cell-border${when(lines !== "all", `="${lines}"`)}`)} style="white-space: nowrap">
+      <thead>
+        <tr>
+          ${indent(heads.filter(Boolean).join("\n"), 10)}
+        </tr>
+      </thead>
+      <tbody>
+        ${indent(rows.join("\n"), 8)}
+      </tbody>
+    </table>
+  </${tag}>
+</dads-scroll-shadow>`;
+};
+const sortScript = `const icons = {
+  ascending: "${sortIcons.ascending}",
+  descending: "${sortIcons.descending}",
+};
+
+document.addEventListener("click", (e) => {
+  const header = e.target.closest(".dads-table__sort-button")?.closest("th");
+  if (!header) return;
+  const order = header.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+  header.setAttribute("aria-sort", order);
+  header.querySelector("path").setAttribute("d", icons[order]);
+
+  const body = header.closest("table").tBodies[0];
+  const rows = [...body.rows];
+  const before = rows.map((row) => row.offsetTop);
+  const value = (row) => Number(row.cells[header.cellIndex].dataset.value) * (order === "ascending" ? 1 : -1);
+  body.append(...rows.toSorted((a, b) => value(a) - value(b)));
+
+  // 行を元の位置から滑らせる
+  const style = getComputedStyle(body);
+  rows.forEach((row, i) => {
+    row.animate(
+      { transform: [\`translateY(calc(\${before[i] - row.offsetTop}px * var(--lav-motion)))\`, "none"] },
+      { duration: parseFloat(style.getPropertyValue("--lav-duration-slow")), easing: style.getPropertyValue("--lav-ease-out").trim() },
+    );
+  });
+});`;
+
+const terms = [
+  "この規約は、サービスを利用するすべての人に適用されます。",
+  "アカウントは1人につき1つまで作成できます。",
+  "パスワードは他の人に教えないでください。",
+  "投稿した内容の著作権は、投稿した人に残ります。",
+  "他の人の権利を侵害する投稿は、予告なく削除することがあります。",
+  "メンテナンスのため、サービスを一時的に止めることがあります。止めるときは、3日前までにお知らせします。",
+  "料金を変更するときは、30日前までにメールで連絡します。",
+  "解約した月の末日まで、サービスを利用できます。",
+  "規約の内容は変更することがあります。変更後に利用を続けた場合は、同意したものとみなします。",
+].map((term) => `<p>${term}</p>`).join("\n");
+const closeIcon = `<svg class="dads-modal-dialog__close-icon" width="24" height="24" viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M32 95L25 88L53 60L25 32L32 25L60 53L88 25L95 32L67 60L95 88L88 95L60 67L32 95Z" fill="currentcolor"/>
+</svg>`;
+const opener = ({ id, label = "ダイアログを開く", size = "lg", type = "solid-fill", script = false }) =>
+  `<button${when(script, ` id="${id}-open"`)} class="dads-button" type="button" data-size="${size}" data-type="${type}"${when(!script, ` command="show-modal" commandfor="${id}"`)}>${label}</button>`;
+const dialog = ({ id, long = false, close = true, actions = true, width = "", scroll = "", fixed = false }) => {
+  const [title, text, no, yes] = long ? ["利用規約の変更", terms, "あとで", "同意する"] : ["下書きを削除しますか？", "削除した下書きは元に戻せません。", "キャンセル", "削除する"];
+  const body = `<div class="dads-modal-dialog__body">
+  ${indent(text, 2)}
+</div>`;
+  return `<dialog id="${id}" class="dads-modal-dialog" aria-labelledby="${id}-title"${when(scroll, ` data-scroll="${scroll}"`)}${when(width, ` style="--modal-dialog-width: ${width}"`)}>
+  <div class="dads-modal-dialog__dialog">
+    <div class="dads-modal-dialog__header">
+      <h2 id="${id}-title" class="dads-modal-dialog__heading" tabindex="-1" autofocus>${title}</h2>${when(close, `
+      <button class="dads-modal-dialog__close" type="button" command="close" commandfor="${id}">
+        ${indent(closeIcon, 8)}
+        閉じる
+      </button>`)}
+    </div>
+    ${indent(fixed ? `<div class="dads-modal-dialog__scroll-area">\n  ${indent(body, 2)}\n</div>` : body, 4)}${when(actions, `
+    <div class="dads-modal-dialog__actions" style="display: flex; flex-wrap: wrap; justify-content: end; gap: 0.75rem">
+      <button class="dads-button" type="button" data-size="md" data-type="outline" command="close" commandfor="${id}">${no}</button>
+      <button class="dads-button" type="button" data-size="md" data-type="solid-fill" command="close" commandfor="${id}">${yes}</button>
+    </div>`)}
+  </div>
+</dialog>`;
+};
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -1113,6 +1268,125 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       ["data-label-placeholder", [], "dads-combobox-selectに付ける。未選択のときの文字"],
       ["aria-invalid", ["true"], "selectに付ける。エラーの色になり、揺れる"],
       ["disabled", [], "selectに付ける。無効にする"],
+    ],
+  },
+  {
+    id: "tab",
+    name: "タブ",
+    cls: "dads-tab",
+    cat: "表示",
+    words: "切り替え パネル",
+    lead: "同じ場所に出す内容を切り替えます。並べて比べる必要がない内容を分けるときに使います。",
+    tile: () => tab({ id: "t-tab", aria: true, panels: [["料金", "月額800円です。"], ["支払い", "カードと口座振替に対応しています。"], ["解約", "いつでも解約できます。"]] }),
+    controls: [
+      seg("position", "タブの位置", positions, "top"),
+      seg("keys", "移動に使うキー", [["tab", "Tab"], ["arrow", "矢印"]], "tab"),
+    ],
+    render: (s, id = "") => tab({ id: `${id}plan`, position: s.position, aria: s.keys === "arrow" }),
+    motion: [
+      { name: "選択中の印", dur: ["slow", 0.8], ease: "spring", note: "前のタブから次のタブまで滑る", play: "next", state: { keys: "arrow" } },
+      { name: "枠の高さ", dur: ["slow", 0.7], ease: "out", note: "前のパネルの高さから、次のパネルの高さへ変わる", play: "next", state: { keys: "arrow" } },
+      { name: "パネルの中身", dur: ["slow", 0.7], ease: "out", note: "移る向きに24px動きながら出る", play: "next", state: { keys: "arrow" } },
+    ],
+    examples: [
+      { title: "左に並べる", html: tab({ id: "left", position: "left" }) },
+      { title: "矢印キーで移動する", html: tab({ id: "arrow", aria: true }), note: "タブにフォーカスして、左右の矢印キーを押すと切り替わります。" },
+    ],
+    scripts: ["tab.js", "tab-aria.js", "tab-motion.js"],
+    scriptNote: "Tabキーで移動するタブは tab.js、矢印キーで移動するタブは tab-aria.js で動きます。使うほうだけを読み込みます。tab-motion.js は、印を滑らせて高さをなめらかに変えるスクリプトで、なくても切り替えられます。",
+    attrs: [
+      ["data-position", positions, "タブの位置。bottomでは、HTMLでもタブをパネルの後に書く"],
+      ["aria-current", ["true"], "dads-tabで、最初に開くタブに付ける"],
+      ["aria-selected", ["true", "false"], "dads-tab-ariaで、最初に開くタブを true にする"],
+      ["data-activation", ["auto", "manual"], "dads-tab-ariaに付ける。manualでは、矢印キーで移ったあとEnterで切り替える"],
+      ["aria-labelledby", [], "dads-tabで必須。タブ全体の見出しのidを、一覧のulに書く"],
+    ],
+  },
+  {
+    id: "table",
+    name: "テーブル",
+    cls: "dads-table",
+    cat: "表示",
+    words: "データテーブル 表 並べ替え ソート",
+    lead: "項目の多いデータを、行と列に並べます。幅が足りないときは横にスクロールします。",
+    span: "w2",
+    tile: () => table({ id: "t-table", dense: true, hover: true, date: false }),
+    controls: [
+      seg("size", "行の高さ", [["", "標準"], ["dense", "dense"]], ""),
+      seg("lines", "罫線", [["bottom", "横だけ"], ["all", "すべて"], ["", "なし"]], "bottom"),
+      toggle("stripe", "しま模様"),
+      toggle("hover", "ホバーで色を付ける", true),
+      toggle("select", "行を選べる"),
+    ],
+    render: (s, id = "") => table({ ...s, id: `${id}orders`, dense: s.size === "dense" }),
+    motion: [
+      { name: "行のホバー", dur: ["base", 1], ease: "out", note: "背景が淡い紫になる", play: "hover", on: "tbody tr", state: { size: "dense", date: false, hover: true } },
+      { name: "行を選んだとき", dur: ["base", 1], ease: "out", note: "左に4pxの線が伸び、背景が紫になる", play: "click", on: "tbody input", state: { size: "dense", date: false, select: true } },
+      { name: "並べ替えたとき", dur: ["slow", 1], ease: "bounce", note: "見出しの矢印が8px動いてはずむ", play: "click", on: ".dads-table__sort-button", state: { size: "dense", date: false, sort: true } },
+    ],
+    examples: [
+      { title: "金額で並べ替える", html: table({ id: "sortable", lines: "all", sort: true }), script: sortScript },
+      { title: "行を選ぶ", html: table({ id: "selectable", select: true, on: 1 }) },
+      { title: "表題と行の見出し", html: table({ id: "captioned", caption: true, row: true }) },
+      { title: "しま模様", html: table({ id: "striped", dense: true, stripe: true, lines: "" }) },
+    ],
+    scripts: ["scroll-shadow.js"],
+    scriptNote: "横にはみ出すテーブルを dads-scroll-shadow で囲むときに読み込みます。続きがあるほうの端に影が付きます。",
+    attrs: [
+      ["data-size", ["dense"], "行を詰める"],
+      ["data-cell-border", ["bottom", "top", "left", "right"], "セルの罫線。値を書かないと四方に付く。表全体のほか、行にも付けられる"],
+      ["data-row-stripe", [], "1行おきに色を付ける"],
+      ["data-row-hover-highlight", [], "ホバーした行に色を付ける"],
+      ["data-selectable", [], "チェックした行に色を付ける"],
+      ["data-width", ["full"], "表の幅を、置いた場所いっぱいに広げる"],
+      ["aria-sort", ["ascending", "descending"], "並べ替えの向き。見出しのセルに付ける"],
+    ],
+  },
+  {
+    id: "modal-dialog",
+    name: "モーダルダイアログ",
+    cls: "dads-modal-dialog",
+    cat: "表示",
+    words: "ポップアップ 確認 モーダル dialog",
+    lead: "ページの上に重ねて開き、閉じるまでほかの操作を止めます。削除の確認など、先に答えてもらうことがあるときに使います。",
+    tile: () => opener({ id: "t-dialog", size: "md", type: "outline" }),
+    outside: () => dialog({ id: "t-dialog" }),
+    controls: [
+      seg("width", "幅", [["", "自動"], ["40rem", "40rem"], ["100%", "100%"]], ""),
+      seg("scroll", "スクロール", [["", "outer"], "inner"], ""),
+      toggle("long", "長い本文"),
+      toggle("close", "閉じるボタン", true),
+      toggle("actions", "操作ボタン", true),
+    ],
+    render: (s, id = "") => (s.only ? opener({ id: `${id}dialog` }) : `${opener({ id: "dialog" })}\n${dialog({ ...s, id: "dialog" })}`),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 1], ease: "spring", note: "36px下から0.92倍で出て、背景が暗くなる", play: "modal", state: { only: true } },
+      { name: "閉じたとき", dur: ["base", 1], ease: "out", note: "12px下がりながら薄くなる", play: "modal", state: { only: true } },
+    ],
+    examples: [
+      { title: "見出しとボタンを固定する", html: `${opener({ id: "fixed", type: "outline", size: "md" })}\n${dialog({ id: "fixed", long: true, scroll: "inner", fixed: true, width: "36rem" })}`, note: "本文を dads-modal-dialog__scroll-area で囲むと、本文だけがスクロールします。" },
+      {
+        title: "JavaScriptで開く",
+        html: `${opener({ id: "by-script", type: "outline", size: "md", script: true })}\n${dialog({ id: "by-script" })}`,
+        script: `const dialog = document.querySelector("#by-script");
+document.querySelector("#by-script-open").addEventListener("click", () => dialog.showModal());
+for (const button of dialog.querySelectorAll('[command="close"]')) button.addEventListener("click", () => dialog.close());`,
+        note: "command と commandfor に対応していないブラウザでも動きます。",
+      },
+      {
+        title: "開いている間、後ろのページを固定する",
+        wide: true,
+        code: "html {\n  scrollbar-gutter: stable;\n}\nhtml:has(:modal) {\n  overflow: clip;\n  scrollbar-gutter: auto;\n}\nbody:has(:modal) {\n  overflow: auto;\n  scrollbar-gutter: stable;\n}",
+        note: "このCSSは lav.css に入っていないので、使う側で足します。",
+      },
+    ],
+    attrs: [
+      ["command", ["show-modal", "close"], "ボタンに付ける。開くか閉じるかを選ぶ"],
+      ["commandfor", [], "ボタンに付ける。dialogのidを書く"],
+      ["data-scroll", ["outer", "inner"], "outerは画面ごと、innerは枠の中だけがスクロールする"],
+      ["--modal-dialog-width", [], "幅を決めるCSS変数。最小は30rem"],
+      ["autofocus", [], "見出しに付ける。開いた直後に、読み上げが見出しから始まる"],
+      ["dads-modal-dialog__scroll-area", [], "innerのとき、スクロールさせる部分を囲む"],
     ],
   },
 ];
