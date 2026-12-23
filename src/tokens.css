@@ -60,8 +60,7 @@
 
   /* ---- 文字 ---- */
   --font-family-sans:
-    "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
-    "Noto Sans JP", sans-serif;
+    "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace;
   --font-weight-400: 400;
   --font-weight-700: 700;

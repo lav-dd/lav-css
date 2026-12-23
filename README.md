@@ -7,7 +7,7 @@
 ## 今あるもの
 
 - `src/lav.css`：全部をまとめて読み込むファイル
-- `src/fonts.css`：書体（Zen Maru Gothic）をGoogle Fontsから読み込むファイル
+- `src/fonts.css`：書体（IBM Plex Sans JP）をGoogle Fontsから読み込むファイル
 - `src/tokens.css`：色、文字、角丸、余白、影、動きのCSS変数
 - `src/motion.css`：ふわっと出る、順番に出る、などの動き
 - `src/components/`：部品のCSS
@@ -75,7 +75,7 @@ body {
 
 ### 書体
 
-`fonts.css` を読み込まないと、端末の丸ゴシックか標準の書体になります。ほかの書体にするときは、`--font-family-sans` を上書きします。
+`fonts.css` を読み込まないと、端末の標準の書体になります。ほかの書体にするときは、`--font-family-sans` を上書きします。
 
 ### 動き
 
