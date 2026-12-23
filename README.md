@@ -16,10 +16,21 @@
 | リンク | `link.css` | `dads-link` |
 | 入力欄 | `input-text.css` | `dads-input-text` |
 | 入力欄のラベル | `form-control-label.css` | `dads-form-control-label` |
+| 選択欄 | `select.css` | `dads-select` |
+| 複数行の入力欄 | `textarea.css` | `dads-textarea` |
+| チェックボックス | `checkbox.css` | `dads-checkbox` |
+| ラジオボタン | `radio.css` | `dads-radio` |
+| 小さなラベル | `chip-label.css` | `dads-chip-label` |
 | 見出し | `heading.css` | `dads-heading` |
 | カード | `card.css` | `dads-card-example-1` 〜 `6` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
+
+複数行の入力欄に文字数を出すときだけ、DADSのスクリプト `src/components/textarea-counter.js` も読み込みます。
+
+```html
+<script type="module" src="src/components/textarea-counter.js"></script>
+```
 
 ## 使い方
 

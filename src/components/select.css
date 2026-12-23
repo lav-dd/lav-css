@@ -1,0 +1,124 @@
+/*
+ * 選択欄
+ * data-size: lg / md / sm
+ */
+
+.dads-select {
+  display: block;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-select__control {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.dads-select__select {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  box-sizing: border-box;
+  border-radius: var(--lav-radius-field);
+  border: 1px solid var(--lav-color-border-control);
+  background-color: var(--lav-color-field);
+  padding-right: 2.5rem;
+  padding-left: 1rem;
+  color: inherit;
+  font: inherit;
+  line-height: var(--line-height-140);
+  letter-spacing: inherit;
+  appearance: none;
+}
+
+.dads-select__select[data-size="sm"] {
+  height: 2.5rem;
+}
+
+.dads-select__select[data-size="md"] {
+  height: 3rem;
+}
+
+.dads-select__select[data-size="lg"] {
+  height: 3.5rem;
+}
+
+.dads-select__select:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .dads-select__select:hover {
+    border-color: var(--lav-color-link);
+  }
+}
+
+.dads-select__select:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--lav-color-error);
+}
+
+@media (hover: hover) {
+  .dads-select__select:is(:user-invalid, [aria-invalid="true"]):hover {
+    border-color: var(--lav-color-error);
+  }
+}
+
+.dads-select__select:is(:disabled, [aria-disabled="true"]),
+.dads-select__select:is(:disabled, [aria-disabled="true"]):hover {
+  border: 1px solid var(--lav-color-border);
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+}
+
+@media (forced-colors: active) {
+  .dads-select__select {
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  .dads-select__select:is(:disabled, [aria-disabled="true"]),
+  .dads-select__select:is(:disabled, [aria-disabled="true"]):hover {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+.dads-select__chevron {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+  width: 1rem;
+  height: 1rem;
+}
+
+.dads-select__select:is(:disabled, [aria-disabled="true"]) + .dads-select__chevron {
+  color: var(--lav-color-disabled-text);
+}
+
+@media (forced-colors: active) {
+  .dads-select__chevron {
+    color: ButtonText;
+  }
+
+  .dads-select__select:is(:disabled, [aria-disabled="true"]) + .dads-select__chevron {
+    color: GrayText;
+  }
+}
+
+.dads-select__error-text {
+  margin: 0.5rem 0 0 0;
+  display: block;
+  color: var(--lav-color-error);
+}
