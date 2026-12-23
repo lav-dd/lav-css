@@ -49,6 +49,10 @@ const closeAndBack = async (banner, ms) => {
   box.style.minHeight = "";
 };
 
+const flip = (details) => {
+  details.open = !details.open;
+};
+
 /* ---- ライトとダーク ---- */
 
 const dark = $("#dark");
@@ -172,11 +176,13 @@ const startIndex = () => {
       select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
     },
     "notification-banner": (t) => closeAndBack($(".dads-notification-banner", t), 1000),
+    accordion: (t) => flip($("details", t)),
+    disclosure: (t) => flip($("details", t)),
     "chip-label": (t) => restart($(".chips", t)),
     heading: (t) => restart($(".dads-heading", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"] };
 
   const cool = () => {
     run++;
@@ -187,7 +193,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "heading", "input-text", "link", "form-control-label", "select"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "select"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -306,6 +312,11 @@ const startComponent = (component) => {
     click: (el) => el.click(),
     replay: (el) => el.replaceWith(el.cloneNode(true)),
     close: (el, ms) => closeAndBack(el, ms + 700),
+    async flip(el, ms) {
+      flip(el);
+      await wait(ms + 700);
+      flip(el);
+    },
   };
 
   const playCard = async (card) => {

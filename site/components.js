@@ -280,6 +280,73 @@ const cards = {
 </div>`,
 };
 
+const crumbIcon = `<svg class="dads-breadcrumb__separator-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+  <path d="M4.5 11L4 10.5L8 6.5L4 2.5L4.5 2L9 6.5L4.5 11Z" fill="currentcolor"/>
+</svg>`;
+const homeIcon = `<svg class="dads-breadcrumb__link-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+  <path d="M3 13L3 6L8 2L13 6V13H9V9H7V13H3Z" fill="currentcolor"/>
+</svg>`;
+const breadcrumb = ({ id, pages, home = false, label = false }) => `<nav class="dads-breadcrumb" aria-labelledby="${id}-label">
+  <span id="${id}-label" class="${label ? "dads-breadcrumb__label" : "dads-u-visually-hidden"}">現在位置</span>
+  <p class="dads-breadcrumb__list">
+    ${indent(
+      pages
+        .map((name, i) =>
+          i === pages.length - 1
+            ? `<span class="dads-breadcrumb__item" aria-current="page">${name}</span>`
+            : `<span class="dads-breadcrumb__item">
+  <a class="dads-breadcrumb__link" href="#">${home && i === 0 ? `\n    ${indent(homeIcon, 4)}\n    ${name}\n  ` : name}</a>
+  <span class="dads-breadcrumb__separator">
+    ${indent(crumbIcon, 4)}
+  </span>
+</span>`,
+        )
+        .join("\n"),
+      4,
+    )}
+  </p>
+</nav>`;
+
+/* アコーディオンとディスクロージャーの「先頭に戻る」 */
+const backLink = (cls, id, title) => `<a class="${cls}__back-link" href="#${id}">
+  <svg class="${cls}__back-link-icon" width="24" height="24" fill="none" aria-hidden="true">
+    <path d="M6 7V14.5C6 16.8 8.2 19 10.5 19C12.8 19 15 16.8 15 14.5V6M10.709 9.7L15 5.414L19.291 9.7" stroke="currentcolor" stroke-width="2"/>
+  </svg>
+  「${title}」の先頭に戻る
+</a>`;
+const detailsBody = (cls, { id, title, body, back }) => `<div class="${cls}__content">
+    ${back ? `<div style="margin-bottom: 1lh">${body}</div>\n    ${indent(backLink(cls, id, title), 4)}` : body}
+  </div>`;
+const accordion = (s) => `<details class="dads-accordion"${when(s.open, " open")}>
+  <summary${when(s.back, ` id="${s.id}"`)} class="dads-accordion__summary">
+    <span class="dads-accordion__icon">
+      <svg class="dads-accordion__icon-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.3 7.3L12 16L20.7 7.3" fill="none" stroke="currentcolor" stroke-width="2"/>
+      </svg>
+    </span>
+    <h3>${s.title}</h3>
+  </summary>
+  ${detailsBody("dads-accordion", s)}
+</details>`;
+const disclosure = (s) => `<details class="dads-disclosure"${when(s.open, " open")}>
+  <summary${when(s.back, ` id="${s.id}"`)} class="dads-disclosure__summary">
+    <svg class="dads-disclosure__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="currentcolor"/>
+      <circle class="dads-disclosure__icon-circle" cx="12" cy="12" r="8" fill="currentcolor"/>
+      <path class="dads-disclosure__icon-triangle" d="M17 10H7L12 15L17 10Z" fill="Canvas"/>
+    </svg>
+    ${s.title}
+  </summary>
+  ${detailsBody("dads-disclosure", s)}
+</details>`;
+const questions = [
+  { title: "送料はいくらですか？", body: "全国一律500円です。5,000円以上の注文では無料になります。" },
+  { title: "届くまで何日かかりますか？", body: "注文の翌日に発送し、2日から4日で届きます。" },
+  { title: "返品できますか？", body: "届いてから14日以内なら返品できます。未使用のものに限ります。" },
+];
+const [question] = questions;
+const reset = { title: "メールが届かないとき", body: "迷惑メールフォルダーを確認してください。見つからなければ、10分後にもう一度送ってください。" };
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -723,6 +790,95 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       ["data-rule", ["8", "6", "4", "2"], "下線の太さ（px）"],
       ["dads-heading__shoulder", [], "上の小さい文字に付けるクラス"],
       ["dads-heading__icon", [], "アイコンを囲むspanに付けるクラス"],
+    ],
+  },
+  {
+    id: "accordion",
+    name: "アコーディオン",
+    cls: "dads-accordion",
+    cat: "表示",
+    words: "開閉 折りたたみ よくある質問 faq details",
+    lead: "見出しを押すと中身が開きます。よくある質問のように、同じ形の項目が並ぶところに使います。",
+    span: "w2",
+    tile: () => accordion({ ...question, open: true }),
+    controls: [toggle("open", "最初から開く"), toggle("back", "「先頭に戻る」リンク")],
+    render: (s, id = "") => accordion({ ...question, ...s, id: `${id}question` }),
+    motion: [
+      { name: "開くとき", dur: ["slow", 0.7], ease: "out", note: "高さが伸び、中の文が8px上から出る", play: "flip" },
+      { name: "閉じるとき", dur: ["slow", 0.7], ease: "out", note: "高さが0まで縮む", play: "flip", state: { open: true } },
+      { name: "矢印", dur: ["slow", 1], ease: "spring", note: "180度回り、丸が紫になる", play: "flip" },
+    ],
+    examples: [
+      { title: "並べる", html: questions.map((q, i) => accordion({ ...q, open: i === 0 })).join("\n") },
+      { title: "「先頭に戻る」リンク", html: accordion({ ...questions[2], id: "return", open: true, back: true }), note: "中身が長いときに付けます。" },
+    ],
+    attrs: [
+      ["open", [], "開いた状態。detailsに付ける"],
+      ["dads-accordion__summary", [], "押すと開閉する見出し。中に h3 などを入れられる"],
+      ["dads-accordion__icon", [], "矢印を囲むspanに付けるクラス"],
+      ["dads-accordion__content", [], "中身に付けるクラス"],
+      ["dads-accordion__back-link", [], "「先頭に戻る」リンク。summaryのidへ移動する"],
+    ],
+  },
+  {
+    id: "breadcrumb",
+    name: "パンくずナビゲーション",
+    cls: "dads-breadcrumb",
+    cat: "操作",
+    words: "パンくずリスト 現在位置 階層",
+    lead: "今のページがサイトのどこにあるかを示します。",
+    tile: () => breadcrumb({ id: "t-crumb", pages: ["ホーム", "設定", "通知"], home: true }),
+    controls: [
+      seg("depth", "階層", ["2", "3", "4"], "3"),
+      toggle("home", "ホームのアイコン", true),
+      toggle("label", "「現在位置」を表示"),
+    ],
+    render: (s, id = "") => breadcrumb({ id: `${id}crumb`, home: s.home, label: s.label, pages: [...["ホーム", "設定", "アカウント"].slice(0, s.depth - 1), "通知"] }),
+    motion: [
+      { name: "ホバー", dur: ["base", 1.6], ease: "out", note: "2pxの下線が左から引かれる", play: "hover", on: ".dads-breadcrumb__link", state: { home: false } },
+      { name: "次の矢印", dur: ["slow", 1], ease: "spring", note: "右に3px動き、紫になる", play: "hover", on: ".dads-breadcrumb__link", state: { home: false } },
+      { name: "ホームのアイコン", dur: ["slow", 1], ease: "bounce", note: "上に2px動く", play: "hover", on: ".dads-breadcrumb__link" },
+    ],
+    examples: [
+      { title: "「現在位置」を表示する", html: breadcrumb({ id: "with-label", label: true, pages: ["ホーム", "ヘルプ", "支払い方法"] }) },
+      { title: "名前が長いとき", html: breadcrumb({ id: "long", home: true, pages: ["ホーム", "ヘルプ", "注文した商品の配送状況を確認する方法", "配送業者の追跡ページで「該当なし」と表示されるとき"] }) },
+    ],
+    attrs: [
+      ["aria-current", ["page"], "今のページに付ける。太字になる"],
+      ["dads-breadcrumb__label", [], "「現在位置」を画面に出すときのクラス"],
+      ["dads-breadcrumb__link", [], "リンクに付けるクラス"],
+      ["dads-breadcrumb__link-icon", [], "ホームのアイコンに付けるクラス"],
+      ["dads-breadcrumb__separator", [], "区切りの矢印を囲むspanに付けるクラス"],
+    ],
+  },
+  {
+    id: "disclosure",
+    name: "ディスクロージャー",
+    cls: "dads-disclosure",
+    cat: "表示",
+    words: "開閉 折りたたみ 補足 details",
+    lead: "補足を折りたたんでおき、必要な人だけが開けるようにします。本文やフォームの途中に1つだけ置くときに使います。",
+    tile: () => disclosure({ title: "メールが届かないとき", body: "迷惑メールフォルダーを確認してください。" }),
+    controls: [toggle("open", "最初から開く"), toggle("back", "「先頭に戻る」リンク")],
+    render: (s, id = "") => disclosure({ ...reset, ...s, id: `${id}reset` }),
+    motion: [
+      { name: "開くとき", dur: ["slow", 0.7], ease: "out", note: "高さが伸び、中の文が出る", play: "flip" },
+      { name: "三角のアイコン", dur: ["slow", 1], ease: "spring", note: "180度回り、丸が濃い紫になる", play: "flip" },
+      { name: "左の線", dur: ["slow", 1], ease: "out", note: "上から下へ伸びる", play: "flip" },
+    ],
+    examples: [
+      {
+        title: "フォームの補足",
+        html: `${field({ id: "code", label: "確認コード", support: "メールで届いた6桁の数字", control: textInput({ id: "code", extra: ' inputmode="numeric" autocomplete="one-time-code" aria-describedby="code-support"' }) })}\n${disclosure(reset)}`,
+      },
+      { title: "「先頭に戻る」リンク", html: disclosure({ ...reset, id: "back", open: true, back: true }), note: "中身が長いときに付けます。" },
+    ],
+    attrs: [
+      ["open", [], "開いた状態。detailsに付ける"],
+      ["dads-disclosure__summary", [], "押すと開閉する行に付けるクラス"],
+      ["dads-disclosure__icon", [], "三角のアイコンに付けるクラス"],
+      ["dads-disclosure__content", [], "中身に付けるクラス"],
+      ["dads-disclosure__back-link", [], "「先頭に戻る」リンク。summaryのidへ移動する"],
     ],
   },
 ];

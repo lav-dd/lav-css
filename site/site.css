@@ -356,7 +356,7 @@ code {
   min-height: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure) {
   width: 100%;
 }
 
@@ -573,7 +573,7 @@ code {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb) {
   flex: 1 1 100%;
 }
 
@@ -581,7 +581,7 @@ code {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction]) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details) {
   width: 100%;
 }
 
@@ -819,6 +819,12 @@ code {
   width: auto;
 }
 
+/* 開いたときの高さを先に空けておき、カードの大きさを変えない */
+.motion .sample:has(> details) {
+  align-content: start;
+  min-height: 11rem;
+}
+
 .curve {
   display: block;
   width: 100%;
@@ -859,11 +865,12 @@ code {
   grid-column: 1 / -1;
 }
 
-.example details {
+/* コードの開閉。見本のアコーディオンなどに効かせないよう、直下の details だけに書く */
+.example > details {
   margin-top: auto;
 }
 
-summary {
+.example > details > summary {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -875,11 +882,11 @@ summary {
   list-style: none;
 }
 
-summary::-webkit-details-marker {
+.example > details > summary::-webkit-details-marker {
   display: none;
 }
 
-summary::before {
+.example > details > summary::before {
   width: 0.5rem;
   height: 0.5rem;
   border: solid;
@@ -889,12 +896,12 @@ summary::before {
   transition: rotate var(--lav-duration-slow) var(--lav-ease-spring);
 }
 
-[open] > summary::before {
+.example > details[open] > summary::before {
   rotate: 45deg;
 }
 
 /* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */
-details::details-content {
+.example > details::details-content {
   display: grid;
   grid-template-rows: 0fr;
   overflow: clip;
@@ -905,14 +912,14 @@ details::details-content {
     content-visibility calc(var(--lav-duration-slow) * 0.7) allow-discrete;
 }
 
-details[open]::details-content {
+.example > details[open]::details-content {
   grid-template-rows: 1fr;
   opacity: 1;
 }
 
 /* Safariは、閉じ始めた瞬間に中身の計算を止めて高さが飛ぶので、visibility で隠す */
 @supports not (interpolate-size: allow-keywords) {
-  details::details-content {
+  .example > details::details-content {
     content-visibility: visible;
     visibility: hidden;
     transition:
@@ -921,12 +928,12 @@ details[open]::details-content {
       visibility calc(var(--lav-duration-slow) * 0.7);
   }
 
-  details[open]::details-content {
+  .example > details[open]::details-content {
     visibility: visible;
   }
 }
 
-details > .code {
+.example > details > .code {
   min-height: 0;
 }
 
