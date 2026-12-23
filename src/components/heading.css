@@ -1,7 +1,7 @@
 /*
  * 見出し
  * data-size: 64 / 57 / 45 / 36 / 32 / 28 / 24 / 20 / 18 / 16
- * data-chip: 左に印を付ける
+ * data-chip: 左に花びらの形の印を付ける
  * data-rule: 8 / 6 / 4 / 2 下線の太さ
  */
 
@@ -110,61 +110,102 @@
   letter-spacing: 0.02em;
 }
 
+/* 左の印。回りながら出る、花びら2枚の形 */
 .dads-heading[data-chip] {
   position: relative;
-  padding-left: calc(1em / 3 + 0.5em);
+  padding-left: 1.1em;
 }
 
 .dads-heading[data-chip]::before {
   position: absolute;
-  top: 0.2em;
-  bottom: 0.1em;
+  top: 0.45em;
   left: 0;
-  width: calc(1em / 3);
-  border-radius: var(--border-radius-4);
-  background-color: var(--lav-color-primary);
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(
+    135deg,
+    light-dark(var(--color-key-500), var(--color-key-400)),
+    var(--lav-color-primary)
+  );
   content: "";
+  animation: lav-heading-chip calc(var(--lav-duration-slow) * 1.2)
+    var(--lav-ease-bounce) backwards;
 }
 
 @supports (top: 1lh) {
   .dads-heading[data-chip]::before {
-    top: calc(0.5lh - 0.45em);
-    bottom: calc(0.5lh - 0.55em);
+    top: calc(0.5lh - 0.36em);
+  }
+}
+
+@keyframes lav-heading-chip {
+  from {
+    scale: calc(1 - var(--lav-motion));
+    rotate: calc(-180deg * var(--lav-motion));
   }
 }
 
 .dads-heading[data-chip]:has(.dads-heading__shoulder)::before {
-  top: calc((var(--_shoulder-size) * (var(--_shoulder-line-height) - 1)) / 2);
+  top: auto;
+  bottom: 0.36em;
 }
 
 @media (forced-colors: active) {
   .dads-heading[data-chip]::before {
+    background: CanvasText;
+  }
+}
+
+/* 下線。左から短く引かれる */
+.dads-heading[data-rule] {
+  position: relative;
+}
+
+.dads-heading[data-rule]::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(100%, 3.5rem);
+  height: var(--_rule);
+  border-radius: var(--border-radius-full);
+  background-color: var(--lav-color-primary);
+  transform-origin: left;
+  content: "";
+  animation: lav-heading-rule calc(var(--lav-duration-slow) * 1.4)
+    var(--lav-ease-out) backwards;
+}
+
+@keyframes lav-heading-rule {
+  from {
+    scale: calc(1 - var(--lav-motion)) 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .dads-heading[data-rule]::after {
     background-color: CanvasText;
   }
 }
 
-.dads-heading[data-rule] {
-  border-bottom: solid var(--lav-color-primary);
-}
-
 .dads-heading[data-rule="8"] {
-  border-bottom-width: 0.5rem;
-  padding-bottom: 2rem;
+  --_rule: 0.5rem;
+  padding-bottom: 1.75rem;
 }
 
 .dads-heading[data-rule="6"] {
-  border-bottom-width: 0.375rem;
-  padding-bottom: 1.5rem;
+  --_rule: 0.375rem;
+  padding-bottom: 1.375rem;
 }
 
 .dads-heading[data-rule="4"] {
-  border-bottom-width: 0.25rem;
+  --_rule: 0.25rem;
   padding-bottom: 1rem;
 }
 
 .dads-heading[data-rule="2"] {
-  border-bottom-width: 0.125rem;
-  padding-bottom: 0.5rem;
+  --_rule: 0.125rem;
+  padding-bottom: 0.625rem;
 }
 
 .dads-heading__shoulder {

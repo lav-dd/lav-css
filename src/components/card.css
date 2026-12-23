@@ -3,13 +3,63 @@
  * DADSに共通のクラスはなく、作例ごとに dads-card-example-1 〜 6 がある
  */
 
+/* ---- 共通: 枠線のない面。ホバーで浮く ---- */
+
+.dads-card-example-1,
+.dads-card-example-2,
+.dads-card-example-3,
+.dads-card-example-4,
+.dads-card-example-5,
+.dads-card-example-6 {
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  box-shadow: var(--lav-shadow-rest);
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-base) var(--lav-ease-out),
+    translate var(--lav-duration-slow) var(--lav-ease-spring),
+    scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+@media (hover: hover) {
+  .dads-card-example-1:hover,
+  .dads-card-example-2:hover,
+  .dads-card-example-3:hover,
+  .dads-card-example-4:hover,
+  .dads-card-example-5:hover,
+  .dads-card-example-6:hover {
+    box-shadow: var(--lav-shadow-lift);
+    translate: 0 calc(-6px * var(--lav-motion));
+  }
+}
+
+@media (forced-colors: active) {
+  .dads-card-example-1,
+  .dads-card-example-2,
+  .dads-card-example-3,
+  .dads-card-example-4,
+  .dads-card-example-5,
+  .dads-card-example-6 {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* カード全体を押せるものは、押すと少し沈む */
+.dads-card-example-1:active,
+.dads-card-example-2:has(.dads-card-example-2__block-link:active),
+.dads-card-example-5:has(.dads-card-example-5__link:active),
+.dads-card-example-6:has(label:active) {
+  translate: 0 0;
+  scale: calc(1 - 0.02 * var(--lav-motion));
+}
+
 /* ---- 作例1: 全体がリンクのカード ---- */
 
 .dads-card-example-1-list {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1.25rem;
   padding: 0;
   list-style: none;
 }
@@ -28,6 +78,7 @@
   min-width: 0;
   width: 352px;
   max-width: 100%;
+  padding: 0.75rem;
   color: var(--lav-color-text);
   font-family: var(--font-family-sans);
   text-decoration: none;
@@ -35,19 +86,22 @@
 }
 
 .dads-card-example-1:focus-visible {
-  border-radius: var(--lav-radius-card);
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-card-example-1__image {
   position: relative;
-  box-sizing: content-box;
   aspect-ratio: 3 / 2;
-  border: 1px solid var(--lav-color-border);
-  border-radius: var(--lav-radius-card) var(--lav-radius-card) 0 0;
-  background-color: light-dark(var(--color-key-600), var(--color-key-800));
+  overflow: hidden;
+  border-radius: var(--lav-radius-tile);
+  background: linear-gradient(
+    135deg,
+    light-dark(var(--color-key-500), var(--color-key-800)),
+    light-dark(var(--color-key-700), var(--color-key-1000))
+  );
 }
 
 .dads-card-example-1__image svg {
@@ -56,21 +110,18 @@
   margin: auto;
   width: 4rem;
   height: 4rem;
-  z-index: 0;
-  translate: 0 -0.75rem;
+  transition:
+    scale var(--lav-duration-slow) var(--lav-ease-bounce),
+    rotate var(--lav-duration-slow) var(--lav-ease-bounce);
 }
 
 .dads-card-example-1__main {
   flex-grow: 1;
-  position: relative;
-  margin-top: -1.5rem;
   display: grid;
   align-content: start;
-  row-gap: 1rem;
-  border: 1px solid var(--lav-color-border);
-  border-radius: var(--lav-radius-card);
-  background-color: var(--lav-color-surface);
-  padding: 1rem 1.5rem;
+  justify-items: start;
+  row-gap: 0.375rem;
+  padding: 1rem 0.5rem 0.5rem;
 }
 
 .dads-card-example-1__main :is(h2, h3, h4) {
@@ -78,26 +129,29 @@
   min-width: 0;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
-  text-decoration: underline;
-  text-decoration-thickness: 0.0625rem;
-  text-underline-offset: 0.1875rem;
+  transition: color var(--lav-duration-base) var(--lav-ease-out);
 }
 
 @media (hover: hover) {
+  .dads-card-example-1:hover .dads-card-example-1__image svg {
+    scale: calc(1 + 0.14 * var(--lav-motion));
+    rotate: calc(-5deg * var(--lav-motion));
+  }
+
   .dads-card-example-1:hover .dads-card-example-1__main :is(h2, h3, h4) {
-    text-decoration-thickness: 0.1875rem;
+    color: var(--lav-color-link);
   }
 }
 
 .dads-card-example-1__main p {
   margin-top: 0;
   margin-bottom: 0;
-  color: var(--lav-color-text);
+  color: var(--lav-color-text-muted);
   font-weight: normal;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
   letter-spacing: 0.02em;
 }
@@ -125,9 +179,6 @@
     "image main" auto /
     minmax(auto, min(50%, 22rem)) 1fr;
   max-width: 64rem;
-  border: 1px solid var(--lav-color-border);
-  border-radius: var(--lav-radius-card);
-  background-color: var(--lav-color-surface);
   color: var(--lav-color-text);
   font-weight: normal;
   font-size: 1rem;
@@ -159,8 +210,8 @@
   padding-top: 0.25rem;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
 }
 
@@ -176,10 +227,14 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 1px solid transparent;
-  border-radius: var(--lav-radius-label);
-  background-color: var(--lav-color-surface);
+  border-radius: 50%;
+  background-color: transparent;
   padding: 0;
   color: var(--lav-color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
 }
 
 @media (hover: hover) {
@@ -188,10 +243,15 @@
   }
 }
 
+.dads-card-example-2__function > button:active {
+  scale: calc(1 - 0.12 * var(--lav-motion));
+}
+
 .dads-card-example-2__function > button:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-card-example-2__contents {
@@ -224,22 +284,26 @@
   background: var(--lav-color-primary);
   display: flex;
   border: 1px solid transparent;
-  border-radius: 1rem;
-  padding: 0.375rem 0.5rem;
+  border-radius: var(--border-radius-full);
+  padding: 0.5rem 1rem;
   color: var(--lav-color-on-primary);
-  font-weight: normal;
-  font-size: 1rem;
-  line-height: 1;
+  font-weight: bold;
+  font-size: 0.9375rem;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   text-decoration: none;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-card-example-2__learn-more:active {
+  scale: calc(1 - 0.06 * var(--lav-motion));
 }
 
 @media (hover: hover) {
   .dads-card-example-2__learn-more:hover {
     background: var(--lav-color-primary-hover);
-    text-decoration: underline;
-    text-decoration-thickness: 0.0625rem;
-    text-underline-offset: 0.1875rem;
   }
 }
 
@@ -247,12 +311,15 @@
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-card-example-2__image {
   position: relative;
   grid-area: image;
-  border-right: 1px solid var(--lav-color-border);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--lav-radius-tile);
 }
 
 .dads-card-example-2__image-img {
@@ -260,9 +327,14 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--lav-radius-card) - 1px) 0 0
-    calc(var(--lav-radius-card) - 1px);
   object-fit: cover;
+  transition: scale calc(var(--lav-duration-slow) * 1.4) var(--lav-ease-out);
+}
+
+@media (hover: hover) {
+  .dads-card-example-2:hover .dads-card-example-2__image-img {
+    scale: calc(1 + 0.06 * var(--lav-motion));
+  }
 }
 
 /* 幅の狭い画面では絵を上に置く */
@@ -272,13 +344,7 @@
   }
 
   .dads-card-example-2__image {
-    border-right: 0;
-    border-bottom: 1px solid var(--lav-color-border);
-  }
-
-  .dads-card-example-2__image-img {
-    border-radius: calc(var(--lav-radius-card) - 1px)
-      calc(var(--lav-radius-card) - 1px) 0 0;
+    margin: 0.75rem 0.75rem 0;
   }
 }
 
@@ -308,9 +374,6 @@
   grid-row: span 2;
   grid-template-rows: subgrid;
   row-gap: 0;
-  border-radius: var(--lav-radius-card);
-  border: 1px solid var(--lav-color-border);
-  background-color: var(--lav-color-surface);
   color: var(--lav-color-text);
   font-weight: normal;
   font-size: 1rem;
@@ -356,8 +419,8 @@
   margin: 0;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
 }
 
@@ -380,6 +443,7 @@
   display: block;
   max-width: 100%;
   height: auto;
+  border-radius: var(--lav-radius-tile);
 }
 
 .dads-card-example-3__sub {
@@ -429,10 +493,7 @@
   box-sizing: border-box;
   width: 465px;
   max-width: 100%;
-  border: 1px solid var(--lav-color-border);
-  border-radius: var(--lav-radius-card);
   padding: 1rem 1.5rem;
-  background-color: var(--lav-color-surface);
   color: var(--lav-color-text);
   font-weight: normal;
   font-size: 1rem;
@@ -451,8 +512,8 @@
   padding-top: 0.25rem;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
 }
 
@@ -467,10 +528,14 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 1px solid transparent;
-  border-radius: var(--lav-radius-label);
-  background-color: var(--lav-color-surface);
+  border-radius: 50%;
+  background-color: transparent;
   padding: 0;
   color: var(--lav-color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
 }
 
 @media (hover: hover) {
@@ -479,10 +544,15 @@
   }
 }
 
+.dads-card-example-4__function button:active {
+  scale: calc(1 - 0.12 * var(--lav-motion));
+}
+
 .dads-card-example-4__function button:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-card-example-4__contents {
@@ -494,6 +564,7 @@
   display: block;
   max-width: 100%;
   height: auto;
+  border-radius: var(--lav-radius-tile);
 }
 
 .dads-card-example-4__actions {
@@ -533,9 +604,6 @@
   box-sizing: border-box;
   width: 400px;
   max-width: 100%;
-  border-radius: var(--lav-radius-card);
-  border: 1px solid var(--lav-color-border);
-  background-color: var(--lav-color-surface);
   color: var(--lav-color-text);
   font-weight: normal;
   font-size: 1rem;
@@ -547,9 +615,8 @@
 
 .dads-card-example-5__link:any-link {
   display: block;
-  border-radius: calc(var(--lav-radius-card) - 1px)
-    calc(var(--lav-radius-card) - 1px) 0 0;
-  padding-bottom: 1rem;
+  border-radius: var(--lav-radius-card);
+  padding: 0.75rem 0.75rem 1rem;
   color: inherit;
   text-decoration: inherit;
 }
@@ -558,6 +625,7 @@
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-card-example-5__heading {
@@ -569,14 +637,13 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: calc(var(--lav-radius-card) - 1px)
-    calc(var(--lav-radius-card) - 1px) 0 0;
+  border-radius: var(--lav-radius-tile);
 }
 
 .dads-card-example-5__image-label {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
+  top: 1.375rem;
+  left: 1.375rem;
   box-sizing: border-box;
   margin: 0;
   display: flex;
@@ -584,9 +651,19 @@
   align-items: center;
   row-gap: 0.25rem;
   width: 3.625rem;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background-color: var(--lav-color-surface);
   padding: 0.5rem;
+  transition:
+    scale var(--lav-duration-slow) var(--lav-ease-bounce),
+    rotate var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+@media (hover: hover) {
+  .dads-card-example-5__link:hover .dads-card-example-5__image-label {
+    scale: calc(1 + 0.08 * var(--lav-motion));
+    rotate: calc(-4deg * var(--lav-motion));
+  }
 }
 
 .dads-card-example-5__month {
@@ -605,26 +682,26 @@
 }
 
 .dads-card-example-5__label {
-  margin: 1rem 1.5rem 0.5rem;
+  margin: 1rem 0.5rem 0.25rem;
+  color: var(--lav-color-text-muted);
+  font-size: 0.9375rem;
   display: block;
 }
 
 .dads-card-example-5__title {
-  margin: 0 1.5rem;
+  margin: 0 0.5rem;
   display: block;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
-  text-decoration: underline;
-  text-decoration-thickness: 0.0625rem;
-  text-underline-offset: 0.1875rem;
+  transition: color var(--lav-duration-base) var(--lav-ease-out);
 }
 
 @media (hover: hover) {
   .dads-card-example-5__link:hover .dads-card-example-5__title {
-    text-decoration-thickness: 0.1875rem;
+    color: var(--lav-color-link);
   }
 }
 
@@ -633,7 +710,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 2rem;
-  padding: 0 1.5rem 1rem;
+  padding: 0 1.25rem 1.25rem;
 }
 
 .dads-card-example-5__sub > * {
@@ -678,9 +755,6 @@
   grid-template-rows: auto 1fr;
   width: 354px;
   max-width: 100%;
-  border-radius: var(--lav-radius-card);
-  border: 1px solid var(--lav-color-border);
-  background-color: var(--lav-color-surface);
   color: var(--lav-color-text);
   font-weight: normal;
   font-size: 1rem;
@@ -690,8 +764,10 @@
   overflow-wrap: anywhere;
 }
 
+/* 選ぶと、紫の枠が付く */
 .dads-card-example-6:has(:checked) {
   background-color: var(--lav-color-soft);
+  box-shadow: 0 0 0 3px var(--lav-color-link);
 }
 
 .dads-card-example-6__main {
@@ -703,8 +779,8 @@
   margin: 0;
   color: var(--lav-color-text);
   font-weight: bold;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.55;
   letter-spacing: 0.02em;
 }
 
@@ -723,13 +799,13 @@
   position: relative;
   grid-area: image;
   min-width: 0;
-  border-bottom: 1px solid var(--lav-color-border);
+  padding: 0.75rem 0.75rem 0;
 }
 
 .dads-card-example-6__checkbox {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 1.375rem;
+  right: 1.375rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -737,14 +813,12 @@
   width: 3rem;
   height: 3rem;
   background-color: var(--lav-color-surface);
-  border-radius: var(--lav-radius-label);
-  border: 1px solid var(--lav-color-border);
+  border-radius: 50%;
 }
 
 .dads-card-example-6__image-img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: calc(var(--lav-radius-card) - 1px)
-    calc(var(--lav-radius-card) - 1px) 0 0;
+  border-radius: var(--lav-radius-tile);
 }

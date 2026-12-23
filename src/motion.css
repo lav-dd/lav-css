@@ -1,0 +1,90 @@
+/*
+ * 動きの部品
+ * lav-enter: 表示されたときに、下からふわっと出る
+ * lav-stagger: 直下の子を、1つずつ順番に出す
+ * lav-reveal: スクロールで見えてきたときに出る（対応ブラウザだけ。ほかでは最初から見える）
+ */
+
+@keyframes lav-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(28px * var(--lav-motion));
+    scale: calc(1 - 0.06 * var(--lav-motion));
+  }
+}
+
+@keyframes lav-pop {
+  from {
+    opacity: 0;
+    scale: calc(1 - 0.7 * var(--lav-motion));
+    rotate: calc(-40deg * var(--lav-motion));
+  }
+}
+
+@keyframes lav-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(-8px * var(--lav-motion));
+  }
+}
+
+@keyframes lav-shake {
+  20% {
+    translate: calc(-7px * var(--lav-motion)) 0;
+  }
+
+  40% {
+    translate: calc(6px * var(--lav-motion)) 0;
+  }
+
+  60% {
+    translate: calc(-4px * var(--lav-motion)) 0;
+  }
+
+  80% {
+    translate: calc(2px * var(--lav-motion)) 0;
+  }
+}
+
+/* フォーカスの枠が、外から吸い付く */
+@keyframes lav-focus {
+  from {
+    outline-color: transparent;
+    outline-offset: calc(2px + 8px * var(--lav-motion));
+  }
+}
+
+.lav-enter,
+.lav-stagger > * {
+  animation: lav-enter var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+}
+
+.lav-stagger > :nth-child(2) {
+  animation-delay: calc(70ms * var(--lav-motion));
+}
+
+.lav-stagger > :nth-child(3) {
+  animation-delay: calc(140ms * var(--lav-motion));
+}
+
+.lav-stagger > :nth-child(4) {
+  animation-delay: calc(210ms * var(--lav-motion));
+}
+
+.lav-stagger > :nth-child(5) {
+  animation-delay: calc(280ms * var(--lav-motion));
+}
+
+.lav-stagger > :nth-child(n + 6) {
+  animation-delay: calc(350ms * var(--lav-motion));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lav-reveal {
+      animation: lav-enter linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}

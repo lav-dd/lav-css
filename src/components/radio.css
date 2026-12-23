@@ -53,6 +53,10 @@
   width: var(--_radio-size);
   height: var(--_radio-size);
   border-radius: 50%;
+  box-shadow: 0 0 0 calc(8px * var(--lav-motion)) transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-out);
 }
 
 .dads-radio__radio:not(:only-child) {
@@ -63,12 +67,22 @@
 }
 
 @media (hover: hover) {
-  .dads-radio__radio:has(
-    :not(:focus-visible, :disabled, [aria-disabled="true"]):hover
-  ) {
-    box-shadow: inset 0 0 0 calc(var(--_radio-size) / 2)
-      var(--lav-color-soft);
+  .dads-radio:hover
+    .dads-radio__radio:not(:has(:disabled, [aria-disabled="true"])) {
+    background-color: var(--lav-color-soft);
   }
+}
+
+/* 押すと縮み、離すと輪が広がる */
+.dads-radio:active
+  .dads-radio__radio:not(:has(:disabled, [aria-disabled="true"])) {
+  box-shadow: 0 0 0 0 var(--lav-color-focus);
+  transition-duration: 0s;
+}
+
+.dads-radio:active .dads-radio__input:not(:disabled, [aria-disabled="true"]) {
+  scale: calc(1 - 0.18 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
 }
 
 .dads-radio__input {
@@ -77,6 +91,7 @@
   --_accent-hover-color: var(--lav-color-link-hover);
   --_border-color: var(--lav-color-border-control);
   --_border-hover-color: var(--lav-color-link);
+  --_selected-color: var(--_accent-color);
 
   position: relative;
   margin: 0;
@@ -84,14 +99,18 @@
   width: var(--_radio-outer-size);
   height: var(--_radio-outer-size);
   border-radius: 51%;
-  background-color: transparent;
+  background-color: var(--_base-color);
   border: var(--_radio-border-width) solid var(--_border-color);
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
 }
 
 .dads-radio__input:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
 }
 
 @media (hover: hover) {
@@ -101,8 +120,6 @@
 }
 
 .dads-radio__input:checked {
-  --_selected-color: var(--_accent-color);
-
   border-color: var(--_selected-color);
 }
 
@@ -112,24 +129,27 @@
   }
 }
 
-.dads-radio__input::before,
-.dads-radio__input:checked::after {
+/* 中の丸。はずみながら出る */
+.dads-radio__input::after {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  content: "";
-}
-
-.dads-radio__input::before {
-  background-color: var(--_base-color);
-}
-
-.dads-radio__input:checked::after {
   margin: auto;
   width: var(--_radio-inner-size);
   height: var(--_radio-inner-size);
+  border-radius: inherit;
   background-color: var(--_selected-color);
+  pointer-events: none;
+  content: "";
+  opacity: 0;
+  scale: calc(1 - var(--lav-motion));
+  transition:
+    opacity var(--lav-duration-fast) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-radio__input:checked::after {
+  opacity: 1;
+  scale: 1;
 }
 
 .dads-radio__input[aria-invalid="true"] {
@@ -148,10 +168,6 @@
 }
 
 @media (forced-colors: active) {
-  .dads-radio__input::before {
-    background-color: Canvas;
-  }
-
   .dads-radio__input,
   .dads-radio__input[aria-invalid="true"] {
     --_accent-color: Highlight;

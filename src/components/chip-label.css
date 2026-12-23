@@ -12,11 +12,11 @@
   align-content: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  min-height: 2rem;
+  min-height: 1.75rem;
   border-radius: var(--lav-radius-label);
-  padding: 0.1875rem 0.4375rem;
-  font-weight: normal;
-  font-size: 1rem;
+  padding: 0.125rem 0.75rem;
+  font-weight: bold;
+  font-size: 0.8125rem;
   line-height: 1;
   font-family: var(--font-family-sans);
   letter-spacing: 0.02em;
@@ -29,13 +29,18 @@
 }
 
 .dads-chip-label[data-style="outlined"] {
-  border: 1px solid var(--_non-text, var(--lav-color-border-control));
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--_non-text, var(--lav-color-border-control)) 45%,
+      transparent
+    );
   background-color: var(--lav-color-surface);
   color: var(--_text, var(--lav-color-text));
 }
 
 .dads-chip-label[data-style="filled-1"] {
-  border: 1px solid var(--_non-text, var(--lav-color-border-control));
+  border: 1px solid transparent;
   background-color: var(--_bg, var(--lav-color-soft));
   color: var(--_text-dark, var(--lav-color-text));
 }
@@ -129,7 +134,7 @@
 .dads-chip-label[data-color="purple"] {
   --_fill: var(--color-key-900);
   --_non-text: light-dark(var(--color-key-900), var(--color-key-400));
-  --_bg: light-dark(var(--color-key-100), var(--color-key-1200));
+  --_bg: light-dark(var(--color-key-200), var(--color-key-1200));
   --_text: light-dark(var(--color-key-900), var(--color-key-300));
   --_text-dark: light-dark(var(--color-key-1000), var(--color-key-200));
 }

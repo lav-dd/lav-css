@@ -59,7 +59,9 @@
   --color-neutral-opacity-gray-900: rgba(0, 0, 0, 0.9);
 
   /* ---- 文字 ---- */
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  --font-family-sans:
+    "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
+    "Noto Sans JP", sans-serif;
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace;
   --font-weight-400: 400;
   --font-weight-700: 700;
@@ -280,14 +282,38 @@
   --lav-color-error: light-dark(var(--color-semantic-error-2), #ff9aa8);
   --lav-color-success: light-dark(var(--color-primitive-green-900), #7fd6a8);
   --lav-color-warning: light-dark(var(--color-primitive-yellow-1100), #f0c65a);
+  --lav-color-error-soft: light-dark(#ffeef0, #4b2140);
+  --lav-color-success-soft: light-dark(#e6f7ee, #1f3f48);
+  --lav-color-warning-soft: light-dark(#fff5d6, #46381f);
+  --lav-color-info-soft: light-dark(var(--color-key-200), #3a2f63);
   --lav-color-disabled-bg: light-dark(var(--color-neutral-solid-gray-100), #30284f);
   --lav-color-disabled-text: light-dark(var(--color-neutral-solid-gray-420), #8a80ab);
 
   /* 角丸 */
-  --lav-radius-label: var(--border-radius-6);
+  --lav-radius-label: var(--border-radius-full);
   --lav-radius-field: var(--border-radius-12);
-  --lav-radius-card: var(--border-radius-16);
+  --lav-radius-card: 1.25rem;
+  --lav-radius-tile: 0.875rem;
   --lav-radius-button: var(--border-radius-full);
+
+  /* 影。紫がかった色で、浮いているときだけ濃くする */
+  --lav-shadow-rest:
+    0 0 0 1px light-dark(rgb(76 41 158 / 0.07), rgb(255 255 255 / 0.06)),
+    0 1px 2px light-dark(rgb(76 41 158 / 0.06), rgb(0 0 0 / 0.3));
+  --lav-shadow-lift:
+    0 0 0 1px light-dark(rgb(76 41 158 / 0.07), rgb(255 255 255 / 0.1)),
+    0 18px 32px -14px light-dark(rgb(76 41 158 / 0.32), rgb(0 0 0 / 0.7));
+  --lav-shadow-glow: 0 10px 22px -8px
+    light-dark(rgb(109 63 217 / 0.6), rgb(122 79 227 / 0.75));
+
+  /* 動き。--lav-motion を0にすると、位置と大きさの変化が止まる */
+  --lav-motion: 1;
+  --lav-duration-fast: 140ms;
+  --lav-duration-base: 260ms;
+  --lav-duration-slow: 620ms;
+  --lav-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lav-ease-spring: linear(0, 0.044, 0.153, 0.297, 0.452, 0.602, 0.736, 0.848, 0.937, 1.001, 1.045, 1.071, 1.082, 1.083, 1.077, 1.066, 1.053, 1.041, 1.028, 1.018, 1.009, 1.003, 0.998, 0.995, 0.994, 0.993, 0.993, 0.994, 1);
+  --lav-ease-bounce: linear(0, 0.095, 0.321, 0.595, 0.852, 1.052, 1.177, 1.23, 1.224, 1.181, 1.119, 1.056, 1.003, 0.967, 0.949, 0.946, 0.953, 0.967, 0.982, 0.995, 1.005, 1.011, 1.013, 1.012, 1.009, 1.006, 1.002, 1, 1);
 
   /* 余白 */
   --lav-space-4: 0.25rem;
@@ -298,6 +324,16 @@
   --lav-space-32: 2rem;
   --lav-space-48: 3rem;
   --lav-space-64: 4rem;
+}
+
+/* 端末で「視差効果を減らす」などを選んでいる人には、動きを見せない */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lav-motion: 0;
+    --lav-duration-fast: 1ms;
+    --lav-duration-base: 1ms;
+    --lav-duration-slow: 1ms;
+  }
 }
 
 /* 指定がなければ端末の設定に従う。html以外の要素にも付けられる */

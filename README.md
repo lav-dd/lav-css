@@ -1,13 +1,15 @@
 # lav-css
 
-デジタル庁デザインシステム（DADS）とクラス名の互換を保つ、紫色のデザインシステムです。素のCSSで書いています。
+紫色で、よく動くデザインシステムです。素のCSSで書いています。クラス名と属性はデジタル庁デザインシステム（DADS）と同じですが、見た目と動きはlav独自です。
 
 個人が作っているもので、デジタル庁が作成・提供するものではありません。
 
 ## 今あるもの
 
 - `src/lav.css`：全部をまとめて読み込むファイル
-- `src/tokens.css`：色、文字、角丸、余白、影のCSS変数
+- `src/fonts.css`：書体（Zen Maru Gothic）をGoogle Fontsから読み込むファイル
+- `src/tokens.css`：色、文字、角丸、余白、影、動きのCSS変数
+- `src/motion.css`：ふわっと出る、順番に出る、などの動き
 - `src/components/`：部品のCSS
 
 | 部品 | ファイル | 主なクラス名 |
@@ -43,11 +45,12 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 <script type="module" src="src/components/switch-on-off.js"></script>
 ```
 
-お知らせ枠の「閉じる」ボタンの動きは、DADSと同じく使う側で付けます。
+お知らせ枠の「閉じる」ボタンは、使う側で枠に `hidden` を付けてください。縮みながら消えます。
 
 ## 使い方
 
 ```html
+<link rel="stylesheet" href="src/fonts.css">
 <link rel="stylesheet" href="src/lav.css">
 
 <button class="dads-button" data-type="solid-fill" data-size="md">予約する</button>
@@ -70,6 +73,28 @@ body {
 | `--color-key-*` | 紫の13段階。基準は `--color-key-900`（`#6d3fd9`） |
 | そのほか | DADSと同じ名前。灰色、書体、影は値をlav用に変えている |
 
+### 書体
+
+`fonts.css` を読み込まないと、端末の丸ゴシックか標準の書体になります。ほかの書体にするときは、`--font-family-sans` を上書きします。
+
+### 動き
+
+部品の動きは最初から付いています。ページに足せる動きは次の3つです。
+
+| クラス名 | 動き |
+|---|---|
+| `lav-enter` | 表示されたときに、下からふわっと出る |
+| `lav-stagger` | 直下の子を、1つずつ順番に出す |
+| `lav-reveal` | スクロールで見えてきたときに出る。対応していないブラウザでは最初から見える |
+
+速さとはずみ方は `--lav-duration-*` と `--lav-ease-*` で変えられます。端末で動きを減らす設定にしている人には、動きを見せません。
+
+iPhoneのSafariで押している間の動きも見せるには、次の1行を足します。
+
+```html
+<script>document.addEventListener("touchstart", () => {}, { passive: true });</script>
+```
+
 ### ライトとダーク
 
 指定がなければ端末の設定に従います。固定するときは `data-theme` を付けます。
@@ -82,7 +107,7 @@ body {
 
 lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)のCSSを一緒に読み込んで使えます。`global.css` の後に `lav.css` を読み込むと、キーカラーを使う部品が紫になります。パンくずリストやアコーディオンなど、青を直接指定している部品は青が残ります。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
 
-`light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。
+`light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。選択欄の一覧の見た目とスクロールに合わせた動きは、対応しているブラウザでだけ付きます。
 
 ## ライセンス
 

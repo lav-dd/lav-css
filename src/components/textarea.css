@@ -32,6 +32,10 @@
   color: var(--lav-color-text);
   font: inherit;
   resize: vertical;
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-spring);
 }
 
 .dads-textarea__textarea:read-only:not(:disabled) {
@@ -39,15 +43,26 @@
 }
 
 .dads-textarea__textarea:focus-visible {
-  outline: 3px solid var(--lav-color-focus);
-  outline-offset: 2px;
-  box-shadow: none;
+  border-color: var(--lav-color-focus);
+  outline: 2px solid var(--lav-color-focus);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 5px var(--lav-color-soft-active);
 }
 
 @media (hover: hover) {
   .dads-textarea__textarea:not(:read-only):hover {
     border-color: var(--lav-color-link);
   }
+}
+
+.dads-textarea__textarea:is(:user-invalid, [aria-invalid="true"]):focus-visible {
+  outline-color: var(--lav-color-error);
+  box-shadow: 0 0 0 5px var(--lav-color-error-soft);
+}
+
+/* エラーになった瞬間に小さく揺れる */
+.dads-textarea__textarea[aria-invalid="true"] {
+  animation: lav-shake calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out);
 }
 
 .dads-textarea__textarea:is(:user-invalid, [aria-invalid="true"]) {
@@ -80,6 +95,7 @@
   margin: 0.5rem 0 0 0;
   display: block;
   color: var(--lav-color-error);
+  animation: lav-drop var(--lav-duration-base) var(--lav-ease-out) backwards;
 }
 
 .dads-textarea__counter {

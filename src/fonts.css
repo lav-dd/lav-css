@@ -1,0 +1,5 @@
+/*
+ * lavの書体。Google Fontsから読み込む
+ * 自分で配信するときは、このファイルの代わりに @font-face を書く
+ */
+@import url("https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap");

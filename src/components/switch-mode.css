@@ -32,6 +32,11 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
+  cursor: pointer;
+  opacity: 0.75;
+  transition:
+    color var(--lav-duration-base) var(--lav-ease-out),
+    opacity var(--lav-duration-base) var(--lav-ease-out);
 }
 
 /* 押せる範囲を広げる */
@@ -58,8 +63,11 @@
   left: -4.75rem;
 }
 
+/* 選んでいるほうの文字を濃くする */
 .dads-switch-mode__option[aria-checked="true"] {
   z-index: -1;
+  color: var(--lav-color-link);
+  opacity: 1;
 }
 
 .dads-switch-mode__option:focus-visible {
@@ -71,6 +79,7 @@
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
   box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
   border-radius: var(--border-radius-full);
 }
 
@@ -81,6 +90,7 @@
   height: 1.75rem;
   border-radius: var(--border-radius-full);
   pointer-events: none;
+  transition: box-shadow var(--lav-duration-slow) var(--lav-ease-spring);
 }
 
 @media (hover: hover) {
@@ -89,22 +99,26 @@
   }
 
   .dads-switch-mode:hover .dads-switch-mode__control {
-    box-shadow: 0 0 0 0.25rem var(--lav-color-soft-active);
+    box-shadow: 0 0 0 5px var(--lav-color-soft);
   }
 
-  .dads-switch-mode:active .dads-switch-mode__control {
-    box-shadow: 0 0 0 0.375rem var(--lav-color-soft-active);
+  .dads-switch-mode:hover .dads-switch-mode__option {
+    opacity: 1;
   }
 }
 
 .dads-switch-mode__rail {
-  fill: var(--lav-color-soft);
-  stroke: var(--_control-accent);
+  fill: var(--lav-color-soft-active);
+  stroke: transparent;
+  transition: fill var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-switch-mode__thumb {
   fill: var(--_control-accent);
   stroke: var(--lav-color-surface);
+  transition:
+    fill var(--lav-duration-base) var(--lav-ease-out),
+    transform var(--lav-duration-slow) var(--lav-ease-spring);
 }
 
 .dads-switch-mode:has(
@@ -117,6 +131,11 @@
 .dads-switch-mode:has(:disabled, [aria-disabled="true"]) {
   --_control-accent: var(--lav-color-disabled-text);
   color: var(--lav-color-disabled-text);
+}
+
+.dads-switch-mode__option:is(:disabled, [aria-disabled="true"]) {
+  color: inherit;
+  cursor: default;
 }
 
 .dads-switch-mode:has(:disabled, [aria-disabled="true"])

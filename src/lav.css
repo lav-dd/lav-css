@@ -1,4 +1,6 @@
+/* 書体（fonts.css）は別に読み込む */
 @import "./tokens.css";
+@import "./motion.css";
 @import "./utilities.css";
 @import "./components/button.css";
 @import "./components/card.css";
