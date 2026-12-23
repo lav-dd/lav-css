@@ -505,7 +505,7 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     render: (s, id = "") => banner({ ...s, id: `${id}banner` }),
     motion: [
       { name: "出るとき", dur: ["slow", 1], ease: "spring", note: "28px下から0.94倍で出て、アイコンが遅れて回る", play: "replay" },
-      { name: "閉じるとき", dur: ["base", 1], ease: "out", note: "0.92倍に縮みながら消える", play: "close" },
+      { name: "閉じるとき", dur: ["slow", 0.7], ease: "out", note: "高さが0になるまで縮み、下の内容が上がる", play: "close" },
       { name: "左の帯", dur: ["slow", 1.2], ease: "out", note: "上から下へ伸びる。color-chipだけ", play: "replay", state: { style: "color-chip", type: "info-1" } },
     ],
     examples: [
@@ -513,20 +513,18 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       {
         title: "閉じる",
         html: banner({ id: "closable", type: "info-1", style: "color-chip" }),
-        script: `document.addEventListener("click", (e) => {
-  const button = e.target.closest(".dads-notification-banner__close");
-  if (button) button.closest(".dads-notification-banner").hidden = true;
-});`,
         note: "このページでは、閉じても1秒ほどで戻ります。",
       },
     ],
     attrs: [
       ["data-type", Object.keys(bannerTypes), "種類。info-1は紫、info-2は灰色"],
       ["data-style", ["standard", "color-chip"], "color-chipは左に帯が付く"],
-      ["hidden", [], "閉じる。付けると縮みながら消える"],
+      ["hidden", [], "閉じた状態。スクリプトを使わずに付けると、薄くなって消える"],
       ["dads-notification-banner__actions", [], "ボタンを並べる場所。中のボタンは種類に合わせた色になる"],
       ["dads-notification-banner__mobile-close", [], "狭い画面用の、アイコンだけの閉じるボタン"],
     ],
+    scripts: ["notification-banner.js"],
+    scriptNote: "「閉じる」を使うときは、CSSのほかに次のファイルを読み込みます。自分のコードから閉じるときは、このファイルの closeNotificationBanner(要素) を呼びます。",
   },
   {
     id: "radio",

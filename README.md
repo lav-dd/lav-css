@@ -28,6 +28,9 @@
 | 小さなラベル | `chip-label.css` | `dads-chip-label` |
 | 見出し | `heading.css` | `dads-heading` |
 | カード | `card.css` | `dads-card-example-1` 〜 `6` |
+| パンくずリスト | `breadcrumb.css` | `dads-breadcrumb` |
+| アコーディオン | `accordion.css` | `dads-accordion` |
+| ディスクロージャー | `disclosure.css` | `dads-disclosure` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
@@ -45,7 +48,9 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 <script type="module" src="src/components/switch-on-off.js"></script>
 ```
 
-お知らせ枠の「閉じる」ボタンは、使う側で枠に `hidden` を付けてください。縮みながら消えます。
+お知らせ枠の「閉じる」には、lavのスクリプト `notification-banner.js` を使います。読み込むだけで、枠の高さが縮み、下の内容がなめらかに上がります。自分のコードから閉じるときは、`closeNotificationBanner(枠の要素)` を呼びます。スクリプトなしで枠に `hidden` を付けたときは、枠が薄くなって消えるだけです。
+
+アコーディオンとディスクロージャーは `<details>` なので、スクリプトは要りません。開閉の動きは `::details-content` で付けています。対応していないブラウザでは、動きなしで開閉します。
 
 ## 使い方
 
@@ -114,7 +119,9 @@ lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/
 
 ## 一覧サイト
 
-コンポーネントの見本を見るサイトが `site/` にあります。Node.jsで組み立てます（22で確認）。追加のパッケージは要りません。
+https://lav-dd.github.io/lav-css/ でコンポーネントの見本を見られます。`main` を更新すると、GitHub Actionsが組み立てて公開します。
+
+中身は `site/` にあります。手元で見るときはNode.jsで組み立てます（22で確認）。追加のパッケージは要りません。
 
 ```sh
 node site/build.mjs

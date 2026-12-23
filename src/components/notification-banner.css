@@ -2,7 +2,7 @@
  * お知らせ枠
  * data-type: success / error / warning / info-1（紫） / info-2（灰色）
  * data-style: standard / color-chip（左に帯）
- * hidden を付けると、縮みながら消える
+ * 閉じる動きは notification-banner.js。hidden だけを付けたときは、薄くなって消える
  */
 
 .dads-notification-banner {

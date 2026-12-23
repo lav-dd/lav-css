@@ -1,5 +1,6 @@
 /* 一覧サイトの動作 */
 import { components, defaults, highlight } from "./components.js";
+import { closeNotificationBanner } from "./src/components/notification-banner.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -38,11 +39,11 @@ const setText = (button, label, text) => {
   button.animate({ width: [before, after], whiteSpace: ["nowrap", "nowrap"], overflow: ["clip", "clip"] }, timing("out"));
 };
 
-/* お知らせを閉じて、少ししてから戻す。その間、場所は空けておく */
+/* お知らせを閉じて、ms後に戻す。その間、場所は空けておく。「閉じる」を押したときは部品側がもう閉じ始めている */
 const closeAndBack = async (banner, ms) => {
   const box = banner.parentElement;
   box.style.minHeight = `${box.offsetHeight}px`;
-  banner.hidden = true;
+  closeNotificationBanner(banner);
   await wait(ms);
   banner.hidden = false;
   box.style.minHeight = "";
@@ -70,7 +71,7 @@ document.addEventListener("click", (e) => {
 
   /* 見本を閉じたら、少しして戻す */
   const close = e.target.closest(".dads-notification-banner__close");
-  if (close) closeAndBack(close.closest(".dads-notification-banner"), 1200);
+  if (close) closeAndBack(close.closest(".dads-notification-banner"), 1600);
 
   const copy = e.target.closest("[data-copy]");
   if (copy) copyCode(copy);
@@ -170,7 +171,7 @@ const startIndex = () => {
       const select = $("select", t);
       select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
     },
-    "notification-banner": (t) => closeAndBack($(".dads-notification-banner", t), 500),
+    "notification-banner": (t) => closeAndBack($(".dads-notification-banner", t), 1000),
     "chip-label": (t) => restart($(".chips", t)),
     heading: (t) => restart($(".dads-heading", t)),
   };
