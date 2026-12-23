@@ -8,6 +8,9 @@
 @import "./components/heading.css";
 @import "./components/input-text.css";
 @import "./components/link.css";
+@import "./components/notification-banner.css";
 @import "./components/radio.css";
 @import "./components/select.css";
+@import "./components/switch-mode.css";
+@import "./components/switch-on-off.css";
 @import "./components/textarea.css";

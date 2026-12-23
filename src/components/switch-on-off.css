@@ -1,0 +1,151 @@
+/*
+ * スイッチ（オン・オフ）
+ * 動かすには switch-on-off.js も読み込む
+ * DADSと同じく、--switch-on-off-* を上書きすると色を変えられる
+ */
+
+.dads-switch-on-off {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dads-switch-on-off__button {
+  --switch-on-off-track-bg-color: var(--lav-color-field);
+  --switch-on-off-track-border-color: var(--lav-color-border-control);
+  --switch-on-off-track-shadow: none;
+  --switch-on-off-thumb-color: var(--lav-color-text-muted);
+  position: relative;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dads-switch-on-off__button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-radius: var(--border-radius-full);
+}
+
+/* 押せる範囲を高さ44pxにする */
+.dads-switch-on-off__button::before {
+  position: absolute;
+  inset: -0.25rem 0;
+  content: "";
+}
+
+.dads-switch-on-off__track {
+  display: block;
+  width: 3.5rem;
+  height: 2.25rem;
+  border-radius: var(--border-radius-full);
+  box-shadow: var(--switch-on-off-track-shadow);
+}
+
+.dads-switch-on-off__rail {
+  fill: var(--switch-on-off-track-bg-color);
+  stroke: var(--switch-on-off-track-border-color);
+}
+
+.dads-switch-on-off__thumb {
+  color: var(--switch-on-off-thumb-color);
+}
+
+.dads-switch-on-off__icon {
+  display: none;
+  fill: var(--lav-color-field);
+}
+
+/* オン */
+
+.dads-switch-on-off__button[aria-checked="true"] {
+  --switch-on-off-track-bg-color: var(--lav-color-soft);
+  --switch-on-off-track-border-color: var(--lav-color-link);
+  --switch-on-off-thumb-color: var(--lav-color-link);
+}
+
+.dads-switch-on-off__button[aria-checked="true"] .dads-switch-on-off__thumb {
+  transform: translateX(calc(20 / 56 * 100%));
+}
+
+.dads-switch-on-off__button[aria-checked="true"] .dads-switch-on-off__icon {
+  display: block;
+}
+
+/* ホバーと押下 */
+
+@media (hover: hover) {
+  .dads-switch-on-off__button:hover {
+    --switch-on-off-track-border-color: var(--lav-color-link);
+    --switch-on-off-track-shadow: 0 0 0 0.25rem
+      var(--lav-color-soft-active);
+    --switch-on-off-thumb-color: var(--lav-color-text);
+  }
+
+  /* 使用不可の指定で上書きできるように、:where() で優先度を下げる */
+  .dads-switch-on-off__button:where([aria-checked="true"]):hover {
+    --switch-on-off-track-border-color: var(--lav-color-link-hover);
+    --switch-on-off-thumb-color: var(--lav-color-link-hover);
+  }
+
+  .dads-switch-on-off__button:active {
+    --switch-on-off-track-shadow: 0 0 0 0.375rem
+      var(--lav-color-soft-active);
+  }
+}
+
+/* 使用不可 */
+
+.dads-switch-on-off__button:is(:disabled, [aria-disabled="true"]) {
+  --switch-on-off-track-bg-color: var(--lav-color-disabled-bg);
+  --switch-on-off-track-border-color: var(--lav-color-disabled-text);
+  --switch-on-off-track-shadow: none;
+  --switch-on-off-thumb-color: var(--lav-color-disabled-text);
+}
+
+/* ハイコントラスト */
+
+@media (forced-colors: active) {
+  .dads-switch-on-off__rail,
+  .dads-switch-on-off__thumb {
+    forced-color-adjust: none;
+  }
+
+  .dads-switch-on-off__rail {
+    fill: Canvas;
+    stroke: ButtonText;
+  }
+
+  .dads-switch-on-off__thumb {
+    color: ButtonText;
+  }
+
+  .dads-switch-on-off__icon {
+    fill: Canvas;
+  }
+
+  .dads-switch-on-off__button[aria-checked="true"] .dads-switch-on-off__rail {
+    stroke: Highlight;
+  }
+
+  .dads-switch-on-off__button[aria-checked="true"] .dads-switch-on-off__thumb {
+    color: Highlight;
+  }
+
+  .dads-switch-on-off__button:is(:disabled, [aria-disabled="true"])
+    .dads-switch-on-off__rail {
+    stroke: GrayText;
+  }
+
+  .dads-switch-on-off__button:is(:disabled, [aria-disabled="true"])
+    .dads-switch-on-off__thumb {
+    color: GrayText;
+  }
+}
