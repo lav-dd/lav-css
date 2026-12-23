@@ -1,0 +1,83 @@
+/*
+ * 注釈ブロック
+ * data-style: border-rounded / border-solid / fill-rounded / fill-solid（solidは左に帯）
+ * data-color: gray / light-blue（lavでは紫になる）
+ */
+
+.dads-notice-block {
+  --_bar-color: var(--lav-color-border-control);
+  --_border-color: var(--lav-color-border);
+  --_fill-color: var(--lav-color-disabled-bg);
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--_border-color);
+  border-radius: var(--lav-radius-field);
+  background-color: var(--lav-color-surface);
+  padding: 0.875rem 1.125rem;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: var(--font-size-16);
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-notice-block[data-color="light-blue"] {
+  --_bar-color: var(--lav-color-link);
+  --_border-color: var(--lav-color-soft-active);
+  --_fill-color: var(--lav-color-info-soft);
+}
+
+.dads-notice-block:is([data-style="border-rounded"], [data-style="fill-rounded"]) {
+  border-radius: var(--lav-radius-card);
+}
+
+.dads-notice-block:is([data-style="fill-rounded"], [data-style="fill-solid"]) {
+  border-color: transparent;
+  background-color: var(--_fill-color);
+}
+
+/* 左の帯。上から伸びる */
+.dads-notice-block:is([data-style="border-solid"], [data-style="fill-solid"]) {
+  padding-left: 1.75rem;
+}
+
+.dads-notice-block:is([data-style="border-solid"], [data-style="fill-solid"])::before {
+  position: absolute;
+  inset-block: 0.875rem;
+  left: 0.625rem;
+  width: 0.375rem;
+  border-radius: var(--border-radius-full);
+  background-color: var(--_bar-color);
+  transform-origin: top;
+  content: "";
+  animation: lav-grow-y calc(var(--lav-duration-slow) * 1.2) var(--lav-ease-out) backwards;
+}
+
+.dads-notice-block__header {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-weight: bold;
+  font-size: var(--font-size-16);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.dads-notice-block__header > .dads-chip-label:first-child {
+  margin-right: 0.25rem;
+}
+
+.dads-notice-block__body > *:first-child {
+  margin-top: 0 !important;
+}
+
+.dads-notice-block__body > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+@media (forced-colors: active) {
+  .dads-notice-block:is([data-style="border-solid"], [data-style="fill-solid"])::before {
+    background-color: CanvasText;
+  }
+}

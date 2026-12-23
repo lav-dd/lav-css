@@ -60,12 +60,6 @@
   }
 }
 
-@keyframes lav-grow-y {
-  from {
-    scale: 1 calc(1 - var(--lav-motion));
-  }
-}
-
 @media (min-width: 48rem) {
   .dads-notification-banner {
     padding: 1.125rem 1.25rem 1.375rem;
