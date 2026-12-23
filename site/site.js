@@ -12,6 +12,42 @@ const setOn = (button, on) => button.setAttribute("aria-checked", String(on));
 /* iPhoneのSafariで、押している間の動きを出す */
 document.addEventListener("touchstart", () => {}, { passive: true });
 
+/* ---- 大きさが変わるところを、なめらかにつなぐ ---- */
+
+const timing = (ease) => {
+  const style = getComputedStyle(root);
+  return { duration: parseFloat(style.getPropertyValue("--lav-duration-slow")), easing: style.getPropertyValue(`--lav-ease-${ease}`).trim() };
+};
+
+/* 高さが変わる操作を、前の高さから動かして見せる */
+const resize = (el, change) => {
+  const before = el.offsetHeight;
+  change();
+  for (const animation of el.getAnimations()) if (animation.id === "resize") animation.cancel();
+  const after = el.offsetHeight;
+  if (before === after || still.matches) return;
+  el.animate({ height: [`${before}px`, `${after}px`], overflow: ["clip", "clip"] }, { ...timing("out"), id: "resize" });
+};
+
+/* 文字を替えて幅が変わるボタン */
+const setText = (button, label, text) => {
+  const before = getComputedStyle(button).width;
+  label.textContent = text;
+  const after = getComputedStyle(button).width;
+  if (before === after || still.matches) return;
+  button.animate({ width: [before, after], whiteSpace: ["nowrap", "nowrap"], overflow: ["clip", "clip"] }, timing("out"));
+};
+
+/* お知らせを閉じて、少ししてから戻す。その間、場所は空けておく */
+const closeAndBack = async (banner, ms) => {
+  const box = banner.parentElement;
+  box.style.minHeight = `${box.offsetHeight}px`;
+  banner.hidden = true;
+  await wait(ms);
+  banner.hidden = false;
+  box.style.minHeight = "";
+};
+
 /* ---- ライトとダーク ---- */
 
 const dark = $("#dark");
@@ -28,32 +64,30 @@ dark.addEventListener("change", () => {
 
 /* ---- どのページにもある操作 ---- */
 
-document.addEventListener("click", async (e) => {
+document.addEventListener("click", (e) => {
   /* 見本のリンクでは移動しない */
   if (e.target.closest('a[href="#"]')) e.preventDefault();
 
   /* 見本を閉じたら、少しして戻す */
   const close = e.target.closest(".dads-notification-banner__close");
-  if (close) {
-    const banner = close.closest(".dads-notification-banner");
-    banner.hidden = true;
-    await wait(1200);
-    banner.hidden = false;
-  }
+  if (close) closeAndBack(close.closest(".dads-notification-banner"), 1200);
 
   const copy = e.target.closest("[data-copy]");
-  if (copy) {
-    const label = $("span", copy);
-    try {
-      await navigator.clipboard.writeText($("code", copy.parentElement).textContent);
-      label.textContent = "コピーしました";
-    } catch {
-      label.textContent = "コピーできませんでした";
-    }
-    clearTimeout(copy.timer);
-    copy.timer = setTimeout(() => (label.textContent = "コピー"), 1600);
-  }
+  if (copy) copyCode(copy);
 });
+
+const copyCode = async (button) => {
+  const label = $("span", button);
+  let result = "コピーしました";
+  try {
+    await navigator.clipboard.writeText($("code", button.parentElement).textContent);
+  } catch {
+    result = "コピーできませんでした";
+  }
+  setText(button, label, result);
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => setText(button, label, "コピー"), 1600);
+};
 
 /* ---- 一覧 ---- */
 
@@ -68,17 +102,18 @@ const startIndex = () => {
     const cat = $('[name="cat"]:checked').value;
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     const before = new Map(tiles.filter((t) => !t.hidden).map((t) => [t, [t.offsetLeft, t.offsetTop]]));
+    const height = grid.offsetHeight;
     for (const t of tiles) t.hidden = !((!cat || t.dataset.cat === cat) && words.every((w) => t.dataset.words.includes(w)));
     const shown = tiles.filter((t) => !t.hidden);
     $(".none").textContent = shown.length ? "" : "該当するコンポーネントはありません。";
     if (still.matches) return;
-    const style = getComputedStyle(root);
-    const duration = parseFloat(style.getPropertyValue("--lav-duration-slow"));
+    /* 下の区画も一緒に滑らせる。高さを動かすとタイルが伸びるので、余白で動かす */
+    grid.animate({ marginBottom: [`${height - grid.offsetHeight}px`, "0px"] }, timing("out"));
     for (const t of shown) {
       const from = before.get(t);
-      if (!from) t.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }], { duration, easing: style.getPropertyValue("--lav-ease-out") });
+      if (!from) t.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }], timing("out"));
       else if (from[0] !== t.offsetLeft || from[1] !== t.offsetTop)
-        t.animate([{ translate: `${from[0] - t.offsetLeft}px ${from[1] - t.offsetTop}px` }, { translate: "0 0" }], { duration, easing: style.getPropertyValue("--lav-ease-spring") });
+        t.animate([{ translate: `${from[0] - t.offsetLeft}px ${from[1] - t.offsetTop}px` }, { translate: "0 0" }], timing("spring"));
     }
   };
   search.addEventListener("input", filter);
@@ -117,9 +152,9 @@ const startIndex = () => {
       button.classList.add("is-active");
       await wait(180);
       button.classList.remove("is-active");
-      button.textContent = "保存しました";
+      setText(button, button, "保存しました");
       await wait(1300);
-      button.textContent = "保存する";
+      setText(button, button, "保存する");
     },
     async switch(t) {
       $("[data-js-toggle]", t).click();
@@ -135,12 +170,7 @@ const startIndex = () => {
       const select = $("select", t);
       select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
     },
-    "notification-banner": async (t) => {
-      const banner = $(".dads-notification-banner", t);
-      banner.hidden = true;
-      await wait(500);
-      banner.hidden = false;
-    },
+    "notification-banner": (t) => closeAndBack($(".dads-notification-banner", t), 500),
     "chip-label": (t) => restart($(".chips", t)),
     heading: (t) => restart($(".dads-heading", t)),
   };
@@ -247,8 +277,10 @@ const startComponent = (component) => {
     }
     const next = component.render(state);
     if (next === html) return;
-    patch(sample, parse(html), parse(next));
-    code.innerHTML = highlight(next);
+    resize($(".stage"), () => {
+      patch(sample, parse(html), parse(next));
+      code.innerHTML = highlight(next);
+    });
     html = next;
   };
   panel.addEventListener("input", update);
@@ -272,11 +304,7 @@ const startComponent = (component) => {
     open: (el, ms) => plays.hold(el, "is-open", ms),
     click: (el) => el.click(),
     replay: (el) => el.replaceWith(el.cloneNode(true)),
-    async close(el, ms) {
-      el.hidden = true;
-      await wait(ms + 700);
-      el.hidden = false;
-    },
+    close: (el, ms) => closeAndBack(el, ms + 700),
   };
 
   const playCard = async (card) => {

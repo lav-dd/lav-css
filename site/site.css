@@ -428,8 +428,9 @@ code {
   color: var(--lav-color-on-primary);
 }
 
+/* zoom だと、Safariではremで決めた大きさが広がらない */
 .tile[data-tile="button"] .demo {
-  zoom: 1.45;
+  scale: 1.45;
 }
 
 .tile[data-tile="button"] :is(.name code, .go) {
@@ -437,7 +438,20 @@ code {
 }
 
 .tile[data-tile="switch"] .demo {
-  zoom: 1.25;
+  scale: 1.25;
+}
+
+/* 広げた分が、隣のタイルや名前を覆わないようにする */
+.tile:is([data-tile="button"], [data-tile="switch"]) {
+  overflow: clip;
+}
+
+.tile:is([data-tile="button"], [data-tile="switch"]) .demo {
+  pointer-events: none;
+}
+
+.tile:is([data-tile="button"], [data-tile="switch"]) .demo > * {
+  pointer-events: auto;
 }
 
 .tile[data-tile="card"] {
@@ -879,8 +893,41 @@ summary::before {
   rotate: 45deg;
 }
 
-[open] > .code {
-  animation: lav-drop var(--lav-duration-base) var(--lav-ease-out);
+/* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */
+details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
+    opacity var(--lav-duration-base) var(--lav-ease-out),
+    content-visibility calc(var(--lav-duration-slow) * 0.7) allow-discrete;
+}
+
+details[open]::details-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Safariは、閉じ始めた瞬間に中身の計算を止めて高さが飛ぶので、visibility で隠す */
+@supports not (interpolate-size: allow-keywords) {
+  details::details-content {
+    content-visibility: visible;
+    visibility: hidden;
+    transition:
+      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
+      opacity var(--lav-duration-base) var(--lav-ease-out),
+      visibility calc(var(--lav-duration-slow) * 0.7);
+  }
+
+  details[open]::details-content {
+    visibility: visible;
+  }
+}
+
+details > .code {
+  min-height: 0;
 }
 
 :is(.example, .wide-code) .code pre {
