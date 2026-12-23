@@ -1,0 +1,212 @@
+/*
+ * タブ
+ * data-position: top（既定） / bottom / left / right
+ * 切り替えるには tab.js か tab-aria.js を読み込む。tab-motion.js も読み込むと、
+ * 選択中の印が滑り、枠の高さがなめらかに変わる
+ */
+
+.dads-tab {
+  --_bar-size: 3px;
+  --_bar-inset: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.dads-tab__list {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dads-tab__list > li {
+  display: contents;
+  margin: 0;
+}
+
+.dads-tab__tab,
+.dads-tab__tab:any-link {
+  position: relative;
+  display: flex;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: var(--lav-radius-field);
+  background: none;
+  padding: 0;
+  color: var(--lav-color-text-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    color var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-tab__tab:is([aria-selected="true"], [aria-current]) {
+  z-index: 1;
+  color: var(--lav-color-link);
+  cursor: default;
+}
+
+.dads-tab__tab:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-tab__tab > span {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  padding: 0.625rem var(--_bar-inset) 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  transition: scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-tab__tab:active > span {
+  scale: calc(1 - 0.05 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
+}
+
+@media (hover: hover) {
+  .dads-tab__tab:not([aria-selected="true"], [aria-current]):hover {
+    background-color: var(--lav-color-soft);
+    color: var(--lav-color-link-hover);
+  }
+}
+
+/* 選択中の印。中央から伸びる。tab-motion.js があると、前のタブから滑ってくる */
+.dads-tab__tab::before {
+  position: absolute;
+  right: var(--_bar-inset);
+  bottom: 0.1875rem;
+  left: var(--_bar-inset);
+  height: var(--_bar-size);
+  border-radius: var(--border-radius-full);
+  background-color: var(--lav-color-link);
+  content: "";
+  opacity: 0;
+  scale: 0 1;
+  transition:
+    opacity var(--lav-duration-fast) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-tab__tab:is([aria-selected="true"], [aria-current])::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.dads-tab[data-position="bottom"] .dads-tab__tab::before {
+  top: 0.1875rem;
+  bottom: auto;
+}
+
+.dads-tab:is([data-position="left"], [data-position="right"]) .dads-tab__tab::before {
+  top: 0.625rem;
+  right: 0.1875rem;
+  bottom: 0.625rem;
+  left: auto;
+  width: var(--_bar-size);
+  height: auto;
+  scale: 1 0;
+}
+
+.dads-tab[data-position="right"] .dads-tab__tab::before {
+  right: auto;
+  left: 0.1875rem;
+}
+
+.dads-tab:is([data-position="left"], [data-position="right"])
+  .dads-tab__tab:is([aria-selected="true"], [aria-current])::before {
+  scale: 1;
+}
+
+/* パネル */
+.dads-tab__panels {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--lav-color-border);
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+}
+
+.dads-tab__panel {
+  flex-shrink: 0;
+  border-radius: inherit;
+  padding: 1.25rem;
+  animation: lav-tab-panel calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out);
+}
+
+.dads-tab__panel:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* --lav-tab-direction は tab-motion.js が付ける。右のタブへ移ると1、左なら-1 */
+@keyframes lav-tab-panel {
+  from {
+    opacity: 0;
+    translate: calc(var(--lav-tab-direction, 0) * 1.5rem * var(--lav-motion)) 0;
+  }
+}
+
+@keyframes lav-tab-panel-block {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--lav-tab-direction, 0) * 1.5rem * var(--lav-motion));
+  }
+}
+
+/* 並べ方 */
+.dads-tab[data-position="bottom"] .dads-tab__list {
+  flex-wrap: wrap-reverse;
+}
+
+.dads-tab[data-position="left"] {
+  flex-direction: row;
+}
+
+.dads-tab[data-position="right"] {
+  flex-direction: row-reverse;
+}
+
+.dads-tab:is([data-position="left"], [data-position="right"]) .dads-tab__list {
+  flex-direction: column;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.dads-tab:is([data-position="left"], [data-position="right"]) .dads-tab__panel {
+  animation-name: lav-tab-panel-block;
+}
+
+@media (forced-colors: active) {
+  .dads-tab__tab::before {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
