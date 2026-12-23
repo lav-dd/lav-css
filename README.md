@@ -56,7 +56,7 @@ body {
 
 ### DADSの部品と組み合わせる
 
-lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)のCSSを一緒に読み込んで使えます。`global.css` の後に `lav.css` を読み込むと、キーカラーを使う部品が紫になります。リンクやスイッチなど、青を直接指定している部品は青のままです。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
+lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)のCSSを一緒に読み込んで使えます。`global.css` の後に `lav.css` を読み込むと、キーカラーを使う部品が紫になります。スイッチやお知らせ枠など、青を直接指定している部品は青のままです。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
 
 `light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。
 

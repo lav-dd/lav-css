@@ -38,6 +38,7 @@
 .dads-button:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-button[data-type="solid-fill"] {

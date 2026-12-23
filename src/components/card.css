@@ -37,6 +37,7 @@
   border-radius: var(--lav-radius-card);
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-card-example-1__image {
@@ -189,6 +190,7 @@
 .dads-card-example-2__function > button:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-card-example-2__contents {
@@ -243,6 +245,7 @@
 .dads-card-example-2__learn-more:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-card-example-2__image {
@@ -478,6 +481,7 @@
 .dads-card-example-4__function button:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-card-example-4__contents {
@@ -552,6 +556,7 @@
 .dads-card-example-5__link:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-card-example-5__heading {

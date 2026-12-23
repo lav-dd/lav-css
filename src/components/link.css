@@ -27,6 +27,7 @@
 .dads-link:focus-visible {
   outline: 3px solid var(--lav-color-focus);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 .dads-link__icon {
