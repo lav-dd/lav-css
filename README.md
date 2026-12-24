@@ -41,12 +41,15 @@
 | ハンバーガーメニューボタン | `hamburger-menu-button.css` | `dads-hamburger-menu-button`、`dads-hamburger-menu-icon-button` |
 | メニューリスト | `menu-list.css` | `dads-menu-list` |
 | ステップ表示 | `step-navigation.css` | `dads-step-navigation` |
+| 検索ボックス | `search-box.css` | `dads-search-box` |
+| ページナビゲーション | `page-navigation.css` | `dads-page-navigation` |
+| プログレスインジケーター | `progress-indicator.css` | `dads-progress-indicator` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の7つは、DADSのスクリプトです。使うものだけ読み込みます。`combobox-select.js` だけは、開いたままスクロールしてもボタンと一緒に動くように、面の位置の決め方を変えています。ほかの6つは元のままです。
+次の8つは、DADSのスクリプトです。使うものだけ読み込みます。`combobox-select.js` だけは、開いたままスクロールしてもボタンと一緒に動くように、面の位置の決め方を変えています。ほかの7つは元のままです。
 
 | ファイル | 用途 |
 |---|---|
@@ -57,6 +60,7 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `tab.js` | タブを切り替える（Tabキーで移動） |
 | `tab-aria.js` | タブを切り替える（矢印キーで移動） |
 | `scroll-shadow.js` | 横にはみ出すテーブルの端に影を付ける |
+| `progress-indicator.js` | プログレスインジケーターの値を反映し、読み上げに伝える |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
@@ -65,6 +69,8 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 お知らせ枠の「閉じる」には、lavのスクリプト `notification-banner.js` を使います。読み込むだけで、枠の高さが縮み、下の内容がなめらかに上がります。自分のコードから閉じるときは、`closeNotificationBanner(枠の要素)` を呼びます。スクリプトなしで枠に `hidden` を付けたときは、枠が薄くなって消えるだけです。
 
 タブには、lavのスクリプト `tab-motion.js` も用意しています。`tab.js` か `tab-aria.js` と一緒に読み込むと、選択中の印が次のタブまで滑り、パネルの枠の高さが0.4秒ほどで変わります。
+
+ページナビゲーションの数字を書き換えるときは、lavのスクリプト `page-navigation-motion.js` を読み込むと、進んだ向きから数字が滑り込みます。ページの切り替えそのものは、使う側で行います。
 
 メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
 
