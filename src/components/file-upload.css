@@ -1,0 +1,289 @@
+/*
+ * ファイルアップロード
+ * 動かすには file-upload.js が要る。file-upload-motion.js を足すと、ファイルの増減で一覧がなめらかに伸び縮みする
+ */
+
+.dads-file-upload {
+  display: block;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* スクリプトが動く前は、ブラウザ標準の欄を見せる */
+
+.dads-file-upload__input:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.dads-file-upload:defined .dads-file-upload__input {
+  display: none;
+}
+
+.dads-file-upload:not(:defined)
+  :is(
+    .dads-file-upload__drop-area,
+    .dads-file-upload__select-summary,
+    .dads-file-upload__remove-button
+  ) {
+  display: none;
+}
+
+/* ドロップする場所 */
+
+.dads-file-upload__drop-area {
+  border: 2px dashed color-mix(in srgb, var(--lav-color-link) 40%, transparent);
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-bg-tint);
+  padding: 1.5rem;
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-spring),
+    scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-file-upload__button-area {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.5rem;
+}
+
+.dads-file-upload__drop-area .dads-file-upload__button-area {
+  align-items: center;
+  text-align: center;
+}
+
+.dads-file-upload__drop-area .dads-file-upload__button-area::before {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: var(--lav-color-link);
+  content: "";
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="%23000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 26V7m-7 7 7-7 7 7M6 24v5a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-5"/></svg>')
+    center / contain no-repeat;
+}
+
+.dads-file-upload__button-area > span {
+  text-wrap: balance;
+  color: var(--lav-color-text-muted);
+  font-size: var(--font-size-14);
+}
+
+.dads-file-upload__drop-area[data-dragover="true"] {
+  border-style: solid;
+  border-color: var(--lav-color-focus);
+  background-color: var(--lav-color-soft);
+  box-shadow: 0 0 0 6px var(--lav-color-soft-active);
+  scale: calc(1 + 0.015 * var(--lav-motion));
+}
+
+.dads-file-upload__drop-area[data-dragover="true"] .dads-file-upload__button-area::before {
+  animation: lav-file-upload-bob calc(var(--lav-duration-slow) * 1.2) ease-in-out infinite alternate;
+}
+
+@keyframes lav-file-upload-bob {
+  from {
+    translate: 0 calc(3px * var(--lav-motion));
+  }
+
+  to {
+    translate: 0 calc(-5px * var(--lav-motion));
+  }
+}
+
+:is(.dads-file-upload__drop-area[data-dragover="true"] .dads-button, .dads-button[data-dragover="true"]) {
+  border-color: var(--lav-color-focus);
+  background-color: var(--lav-color-surface);
+  box-shadow: 0 0 0 5px var(--lav-color-soft-active);
+}
+
+/* 選んだ数と、全体のエラー */
+
+.dads-file-upload__select-summary {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--lav-color-text-muted);
+  font-size: var(--font-size-14);
+}
+
+.dads-file-upload__error-messages {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+.dads-file-upload__error-messages > li {
+  padding: 0.25rem 0;
+  color: var(--lav-color-error);
+}
+
+/* ファイルの一覧 */
+
+.dads-file-upload__file-list {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+  counter-reset: file-item;
+}
+
+/* 最後の1つを外したときも、縮み終わるまで一覧を残す */
+.dads-file-upload__file-list[hidden]:has(> [data-leaving]) {
+  display: block;
+}
+
+/* 高さを0まで縮められるように、区切り線は枠線ではなく影で引く */
+.dads-file-upload__file-item {
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  box-sizing: border-box;
+  box-shadow: inset 0 1px var(--lav-color-border);
+  padding: 0.625rem 0;
+  counter-increment: file-item;
+}
+
+.dads-file-upload__file-item[data-leaving] {
+  counter-increment: none;
+}
+
+.dads-file-upload__file-item[data-leaving] .dads-file-upload__file-marker {
+  visibility: hidden;
+}
+
+.dads-file-upload__file-marker {
+  flex-shrink: 0;
+  color: var(--lav-color-link);
+  font-weight: bold;
+}
+
+.dads-file-upload[data-multiple="false"] .dads-file-upload__file-marker::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50% 50% 50% 0;
+  vertical-align: 0.1em;
+  background-color: currentcolor;
+  content: "";
+}
+
+.dads-file-upload[data-multiple="true"] .dads-file-upload__file-marker {
+  min-width: 1.5rem;
+}
+
+.dads-file-upload[data-multiple="true"] .dads-file-upload__file-marker::before {
+  content: counter(file-item) ".";
+}
+
+.dads-file-upload__file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dads-file-upload__file-info > p {
+  margin: 0;
+}
+
+.dads-file-upload__file-name {
+  margin-right: 0.75rem;
+  font-weight: bold;
+}
+
+.dads-file-upload__file-meta {
+  display: inline-block;
+  color: var(--lav-color-text-muted);
+  font-size: var(--font-size-14);
+}
+
+.dads-file-upload__remove-button.dads-button[data-size="xs"] {
+  flex-shrink: 0;
+  min-width: 3rem;
+}
+
+.dads-file-upload__file-item[data-error="true"]
+  :is(.dads-file-upload__file-marker, .dads-file-upload__file-info, .dads-file-upload__file-meta) {
+  color: var(--lav-color-error);
+}
+
+.dads-file-upload__file-item[data-error="true"] .dads-file-upload__file-info {
+  animation: lav-shake calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out);
+}
+
+.dads-file-upload__file-item input[type="file"] {
+  display: none;
+}
+
+/* ページにファイルを持ってきたとき、画面全体で受け取る面 */
+
+.dads-file-upload__viewport-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: color-mix(in srgb, var(--lav-color-bg-tint) 90%, transparent);
+  color: var(--lav-color-link);
+  animation: lav-file-upload-overlay var(--lav-duration-base) var(--lav-ease-out);
+}
+
+@keyframes lav-file-upload-overlay {
+  from {
+    opacity: 0;
+  }
+}
+
+.dads-file-upload__viewport-overlay-message {
+  position: absolute;
+  inset: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  border: 3px dashed currentcolor;
+  border-radius: calc(var(--lav-radius-card) * 1.4);
+  padding: 1rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: clamp(1.125rem, 0.75rem + 1.875vw, 3rem);
+  line-height: 1.5;
+  font-family: var(--font-family-sans);
+  pointer-events: none;
+  animation: lav-file-upload-message var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+@keyframes lav-file-upload-message {
+  from {
+    scale: calc(1 - 0.06 * var(--lav-motion));
+  }
+}
+
+.dads-file-upload__viewport-overlay-message > span {
+  display: inline-block;
+}
+
+.dads-file-upload__viewport-overlay-label {
+  flex-basis: 100%;
+  font-size: 85%;
+}
+
+.dads-file-upload__viewport-overlay-message > [hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .dads-file-upload__drop-area .dads-file-upload__button-area::before,
+  .dads-file-upload[data-multiple="false"] .dads-file-upload__file-marker::before {
+    background-color: CanvasText;
+  }
+
+  .dads-file-upload__file-item {
+    border-top: 1px solid CanvasText;
+  }
+
+  .dads-file-upload__drop-area[data-dragover="true"] {
+    border-color: Highlight;
+  }
+}
