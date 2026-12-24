@@ -44,12 +44,18 @@
 | 検索ボックス | `search-box.css` | `dads-search-box` |
 | ページナビゲーション | `page-navigation.css` | `dads-page-navigation` |
 | プログレスインジケーター | `progress-indicator.css` | `dads-progress-indicator` |
+| カレンダー | `calendar.css` | `dads-calendar` |
+| 日付ピッカー | `date-picker.css` | `dads-date-picker` |
+| ファイルアップロード | `file-upload.css` | `dads-file-upload` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の8つは、DADSのスクリプトです。使うものだけ読み込みます。`combobox-select.js` だけは、面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。ほかの7つは元のままです。
+次の11個は、DADSのスクリプトです。使うものだけ読み込みます。2つだけ中身を変えていて、ほかは元のままです。
+
+- `combobox-select.js`: 面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。
+- `calendar.js`: ボタンに `type="button"` を補います。DADSのHTMLには `type` がなく、フォームの中で日付や月のボタンを押すと送信されるためです。
 
 | ファイル | 用途 |
 |---|---|
@@ -61,6 +67,9 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `tab-aria.js` | タブを切り替える（矢印キーで移動） |
 | `scroll-shadow.js` | 横にはみ出すテーブルの端に影を付ける |
 | `progress-indicator.js` | プログレスインジケーターの値を反映し、読み上げに伝える |
+| `calendar.js` | カレンダーを表示し、日付を選ぶ |
+| `date-picker.js` | 日付ピッカーの入力欄を動かし、カレンダーを開く（カレンダー付きは `calendar.js` も使う） |
+| `file-upload.js` | ファイルを選び、数、大きさ、種類を確かめて一覧に出す |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
@@ -71,6 +80,10 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 タブには、lavのスクリプト `tab-motion.js` も用意しています。`tab.js` か `tab-aria.js` と一緒に読み込むと、選択中の印が次のタブまで滑り、パネルの枠の高さが0.4秒ほどで変わります。
 
 ページナビゲーションの数字を書き換えるときは、lavのスクリプト `page-navigation-motion.js` を読み込むと、進んだ向きから数字が滑り込みます。ページの切り替えそのものは、使う側で行います。
+
+カレンダーと日付ピッカーには、lavのスクリプト `calendar-motion.js` と `date-picker-motion.js` があります。`calendar-motion.js` は、月を替えたときに、進んだ向きから日付を滑り込ませます。`date-picker-motion.js` は、カレンダーを動き終わってから閉じ、選んだ日付を入力欄へ順に入れます。画面の右にはみ出すときは、カレンダーを左へずらします。
+
+ファイルアップロードには、lavのスクリプト `file-upload-motion.js` があります。ファイルを足したり外したりすると、一覧とエラーの高さがなめらかに変わります。
 
 メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
 

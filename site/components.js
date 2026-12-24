@@ -43,8 +43,8 @@ const sprig = `<svg width="64" height="64" viewBox="0 0 64 64" fill="#fff" aria-
 </svg>`;
 
 /* ラベル付きの入力欄 */
-const field = ({ id, label, size = "md", mark = "", support = "", direction = "", control }) => `<div class="dads-form-control-label" data-size="${size}"${when(direction, ` data-direction="${direction}"`)}>
-  <label class="dads-form-control-label__label" for="${id}">
+const field = ({ id, label, labelId = "", size = "md", mark = "", support = "", direction = "", control }) => `<div class="dads-form-control-label" data-size="${size}"${when(direction, ` data-direction="${direction}"`)}>
+  <label${when(labelId, ` id="${labelId}"`)} class="dads-form-control-label__label" for="${id}">
     ${label}${when(mark, `\n    ${mark}`)}
   </label>${when(support, `\n  <p id="${id}-support" class="dads-form-control-label__support-text">${support}</p>`)}
   <div class="dads-form-control-label__field">
@@ -800,6 +800,132 @@ const progress = ({ shape = "circle", type = "stacked", value = "", label = "読
   <span class="dads-progress-indicator__label" data-js-label>${label}${when(value !== "", ' <span class="dads-progress-indicator__percentage" data-js-percentage></span>')}</span>
 </dads-progress-indicator>`;
 };
+
+const calendar = ({ id = "", min = "", max = "" } = {}) => `<dads-calendar${when(id, ` id="${id}"`)} class="dads-calendar" role="application"${when(min, ` min-date="${min}" max-date="${max}"`)}>
+  <div class="dads-u-visually-hidden"><h2 data-js-calendar-heading aria-live="polite"></h2></div>
+  <div class="dads-calendar__controls">
+    <span class="dads-select">
+      <span class="dads-select__control">
+        <select class="dads-select__select" data-size="sm" aria-label="年" data-js-year-select></select>
+        <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+        </svg>
+      </span>
+    </span>
+    <div class="dads-calendar__navigation">
+      <button class="dads-button dads-calendar__nav-button" type="button" data-size="sm" data-type="outline" data-js-prev-month-button>
+        <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="前の月">
+          <path d="m5.27 8 5.33-5.33-.93-.94L3.4 8l6.27 6.27.93-.94L5.27 8Z" fill="currentcolor"/>
+        </svg>
+      </button>
+      <p class="dads-calendar__current-month" data-js-current-month></p>
+      <button class="dads-button dads-calendar__nav-button" type="button" data-size="sm" data-type="outline" data-js-next-month-button>
+        <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="次の月">
+          <path d="m6 1.73-.93.94L10.4 8l-5.33 5.33.93.94L12.27 8 6 1.73Z" fill="currentcolor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <table class="dads-calendar__table" role="grid" data-js-calendar-table>
+    <thead>
+      <tr>
+        ${["日", "月", "火", "水", "木", "金", "土"].map((day) => `<th class="dads-calendar__header-cell" scope="col">${day}</th>`).join("\n        ")}
+      </tr>
+    </thead>
+    <tbody data-js-calendar-tbody>
+      <template data-js-cell-template>
+        <td class="dads-calendar__data-cell" role="gridcell">
+          <button class="dads-calendar__date" type="button" data-js-date-button></button>
+        </td>
+      </template>
+    </tbody>
+  </table>
+  <div class="dads-calendar__footer">
+    <button class="dads-button" type="button" data-size="sm" data-type="text" data-js-delete-button>削除</button>
+    <button class="dads-button" type="button" data-size="sm" data-type="outline" data-js-today-button>今日</button>
+  </div>
+</dads-calendar>`;
+
+const calendarIcon = `<svg class="dads-date-picker__calendar-icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="カレンダー">
+  <rect x="5" y="10" width="14" height="10" fill="Canvas"/>
+  <path d="M9 16.5C7.62 16.5 6.5 15.38 6.5 14C6.5 12.62 7.62 11.5 9 11.5C10.38 11.5 11.5 12.62 11.5 14C11.5 15.38 10.38 16.5 9 16.5ZM5 22C3.9 22 3 21.09 3 20V6C3 4.91 3.91 4 5 4H6V2H8V4H16V2H18V4H19C20.09 4 21 4.91 21 6V20C21 21.09 20.09 22 19 22H5ZM5 20H19V10H5V20Z" fill="currentcolor"/>
+</svg>`;
+const datePicker = ({ id, type = "consolidated", size = "md", state = "", popup = true, value = [] }) => {
+  const part = type === "separated" ? "separated-" : "";
+  const inputs = [["year", "年"], ["month", "月"], ["day", "日"]].map(([name, label], i) => `<label class="dads-date-picker__${part}${name}">
+  <span class="dads-date-picker__${part}label">${label}</span>
+  <input class="dads-date-picker__${part}input" type="text" inputmode="numeric" pattern="[0-9]+"${when(value[i], ` value="${value[i]}"`)}${stateAttr(state)}${when(state === "error", ` aria-describedby="${id}-error"`)} data-js-${name}-input>
+</label>`);
+  return `<dads-date-picker class="dads-date-picker" data-type="${type}">
+  <div class="dads-date-picker__controls" data-size="${size}">
+    <div class="dads-date-picker__${part}inputs"${when(state && !part, ` data-${state}`)}>
+      ${indent(inputs.join("\n"), 6)}
+    </div>${when(popup, `
+    <button class="dads-date-picker__calendar-button" type="button" aria-haspopup="dialog" aria-expanded="false"${when(state === "disabled" || state === "readonly", " disabled")} data-js-calendar-button>
+      ${indent(calendarIcon, 6)}
+      <svg class="dads-date-picker__calendar-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 17.1L3 8L4 7L12 15L20 7L21 8L12 17.1Z" fill="currentcolor"/>
+      </svg>
+    </button>
+    <div class="dads-date-picker__calendar-popover" role="dialog" aria-label="カレンダー" aria-modal="true" data-js-calendar-popover style="display: none;">
+      <div class="dads-date-picker__backdrop" data-js-backdrop></div>
+      ${indent(calendar().replace(' role="application"', ' role="application" data-js-calendar'), 6)}
+    </div>`)}
+  </div>${when(state === "error", `
+  <p id="${id}-error" class="dads-date-picker__error-text">＊正しい日付を入力してください。</p>`)}
+</dads-date-picker>`;
+};
+const dateField = (o) => group({ id: o.id, label: o.label ?? "配送希望日", size: o.size, mark: o.mark ?? required, items: [datePicker(o)] });
+
+const fileItem = ({ name = "", size = "", bytes = "", error = "" } = {}) => `<li class="dads-file-upload__file-item"${when(error, ' data-error="true"')}>
+  <div class="dads-file-upload__file-marker"></div>
+  <div class="dads-file-upload__file-info" data-js-file-info>
+    <p>
+      <span class="dads-file-upload__file-name" data-slot="fileName">${name}</span>
+      <span class="dads-file-upload__file-meta">
+        <span data-slot="fileSize">${size}</span>（<span data-slot="fileSizeBytes">${bytes}</span>バイト）
+      </span>
+    </p>${when(error, `\n    <p>＊${error}</p>`)}
+  </div>
+  <button class="dads-file-upload__remove-button dads-button" data-type="text" data-size="xs" type="button" data-js-remove-button>解除</button>
+</li>`;
+const fileTypeError = "JPEG、PNG、PDFのファイルを選択してください。";
+const sentFiles = [
+  { name: "領収書_12月.pdf", size: "842KB", bytes: "862,208" },
+  { name: "商品の写真.jpg", size: "1.8MB", bytes: "1,887,436" },
+];
+/* 画面全体で受け取るときだけ、画面を覆う面を置く */
+const fileUpload = ({ id, multiple = true, drop = true, whole = false, items = [], support = false }) => {
+  const choose = `<div class="dads-file-upload__button-area">
+  <button id="${id}-button" class="dads-button" data-type="outline" data-size="md" type="button" aria-labelledby="${id}-label ${id}-button" aria-describedby="${id}-selected ${id}-errors${when(support, ` ${id}-support`)}" data-js-select-button>
+    ファイルを選択
+  </button>${when(drop, `
+  <span>または、</span>
+  <span>このエリア内にドラッグ＆ドロップ</span>`)}
+</div>`;
+  return `<dads-file-upload class="dads-file-upload"${when(multiple, ' max-files="3"')} max-file-size="5MB"${when(drop && !whole, ' data-drop-area-size="normal"')} data-error-invalid-type="${fileTypeError}">
+  <input id="${id}" class="dads-file-upload__input" type="file" name="${id}"${when(multiple, " multiple")} accept=".jpg,.jpeg,.png,.pdf" data-js-input>
+  <div class="dads-u-visually-hidden" aria-live="polite" data-js-announcer></div>
+  <div class="dads-u-visually-hidden" aria-live="assertive" data-js-announcer-assertive></div>
+  <div class="dads-file-upload__inner">
+    ${indent(drop ? `<div class="dads-file-upload__drop-area" data-js-drop-area>\n  ${indent(choose, 2)}\n</div>` : choose, 4)}
+    <p id="${id}-selected" class="dads-file-upload__select-summary" data-js-select-summary></p>
+    <ul id="${id}-errors" class="dads-file-upload__error-messages" data-js-error-messages></ul>
+    <ul class="dads-file-upload__file-list" data-js-file-list${items.length ? `>\n      ${indent(items.map(fileItem).join("\n"), 6)}\n    ` : " hidden>"}</ul>
+  </div>${when(whole, `
+  <div class="dads-file-upload__viewport-overlay" data-js-viewport-overlay hidden>
+    <div class="dads-file-upload__viewport-overlay-message">
+      <span class="dads-file-upload__viewport-overlay-label" data-js-viewport-overlay-label hidden></span>
+      <span>このエリア内にファイルを</span><span>ドラッグ＆ドロップ</span>
+    </div>
+  </div>`)}
+  <template data-js-template>
+    ${indent(fileItem(), 4)}
+  </template>
+</dads-file-upload>`;
+};
+const fileField = (o) =>
+  field({ id: o.id, labelId: `${o.id}-label`, label: o.label ?? "添付ファイル", mark: optional, support: `JPEG、PNG、PDF。1ファイル5MBまで${when(o.multiple !== false, "、3ファイルまで")}`, control: fileUpload({ ...o, support: true }) });
 
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
@@ -1803,6 +1929,114 @@ document.querySelector("#upload-start").addEventListener("click", () => {
       ["announce-interval", [], "読み上げの間隔。単位は秒で、初期値は5"],
       ["data-js-indicator", [], "円か横棒のsvgに付ける"],
       ["data-js-percentage", [], "数字を出す場所に付ける"],
+    ],
+  },
+  {
+    id: "calendar",
+    name: "カレンダー",
+    cls: "dads-calendar",
+    cat: "選択",
+    words: "日付 月 年 デートピッカー calendar",
+    lead: "1か月分の日付を並べ、1日を選べるようにします。入力欄と組み合わせるときは、日付ピッカーを使います。",
+    tile: () => calendar(),
+    controls: [seg("range", "選べる範囲", [["", "前後1年"], ["set", "期間を指定"]], "")],
+    render: (s) => calendar(s.range ? { min: "2027-01-10", max: "2027-03-20" } : {}),
+    motion: [
+      { name: "月を替えたとき", dur: ["slow", 0.8], ease: "spring", note: "進んだ向きから、日付が1列22msずつ遅れて28px滑り込む", play: "month" },
+      { name: "日付を選んだとき", dur: ["slow", 1], ease: "bounce", note: "紫の丸が0.4倍からふくらむ", play: "date" },
+      { name: "月のボタンのホバー", dur: ["slow", 1], ease: "spring", note: "矢印が進む向きへ3px動く", play: "hover", on: "[data-js-next-month-button]" },
+    ],
+    examples: [
+      {
+        title: "選んだ日付を受け取る",
+        html: `${calendar({ id: "visit" })}\n<p>選んだ日付: <output id="visit-date">なし</output></p>`,
+        script: `const output = document.querySelector("#visit-date");
+
+document.querySelector("#visit").addEventListener("date-selected", ({ detail }) => {
+  output.textContent = detail.date?.toLocaleDateString("ja-JP", { dateStyle: "full" }) ?? "なし";
+});`,
+        note: "「削除」を押すと、dateがnullになります。",
+      },
+    ],
+    scripts: ["calendar.js", "calendar-motion.js"],
+    scriptNote: "calendar.js がないと日付が表示されません。calendar-motion.js は月を替えたときの動きを付けるスクリプトで、なくても使えます。年の選択欄とボタンに、select.css と button.css も使います。",
+    attrs: [
+      ["min-date", [], "選べる最初の日。YYYY-MM-DDで書く。初期値は1年前の今日"],
+      ["max-date", [], "選べる最後の日。YYYY-MM-DDで書く。この日も選べる。min-dateと両方書く"],
+      ["date-selected", [], "日付を選んだときと消したときに起きるイベント。detail.date に日付が入る"],
+    ],
+  },
+  {
+    id: "date-picker",
+    name: "日付ピッカー",
+    cls: "dads-date-picker",
+    cat: "入力",
+    words: "デートピッカー 年月日 生年月日 カレンダー フォーム date",
+    lead: "年、月、日を入力する欄です。カレンダーから選ぶボタンも付けられます。",
+    tile: () => datePicker({ id: "t-date" }),
+    controls: [
+      seg("type", "種類", [["consolidated", "1つの枠"], ["separated", "3つの枠"]], "consolidated"),
+      seg("size", "サイズ", sizes, "md"),
+      seg("state", "状態", states, ""),
+      toggle("popup", "カレンダー", true),
+    ],
+    render: (s, id = "") => dateField({ ...s, id: `${id}date`, value: s.state ? ["2027", s.state === "error" ? "13" : "01", "15"] : [] }),
+    motion: [
+      { name: "カレンダーを開いたとき", dur: ["slow", 1], ease: "spring", note: "0.9倍から広がり、矢印が180度回る", play: "expand", on: ".dads-date-picker__calendar-button" },
+      { name: "カレンダーを閉じたとき", dur: ["base", 1.2], ease: "in-out", note: "0.9倍に縮みながら、10px上へ戻って消える", play: "collapse", on: ".dads-date-picker__calendar-button" },
+      { name: "日付を選んだとき", dur: ["slow", 0.8], ease: "spring", note: "年、月、日の順に70msずつ遅れて、10px上から入る", play: "choose" },
+    ],
+    examples: [
+      { title: "生年月日", html: dateField({ id: "birthday", label: "生年月日", type: "separated", popup: false }), note: "何十年も前の日付は、カレンダーから選ぶより入力するほうが早いので、カレンダーを付けていません。" },
+      { title: "エラー", html: dateField({ id: "wrong-date", state: "error", popup: false, value: ["2027", "13", "15"] }), note: "日付が正しいかは、使う側で確かめます。" },
+    ],
+    scripts: ["date-picker.js", "calendar.js", "calendar-motion.js", "date-picker-motion.js"],
+    scriptNote: "カレンダーを付けないときは、date-picker.js だけで動きます。date-picker-motion.js は、カレンダーを閉じる動きと、入力欄に日付が入る動きを付けます。画面の右にはみ出すカレンダーを、左へずらす役目もあります。",
+    attrs: [
+      ["data-type", ["consolidated", "separated"], "年月日を1つの枠にまとめるか、3つに分けるか。分けるときは、中のクラス名も __separated-input などに変える"],
+      ["data-size", sizes, "dads-date-picker__controls に付ける"],
+      ["data-error", [], "dads-date-picker__inputs に付ける。エラーの色になり、揺れる。各inputには aria-invalid=\"true\" を付ける"],
+      ["data-readonly", [], "dads-date-picker__inputs に付ける。各inputには readonly を付ける"],
+      ["data-disabled", [], "dads-date-picker__inputs に付ける。各inputには disabled を付ける"],
+    ],
+  },
+  {
+    id: "file-upload",
+    name: "ファイルアップロード",
+    cls: "dads-file-upload",
+    cat: "入力",
+    words: "添付 画像 書類 ドラッグ ドロップ フォーム upload",
+    lead: "ファイルを選ぶか、ドラッグ＆ドロップで追加します。数、大きさ、種類を確かめて、選んだファイルを一覧に出します。",
+    tile: () => `<label id="t-file-label" class="dads-u-visually-hidden" for="t-file">添付ファイル</label>\n${fileUpload({ id: "t-file" })}`,
+    controls: [
+      seg("files", "選んだファイル", [["", "なし"], ["sent", "あり"], ["error", "エラー"]], "sent"),
+      toggle("multiple", "複数選ぶ", true),
+      toggle("drop", "ドロップする場所", true),
+    ],
+    render: (s, id = "") => {
+      const items = { sent: sentFiles, error: [{ name: "会議の録画.mov", size: "4.2MB", bytes: "4,404,019", error: fileTypeError }, sentFiles[0]] }[s.files] ?? [];
+      return fileField({ id: `${id}file`, multiple: s.multiple, drop: s.drop, items: s.multiple ? items : items.slice(0, 1) });
+    },
+    motion: [
+      { name: "ファイルを重ねたとき", dur: ["slow", 1], ease: "spring", note: "枠が1.015倍に広がり、矢印が上下に動く", play: "drag", on: "[data-js-drop-area]", state: { files: "" } },
+      { name: "ファイルを足したとき、外したとき", dur: ["slow", 0.7], ease: "out", note: "一覧の高さが伸び、ファイル名が左から16px滑り込む。外すと高さが縮む", play: "attach", on: "dads-file-upload", state: { files: "", drop: false } },
+      { name: "エラーになったとき", dur: ["slow", 0.7], ease: "out", note: "ファイル名が左右に揺れ、エラーの文が開く", play: "reject", on: "dads-file-upload", state: { files: "", drop: false } },
+    ],
+    examples: [
+      { title: "画面全体で受け取る", html: fileField({ id: "anywhere", label: "本人確認書類", multiple: false, whole: true }), note: "画面にファイルアップロードが1つだけなら、data-drop-area-size を書かずに、ウィンドウ全体で受け取れます。" },
+      { title: "ボタンだけ", html: fileField({ id: "button-only", drop: false }) },
+    ],
+    scripts: ["file-upload.js", "file-upload-motion.js"],
+    scriptNote: "file-upload.js がないと、ブラウザ標準のファイル選択欄になります。file-upload-motion.js は一覧の高さをなめらかに変えるスクリプトで、なくても使えます。送信は、フォームなど使う側で行います。",
+    attrs: [
+      ["max-files", [], "選べる数の上限"],
+      ["max-file-size", [], "1ファイルの大きさの上限。5MBのように、B、KB、MB、GBで書く"],
+      ["max-total-size", [], "全部を合わせた大きさの上限"],
+      ["data-drop-area-size", ["viewport", "normal"], "ドロップできる範囲。書かないとウィンドウ全体。normalは枠の中だけ"],
+      ["data-error-invalid-type", [], "種類が違うときのエラーの文"],
+      ["multiple", [], "inputに付ける。複数選べるようになる"],
+      ["accept", [], "inputに付ける。選べる種類"],
+      ["data-error", ["true"], "一覧の項目に付ける。エラーの色になる"],
     ],
   },
 ];

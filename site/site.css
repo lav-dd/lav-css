@@ -380,7 +380,7 @@ main {
   min-width: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-file-upload) {
   width: 100%;
 }
 
@@ -390,6 +390,12 @@ main {
 
 .demo textarea {
   resize: none;
+}
+
+/* 開いたカレンダーを、次の行より前に出す */
+:is(.tile, .plate, .motion):has(.dads-date-picker__calendar-button[aria-expanded="true"], .dads-date-picker__calendar-popover[data-closing]) {
+  position: relative;
+  z-index: 2;
 }
 
 .demo > .dads-card-example-1 {
@@ -812,6 +818,12 @@ main:has(.stage dialog) {
 
 @media (min-width: 601px) {
   .attrs tbody th code {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1001px) {
+  .attrs td div code {
     white-space: nowrap;
   }
 }

@@ -1,0 +1,392 @@
+/*
+ * 日付ピッカー
+ * data-type: consolidated（年月日を1つの枠にまとめる）/ separated（年、月、日を分ける）
+ * data-size: lg / md / sm（.dads-date-picker__controls に付ける）
+ * カレンダー付きは calendar.css も使う。date-picker-motion.js を足すと、閉じるときもなめらかになる
+ */
+
+.dads-date-picker {
+  display: block;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-date-picker__controls {
+  --_height: 3rem;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 0.75rem;
+}
+
+.dads-date-picker__controls[data-size="sm"] {
+  --_height: 2.5rem;
+}
+
+.dads-date-picker__controls[data-size="lg"] {
+  --_height: 3.5rem;
+}
+
+/* 年月日を1つの枠にまとめる形 */
+
+.dads-date-picker__inputs {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: var(--_height);
+  border: 1px solid var(--lav-color-border-control);
+  border-radius: var(--lav-radius-field);
+  background-color: var(--lav-color-field);
+  padding: 0.25rem;
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+/* Safariで、枠の文字の高さが隣とずれるのを防ぐ */
+.dads-date-picker__inputs::before {
+  align-self: center;
+  content: "\200B";
+}
+
+@media (hover: hover) {
+  .dads-date-picker__inputs:not([data-disabled], [data-readonly]):hover {
+    border-color: var(--lav-color-link);
+  }
+}
+
+.dads-date-picker__inputs:focus-within {
+  border-color: var(--lav-color-focus);
+  outline: 2px solid var(--lav-color-focus);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 5px var(--lav-color-soft-active);
+}
+
+.dads-date-picker__year,
+.dads-date-picker__month,
+.dads-date-picker__day {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  padding-right: 0.375rem;
+}
+
+/* 入力している所の後ろに、色の付いた面が広がる */
+.dads-date-picker__year::before,
+.dads-date-picker__month::before,
+.dads-date-picker__day::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--lav-radius-field) - 0.25rem);
+  background-color: var(--lav-color-soft);
+  opacity: 0;
+  scale: calc(1 - 0.3 * var(--lav-motion)) 1;
+  transition:
+    opacity var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-spring);
+  content: "";
+}
+
+:is(.dads-date-picker__year, .dads-date-picker__month, .dads-date-picker__day):focus-within::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.dads-date-picker__label {
+  line-height: 1;
+}
+
+.dads-date-picker__input {
+  box-sizing: border-box;
+  width: 3.5rem;
+  height: 100%;
+  border: 0;
+  border-radius: calc(var(--lav-radius-field) - 0.25rem);
+  background-color: transparent;
+  padding: 0 0.25rem 0 0;
+  color: inherit;
+  text-align: right;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* 枠全体と後ろの面で示すので、線は見せない（ハイコントラストの設定では見える） */
+.dads-date-picker__input:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+:is(.dads-date-picker__month, .dads-date-picker__day) .dads-date-picker__input {
+  width: 2.25rem;
+}
+
+.dads-date-picker__inputs[data-error] {
+  border-color: var(--lav-color-error);
+  animation: lav-shake calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out);
+}
+
+.dads-date-picker__inputs[data-error]:focus-within {
+  outline-color: var(--lav-color-error);
+  box-shadow: 0 0 0 5px var(--lav-color-error-soft);
+}
+
+.dads-date-picker__inputs[data-disabled] {
+  border-color: var(--lav-color-border);
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+}
+
+.dads-date-picker__input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentcolor;
+}
+
+.dads-date-picker__inputs[data-readonly] {
+  border-style: dashed;
+}
+
+/* 年、月、日を分ける形 */
+
+.dads-date-picker__separated-inputs {
+  display: inline-flex;
+  column-gap: 0.75rem;
+}
+
+.dads-date-picker__separated-year,
+.dads-date-picker__separated-month,
+.dads-date-picker__separated-day {
+  display: grid;
+  row-gap: 0.25rem;
+}
+
+.dads-date-picker__separated-label {
+  color: var(--lav-color-text-muted);
+  text-align: center;
+  font-size: var(--font-size-14);
+  line-height: 1.3;
+  transition: color var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-date-picker__separated-label:has(+ :focus-visible) {
+  color: var(--lav-color-link);
+}
+
+.dads-date-picker__separated-label:has(+ :disabled) {
+  color: var(--lav-color-disabled-text);
+}
+
+.dads-date-picker__separated-input {
+  box-sizing: border-box;
+  width: 5rem;
+  height: var(--_height);
+  border: 1px solid var(--lav-color-border-control);
+  border-radius: var(--lav-radius-field);
+  background-color: var(--lav-color-field);
+  padding: 0 0.25rem;
+  color: inherit;
+  text-align: center;
+  font: inherit;
+  letter-spacing: inherit;
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+:is(.dads-date-picker__separated-month, .dads-date-picker__separated-day)
+  .dads-date-picker__separated-input {
+  width: 3.75rem;
+}
+
+.dads-date-picker__separated-input:read-only:not(:disabled) {
+  border-style: dashed;
+}
+
+@media (hover: hover) {
+  .dads-date-picker__separated-input:not(:read-only):hover {
+    border-color: var(--lav-color-link);
+  }
+}
+
+.dads-date-picker__separated-input:focus-visible {
+  border-color: var(--lav-color-focus);
+  outline: 2px solid var(--lav-color-focus);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 5px var(--lav-color-soft-active);
+}
+
+.dads-date-picker__separated-input[aria-invalid="true"],
+.dads-date-picker__separated-input[aria-invalid="true"]:hover {
+  border-color: var(--lav-color-error);
+  animation: lav-shake calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out);
+}
+
+.dads-date-picker__separated-input[aria-invalid="true"]:focus-visible {
+  outline-color: var(--lav-color-error);
+  box-shadow: 0 0 0 5px var(--lav-color-error-soft);
+}
+
+.dads-date-picker__separated-input:disabled {
+  border-color: var(--lav-color-border);
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+  opacity: 1;
+  -webkit-text-fill-color: currentcolor;
+}
+
+/* カレンダーを開くボタン */
+
+.dads-date-picker__calendar-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.25rem;
+  box-sizing: border-box;
+  height: var(--_height);
+  border: 1px solid color-mix(in srgb, var(--lav-color-link) 35%, transparent);
+  border-radius: var(--lav-radius-button);
+  background-color: var(--lav-color-surface);
+  padding: 0 0.75rem 0 0.875rem;
+  color: var(--lav-color-link);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-date-picker__calendar-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: rotate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-date-picker__calendar-icon > rect {
+  fill: none;
+}
+
+.dads-date-picker__calendar-chevron {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+@media (hover: hover) {
+  .dads-date-picker__calendar-button:enabled:hover {
+    border-color: transparent;
+    background-color: var(--lav-color-soft);
+    color: var(--lav-color-link-hover);
+  }
+
+  .dads-date-picker__calendar-button:enabled:hover .dads-date-picker__calendar-icon {
+    rotate: calc(-8deg * var(--lav-motion));
+  }
+}
+
+.dads-date-picker__calendar-button:enabled:active {
+  background-color: var(--lav-color-soft-active);
+  scale: calc(1 - 0.05 * var(--lav-motion));
+}
+
+.dads-date-picker__calendar-button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-date-picker__calendar-button[aria-expanded="true"] .dads-date-picker__calendar-chevron {
+  rotate: 180deg;
+}
+
+.dads-date-picker__calendar-button:disabled {
+  border-color: transparent;
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+  cursor: default;
+}
+
+/*
+ * カレンダーの面。動かすのは中のカレンダーだけにする
+ * （面ごと動かすと、画面全体を覆う __backdrop が面の大きさに縮む）
+ */
+
+.dads-date-picker__calendar-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1;
+}
+
+.dads-date-picker__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.dads-date-picker__calendar-popover > .dads-calendar {
+  max-width: calc(100vw - 2rem);
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  box-shadow:
+    0 0 0 1px var(--lav-color-border),
+    0 12px 32px rgb(27 25 37 / 0.2);
+  transform-origin: 50% 0;
+  animation: lav-calendar-open var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-date-picker__calendar-popover[data-closing] {
+  pointer-events: none;
+}
+
+.dads-date-picker__calendar-popover[data-closing] > .dads-calendar {
+  animation: lav-calendar-close calc(var(--lav-duration-base) * 1.2) var(--lav-ease-in-out) forwards;
+}
+
+@keyframes lav-calendar-open {
+  from {
+    opacity: 0;
+    translate: 0 calc(-10px * var(--lav-motion));
+    scale: calc(1 - 0.1 * var(--lav-motion));
+  }
+}
+
+@keyframes lav-calendar-close {
+  to {
+    opacity: 0;
+    translate: 0 calc(-10px * var(--lav-motion));
+    scale: calc(1 - 0.1 * var(--lav-motion));
+  }
+}
+
+.dads-date-picker__error-text {
+  margin: var(--lav-space-8) 0 0;
+  color: var(--lav-color-error);
+  animation: lav-drop var(--lav-duration-base) var(--lav-ease-out) backwards;
+}
+
+@media (forced-colors: active) {
+  .dads-date-picker__calendar-popover > .dads-calendar {
+    border: 1px solid CanvasText;
+  }
+
+  .dads-date-picker__inputs[data-disabled],
+  .dads-date-picker__separated-input:disabled,
+  .dads-date-picker__calendar-button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .dads-date-picker__separated-label:has(+ :disabled) {
+    color: GrayText;
+  }
+}
