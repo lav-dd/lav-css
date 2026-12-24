@@ -10,7 +10,10 @@
 - `src/fonts.css`：書体（Shippori Mincho）をGoogle Fontsから読み込むファイル
 - `src/tokens.css`：色、文字、角丸、余白、影、動きのCSS変数
 - `src/motion.css`：ふわっと出る、順番に出る、などの動き
-- `src/components/`：部品のCSS
+- `src/components/`：部品のCSSとJavaScript
+- `src/lav.js`：部品のJavaScriptをまとめて読み込むファイル
+- `src/tailwind.css`：Tailwind CSS v4で使うための設定
+- `dist/`：`src` を1ファイルずつにまとめたもの
 
 | 部品 | ファイル | 主なクラス名 |
 |---|---|---|
@@ -65,7 +68,7 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 
 ### スクリプトが要る部品
 
-次の15個は、DADSのスクリプトです。使うものだけ読み込みます。3つだけ中身を変えていて、ほかは元のままです。
+次の15個は、DADSのスクリプトです。まとめて読み込むなら `lav.js`、使うものだけなら `src/components/` から選びます。3つだけ中身を変えていて、ほかは元のままです。
 
 - `combobox-select.js`: 面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。
 - `calendar.js`: ボタンに `type="button"` を補います。DADSのHTMLには `type` がなく、フォームの中で日付や月のボタンを押すと送信されるためです。
@@ -137,14 +140,84 @@ body:has(:modal) {
 
 ## 使い方
 
-```html
-<link rel="stylesheet" href="src/fonts.css">
-<link rel="stylesheet" href="src/lav.css">
+クラス名と属性は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。DADS用に書いたHTMLはそのまま使えます。
 
-<button class="dads-button" data-type="solid-fill" data-size="md">予約する</button>
+```html
+<button class="dads-button" type="button" data-type="solid-fill" data-size="md">保存する</button>
 ```
 
-ページの背景と文字色は、使う側で指定します。
+### HTMLで読み込む
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lav-dd/lav-css@main/src/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lav-dd/lav-css@main/dist/lav.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/lav-dd/lav-css@main/dist/lav.js"></script>
+```
+
+`dist` は、`src` の全部品を1ファイルずつにまとめたものです。`lav.js` は、カルーセルやタブなど、スクリプトが要る部品を使うときだけ読み込みます。
+
+`@main` は最新版を指すので、見た目が突然変わることがあります。公開するサイトでは、`@main` の代わりに[コミットの番号](https://github.com/lav-dd/lav-css/commits/main)を書いて固定してください。
+
+### npmで入れる
+
+npmにはまだ公開していないので、GitHubから入れます。
+
+```sh
+npm install github:lav-dd/lav-css
+```
+
+```js
+import "lav-css/fonts.css";
+import "lav-css/lav.css";
+import "lav-css/lav.js";
+```
+
+使う部品だけにするときは、`tokens.css`、`motion.css`、`utilities.css` と、必要な部品を読み込みます。
+
+```js
+import "lav-css/tokens.css";
+import "lav-css/motion.css";
+import "lav-css/utilities.css";
+import "lav-css/components/button.css";
+```
+
+- `lav.js` はブラウザの中でだけ動きます。Next.jsなど、サーバーでもコードが動く環境では、`useEffect` の中で `import("lav-css/lav.js")` と書きます。
+- Viteは、標準の設定では `light-dark()` を古いブラウザ向けに書き換えます。書き換えると、`<html>` 以外に付けた `data-theme` が効きません。避けるには `build.cssTarget` を `["chrome123", "firefox128", "safari17.5"]` にします。
+
+### Tailwind CSSと使う
+
+v4用です。`lav.css` の代わりに `tailwind.css` を読み込みます。
+
+```css
+@import "tailwindcss";
+@import "lav-css/fonts.css";
+@import "lav-css/tailwind.css";
+```
+
+部品は `components` レイヤーに入るので、Tailwindのクラスで上書きできます。
+
+```html
+<button class="dads-button mt-4 w-full" type="button" data-type="solid-fill" data-size="md">保存する</button>
+```
+
+lavの値も、Tailwindのクラスで使えます。
+
+| 種類 | クラスの例 |
+|---|---|
+| 紫の段階 | `bg-lav-900`、`text-lav-700`（50〜1200） |
+| 役割で選ぶ色 | `bg-lav-surface`、`text-lav-muted`、`border-lav-border` |
+| 書体 | `font-lav` |
+| 角丸 | `rounded-lav-card`、`rounded-lav-tile`、`rounded-lav-field` |
+| 影 | `shadow-lav-rest`、`shadow-lav-lift`、`shadow-lav-glow` |
+| 動き | `animate-lav-enter`、`animate-lav-pop`、`animate-lav-drop`、`ease-lav-spring` |
+
+役割で選ぶ色はライトとダークで切り替わるので、`dark:` は要りません。全部の名前は `src/tailwind.css` にあります。
+
+Tailwindは `<p>` や `<ul>` の余白を消します。引用ブロックやモーダルダイアログの中に書いた文章の余白は、`space-y-4` などで付けてください。
+
+### ページの背景と文字色
+
+使う側で指定します。
 
 ```css
 body {
@@ -194,11 +267,19 @@ iPhoneのSafariで押している間の動きも見せるには、次の1行を�
 <html data-theme="light">
 ```
 
-### DADSの部品と組み合わせる
+### 対応しているもの
 
-lavにまだない部品は、[DADSのHTML版](https://github.com/digital-go-jp/design-system-example-components-html)のCSSを一緒に読み込んで使えます。`global.css` の後に `lav.css` を読み込むと、キーカラーを使う部品が紫になります。パンくずリストやアコーディオンなど、青を直接指定している部品は青が残ります。DADSの部品はダークに対応していないので、`data-theme="light"` を付けてください。
+DADSのHTML版（v20261223）にある部品は、全部lavの見た目で使えます。
 
 `light-dark()` に対応したブラウザ（2024年5月以降の主要ブラウザ）が必要です。選択欄の一覧の見た目とスクロールに合わせた動きは、対応しているブラウザでだけ付きます。
+
+## 直すとき
+
+`src` を直したら、`dist` を作り直してから送ります。Node.jsだけで動きます（22で確認）。
+
+```sh
+npm run build
+```
 
 ## 一覧サイト
 

@@ -3,12 +3,18 @@
  * file-upload.js と一緒に読み込むだけで動く。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 const errorHeights = new WeakMap();
 
 function readOptions(element) {
   const style = getComputedStyle(element);
   return {
-    duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
+    duration: readDuration(style, "--lav-duration-slow") * 0.7,
     easing: style.getPropertyValue("--lav-ease-out").trim(),
   };
 }

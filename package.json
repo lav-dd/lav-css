@@ -1,0 +1,32 @@
+{
+  "name": "lav-css",
+  "version": "0.1.0",
+  "description": "紫色で、よく動くデザインシステム。クラス名と属性はデジタル庁デザインシステムと同じ",
+  "license": "MIT",
+  "author": "tommykey0925",
+  "homepage": "https://lav-dd.github.io/lav-css/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lav-dd/lav-css.git"
+  },
+  "private": true,
+  "type": "module",
+  "style": "./src/lav.css",
+  "exports": {
+    ".": "./src/lav.js",
+    "./lav.js": "./src/lav.js",
+    "./*.css": "./src/*.css",
+    "./components/*": "./src/components/*",
+    "./dist/*": "./dist/*"
+  },
+  "sideEffects": true,
+  "files": [
+    "src",
+    "dist",
+    "THIRD_PARTY_LICENSES.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  }
+}

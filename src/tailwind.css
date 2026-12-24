@@ -1,0 +1,80 @@
+/*
+ * Tailwind CSS v4で使うための設定。Tailwindの後に読み込む
+ *
+ * @import "tailwindcss";
+ * @import "lav-css/tailwind.css";
+ *
+ * lavの部品は components レイヤーに入るので、mt-4 などのクラスで上書きできる
+ */
+
+@import "./lav.css" layer(components);
+
+/* Tailwindは hidden の要素を !important で消す。閉じる動きの間だけ残せるように、同じレイヤーで打ち消す */
+@layer base {
+  .dads-menu-list-box__popup[data-closing],
+  .dads-file-upload__file-list[hidden]:has(> [data-leaving]) {
+    display: block !important;
+  }
+}
+
+@theme inline {
+  /* 紫の段階。bg-lav-900 など */
+  --color-lav-50: var(--color-key-50);
+  --color-lav-100: var(--color-key-100);
+  --color-lav-200: var(--color-key-200);
+  --color-lav-300: var(--color-key-300);
+  --color-lav-400: var(--color-key-400);
+  --color-lav-500: var(--color-key-500);
+  --color-lav-600: var(--color-key-600);
+  --color-lav-700: var(--color-key-700);
+  --color-lav-800: var(--color-key-800);
+  --color-lav-900: var(--color-key-900);
+  --color-lav-1000: var(--color-key-1000);
+  --color-lav-1100: var(--color-key-1100);
+  --color-lav-1200: var(--color-key-1200);
+
+  /* 役割で選ぶ色。ライトとダークで切り替わる。bg-lav-surface、text-lav-muted など */
+  --color-lav-bg: var(--lav-color-bg);
+  --color-lav-tint: var(--lav-color-bg-tint);
+  --color-lav-surface: var(--lav-color-surface);
+  --color-lav-field: var(--lav-color-field);
+  --color-lav-soft: var(--lav-color-soft);
+  --color-lav-border: var(--lav-color-border);
+  --color-lav-control: var(--lav-color-border-control);
+  --color-lav-text: var(--lav-color-text);
+  --color-lav-muted: var(--lav-color-text-muted);
+  --color-lav-link: var(--lav-color-link);
+  --color-lav-primary: var(--lav-color-primary);
+  --color-lav-on-primary: var(--lav-color-on-primary);
+  --color-lav-focus: var(--lav-color-focus);
+  --color-lav-error: var(--lav-color-error);
+  --color-lav-error-soft: var(--lav-color-error-soft);
+  --color-lav-success: var(--lav-color-success);
+  --color-lav-success-soft: var(--lav-color-success-soft);
+  --color-lav-warning: var(--lav-color-warning);
+  --color-lav-warning-soft: var(--lav-color-warning-soft);
+
+  /* font-lav */
+  --font-lav: var(--font-family-sans);
+
+  /* rounded-lav-card など */
+  --radius-lav-card: var(--lav-radius-card);
+  --radius-lav-tile: var(--lav-radius-tile);
+  --radius-lav-field: var(--lav-radius-field);
+
+  /* shadow-lav-rest など */
+  --shadow-lav-rest: var(--lav-shadow-rest);
+  --shadow-lav-lift: var(--lav-shadow-lift);
+  --shadow-lav-glow: var(--lav-shadow-glow);
+
+  /* ease-lav-spring など。長さは duration-(--lav-duration-slow) と書く */
+  --ease-lav-out: var(--lav-ease-out);
+  --ease-lav-in-out: var(--lav-ease-in-out);
+  --ease-lav-spring: var(--lav-ease-spring);
+  --ease-lav-bounce: var(--lav-ease-bounce);
+
+  /* animate-lav-enter など */
+  --animate-lav-enter: lav-enter var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+  --animate-lav-pop: lav-pop var(--lav-duration-slow) var(--lav-ease-bounce) backwards;
+  --animate-lav-drop: lav-drop var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+}

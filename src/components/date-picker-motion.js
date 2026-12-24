@@ -5,6 +5,12 @@
  * - 選んだ日付を、年、月、日の順に入力欄へ落とす
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 function open(popover) {
   popover.removeAttribute("data-closing");
   popover.style.left = "";
@@ -53,7 +59,7 @@ document.addEventListener("date-selected", ({ target, detail }) => {
     input.animate(
       { opacity: [0, 1], translate: [`0 ${-10 * motion}px`, "0 0"] },
       {
-        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.8,
+        duration: readDuration(style, "--lav-duration-slow") * 0.8,
         delay: index * 70 * motion,
         easing: style.getPropertyValue("--lav-ease-spring").trim(),
         fill: "backwards",

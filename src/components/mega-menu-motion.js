@@ -4,6 +4,12 @@
  * ほかのブラウザでは mega-menu.css が動かすので、何もしない。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 function leave(menu) {
   const { scrollTop } = menu;
   const copy = document.createElement("div");
@@ -26,7 +32,7 @@ function leave(menu) {
     copy.animate(
       { opacity: [1, 0], translate: ["0 0", `0 ${-14 * motion}px`] },
       {
-        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-base")),
+        duration: readDuration(style, "--lav-duration-base"),
         easing: style.getPropertyValue("--lav-ease-in-out").trim(),
         fill: "forwards",
       },
