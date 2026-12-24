@@ -733,6 +733,74 @@ const steps = ({ items, now = 0, orientation = "horizontal", size = "normal", li
 const orderSteps = (now, text = false) =>
   [["カート", "商品と数量"], ["お届け先", "住所と日時"], ["支払い", "カードか振込"], ["確認", "内容の確認"]].map(([title, note], i) => [title, i + 1 < now ? "done" : i + 1 === now ? "reached" : "", text ? note : ""]);
 
+const searchBox = ({ id, size = "lg", scope = true, detail = false, open = false }) => `<div class="dads-search-box" data-size="${size}">
+  <div class="dads-search-box__fields">${when(scope, `
+    <label class="dads-search-box__select">
+      <span>検索対象</span>
+      <select name="${id}-scope" autocomplete="off">
+        <option value="">すべて</option>
+        <option value="title">件名</option>
+        <option value="body">本文</option>
+      </select>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+      </svg>
+    </label>`)}
+    <label class="dads-search-box__input">
+      ${searchIcon}
+      <span class="dads-u-visually-hidden">検索</span>
+      <input id="${id}" type="search" name="${id}" autocomplete="off">
+    </label>
+  </div>${when(detail, `
+  ${indent(
+    disclosure({
+      open,
+      title: "詳細検索",
+      body: "",
+    })
+      .replace('class="dads-disclosure"', 'class="dads-search-box__detail dads-disclosure"')
+      .replace(/(<div class="dads-disclosure__content">)[\s\S]*(\n  <\/div>)/, (_, head, foot) => `${head}\n    ${indent(`${group({ id: `${id}-period`, label: "期間", size: "sm", items: [radio(`${id}-period`, { label: "指定なし", size: "sm", on: true }), radio(`${id}-period`, { label: "1か月以内", size: "sm" })] })}
+<div class="dads-search-box__detail-actions" style="margin-top: 1.5rem">
+  <button class="dads-button" type="submit" data-type="solid-fill" data-size="${size}">検索</button>
+</div>`, 4)}${foot}`),
+    2,
+  )}`)}
+  <button class="dads-button" type="submit" data-type="solid-fill" data-size="${size}">検索</button>
+</div>`;
+
+const pageArrows = { prev: ["前のページ", "m7.9 12 8-8-1.4-1.4L5.1 12l9.4 9.4 1.4-1.4z"], next: ["次のページ", "M9 2.6 7.6 4l8 8-8 8L9 21.4l9.4-9.4z"] };
+const pageNavigation = ({ id = "", kind = "arrow", size = "lg", now = 5, total = 10 }) => {
+  const control = (to) => {
+    const [label, path] = pageArrows[to];
+    const icon = `<svg${when(kind !== "arrow", ' class="dads-button__icon"')} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="${path}" fill="currentcolor"/>
+</svg>`;
+    const cls = kind === "arrow" ? `class="dads-page-navigation__arrow-button" type="button" data-size="${size}"` : `class="dads-button" type="button" data-type="${kind}" data-size="${size}"`;
+    const inner = kind === "arrow" ? `${icon}\n<span class="dads-u-visually-hidden">${label}</span>` : to === "prev" ? `${icon}\n${label}` : `${label}\n${icon}`;
+    return `<button ${cls} data-control="${to}">\n  ${indent(inner, 2)}\n</button>`;
+  };
+  return `<nav${when(id, ` id="${id}"`)} class="dads-page-navigation" aria-label="ページ">${when(now > 1, `\n  ${indent(control("prev"), 2)}`)}
+  <span class="dads-page-navigation__counter">${now} / ${total}</span>${when(now < total, `\n  ${indent(control("next"), 2)}`)}
+</nav>`;
+};
+
+const progress = ({ shape = "circle", type = "stacked", value = "", label = "読み込み中", active = true, id = "" }) => {
+  const small = type === "inlined";
+  const line = (cls, y, width) => `<line class="dads-progress-indicator__${cls}" x1="0" y1="${y}" x2="${small ? 80 : 240}" y2="${y}" stroke-width="${width}"${when(cls === "bar", ' pathLength="100"')}/>`;
+  const circle = (cls, r, width) => `<circle class="dads-progress-indicator__${cls}" cx="${small ? 12 : 24}" cy="${small ? 12 : 24}" r="${r}" stroke-width="${width}"${when(cls === "bar", ' pathLength="100"')}/>`;
+  const [w, h] = shape === "line" ? [small ? 80 : 240, 4] : small ? [24, 24] : [48, 48];
+  const inner =
+    shape === "line"
+      ? [line("track", 2, 4), line("bar", 2, 4), line("border", 3.5, 1)]
+      : [circle("track", small ? 8 : 22, small ? 3 : 4), `<g><g>${circle("bar", small ? 8 : 22, small ? 3 : 4)}</g></g>`, circle("border", small ? 9.5 : 23.5, 1)];
+  return `<dads-progress-indicator${when(id, ` id="${id}"`)} class="dads-progress-indicator" data-type="${type}" intent="passive"${when(value !== "", ` value="${value}"`)}${when(active, " active")}>
+  <svg class="dads-progress-indicator__${shape === "line" ? "linear" : "spinner"}" data-js-indicator width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" stroke="currentcolor" fill="none" aria-hidden="true">
+    ${inner.join("\n    ")}
+  </svg>
+  <span class="dads-progress-indicator__label" data-js-label>${label}${when(value !== "", ' <span class="dads-progress-indicator__percentage" data-js-percentage></span>')}</span>
+</dads-progress-indicator>`;
+};
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -1457,16 +1525,18 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
     render: (s, id = "") => (s.only ? opener({ id: `${id}dialog` }) : `${opener({ id: "dialog" })}\n${dialog({ ...s, id: "dialog" })}`),
     motion: [
       { name: "開いたとき", dur: ["slow", 1], ease: "spring", note: "36px下から0.92倍で出て、背景が暗くなる", play: "modal", state: { only: true } },
-      { name: "閉じたとき", dur: ["base", 1], ease: "out", note: "12px下がりながら薄くなる", play: "modal", state: { only: true } },
+      { name: "閉じたとき", dur: ["slow", 0.6], ease: "in-out", note: "0.94倍に縮み、24px下がりながら薄くなる", play: "modal", state: { only: true } },
     ],
     examples: [
       { title: "見出しとボタンを固定する", html: `${opener({ id: "fixed", type: "outline", size: "md" })}\n${dialog({ id: "fixed", long: true, scroll: "inner", fixed: true, width: "36rem" })}`, note: "本文を dads-modal-dialog__scroll-area で囲むと、本文だけがスクロールします。" },
       {
         title: "JavaScriptで開く",
         html: `${opener({ id: "by-script", type: "outline", size: "md", script: true })}\n${dialog({ id: "by-script" })}`,
-        script: `const dialog = document.querySelector("#by-script");
+        script: `import { closeDialog } from "./src/components/dialog-motion.js";
+
+const dialog = document.querySelector("#by-script");
 document.querySelector("#by-script-open").addEventListener("click", () => dialog.showModal());
-for (const button of dialog.querySelectorAll('[command="close"]')) button.addEventListener("click", () => dialog.close());`,
+for (const button of dialog.querySelectorAll('[command="close"]')) button.addEventListener("click", () => closeDialog(dialog));`,
         note: "command と commandfor に対応していないブラウザでも動きます。",
       },
       {
@@ -1475,6 +1545,8 @@ for (const button of dialog.querySelectorAll('[command="close"]')) button.addEve
         note: "このCSSは lav.css に入っていないので、使う側で足します。",
       },
     ],
+    scripts: ["dialog-motion.js"],
+    scriptNote: "iPhoneのSafariでも、閉じる動きを見せるためのスクリプトです。なくても開閉できます。自分のコードから閉じるときは、dialog.close() の代わりに closeDialog(dialog) を呼びます。",
     attrs: [
       ["command", ["show-modal", "close"], "ボタンに付ける。開くか閉じるかを選ぶ"],
       ["commandfor", [], "ボタンに付ける。dialogのidを書く"],
@@ -1569,9 +1641,11 @@ for (const button of dialog.querySelectorAll('[command="close"]')) button.addEve
     motion: [
       { name: "開いたとき", dur: ["slow", 0.8], ease: "out", note: "画面の端から滑り込み、背景が暗くなる", play: "modal", state: { only: true } },
       { name: "メニューの項目", dur: ["slow", 0.8], ease: "out", note: "上から45msずつ遅れて、24px滑り込む", play: "modal", state: { only: true } },
-      { name: "閉じたとき", dur: ["slow", 0.6], ease: "out", note: "開いた側の端へ戻る", play: "modal", state: { only: true } },
+      { name: "閉じたとき", dur: ["slow", 0.7], ease: "in-out", note: "開いた側の端へ戻る", play: "modal", state: { only: true } },
     ],
     examples: [{ title: "右から開く", html: `${drawerOpener("right-drawer")}\n${drawer({ id: "right-drawer", placement: "right" })}` }],
+    scripts: ["dialog-motion.js"],
+    scriptNote: "iPhoneのSafariでも、閉じる動きを見せるためのスクリプトです。なくても開閉できます。自分のコードから閉じるときは、dialog.close() の代わりに closeDialog(dialog) を呼びます。",
     attrs: [
       ["data-placement", ["left", "right"], "開く側"],
       ["command", ["show-modal", "close"], "ボタンに付ける。開くか閉じるかを選ぶ"],
@@ -1602,6 +1676,133 @@ for (const button of dialog.querySelectorAll('[command="close"]')) button.addEve
       ["class", ["dads-hamburger-menu-button", "dads-hamburger-menu-icon-button"], "文字付きか、アイコンだけか"],
       ["command", ["show-modal", "close"], "開くか閉じるかを選ぶ"],
       ["commandfor", [], "開閉するドロワーのidを書く"],
+    ],
+  },
+  {
+    id: "search-box",
+    name: "検索ボックス",
+    cls: "dads-search-box",
+    cat: "入力",
+    words: "サーチ 虫めがね 詳細検索 フォーム",
+    lead: "検索する言葉の入力欄と、検索ボタンをまとめたものです。検索対象の選択欄や、詳細検索を付けられます。",
+    tile: () => searchBox({ id: "t-search", scope: false, size: "md" }),
+    controls: [
+      seg("size", "サイズ", sizes, "lg"),
+      toggle("scope", "検索対象の選択欄", true),
+      toggle("detail", "詳細検索"),
+    ],
+    render: (s, id = "") => searchBox({ ...s, id: `${id}search` }),
+    motion: [
+      { name: "フォーカスしたとき", dur: ["slow", 1.2], ease: "out", note: "虫めがねが小さく1周し、枠の外側に輪が5px広がる", play: "focus", on: "input[type=search]", state: { scope: false, size: "md" } },
+      { name: "詳細検索を開いたとき", dur: ["slow", 0.7], ease: "out", note: "高さが伸び、右の検索ボタンが0.8倍になって消える", play: "flip", on: "details", state: { scope: false, size: "md", detail: true } },
+    ],
+    examples: [
+      { title: "入力欄だけ", html: searchBox({ id: "simple", scope: false }) },
+      { title: "詳細検索を付ける", html: searchBox({ id: "detailed", scope: false, detail: true, open: true }), note: "開いている間は、詳細検索の中の検索ボタンを使います。" },
+    ],
+    attrs: [
+      ["data-size", sizes, "サイズ。検索ボタンにも同じ値を書く。smでは「検索対象」の文字が隠れる"],
+      ["dads-search-box__select", [], "検索対象の選択欄。要らなければ書かない"],
+      ["dads-search-box__detail", [], "詳細検索。dads-disclosure と一緒に details に付ける"],
+      ["dads-search-box__detail-actions", [], "詳細検索の中のボタンを囲む"],
+    ],
+  },
+  {
+    id: "page-navigation",
+    name: "ページナビゲーション",
+    cls: "dads-page-navigation",
+    cat: "操作",
+    words: "ページネーション ページャー 前へ 次へ pagination",
+    lead: "複数のページに分かれた一覧で、前後のページへ移動します。",
+    tile: () => pageNavigation({}),
+    controls: [
+      seg("kind", "種類", [["arrow", "矢印だけ"], "text", "outline"], "arrow"),
+      seg("size", "サイズ", ["lg", "md", "sm", "xs"], "lg"),
+      seg("now", "今のページ", [["1", "最初"], ["5", "途中"], ["10", "最後"]], "5"),
+    ],
+    render: (s) => pageNavigation({ ...s, now: Number(s.now) }),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "矢印が進む向きへ3px出て、ボタンが1.08倍になる", play: "hover", on: '[data-control="next"]' },
+      { name: "押したとき", dur: ["fast", 1], ease: "bounce", note: "矢印が6px出て、ボタンが0.9倍に縮む", play: "press", on: '[data-control="next"]' },
+      { name: "数字が変わったとき", dur: ["slow", 0.7], ease: "spring", note: "進んだ向きから14px滑り込む", play: "click", on: '[data-control="next"]' },
+    ],
+    examples: [
+      { title: "最初のページ", html: pageNavigation({ kind: "text", size: "md", now: 1 }), note: "前のページがないときは、前へのボタンを置きません。" },
+      {
+        title: "ページを切り替える",
+        html: pageNavigation({ id: "pages", kind: "outline", size: "md" }),
+        script: `const pages = document.querySelector("#pages");
+const counter = pages.querySelector(".dads-page-navigation__counter");
+let page = 5;
+
+pages.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-control]");
+  if (!button) return;
+  page = Math.min(10, Math.max(1, page + (button.dataset.control === "next" ? 1 : -1)));
+  counter.textContent = \`\${page} / 10\`;
+});`,
+      },
+    ],
+    scripts: ["page-navigation-motion.js"],
+    scriptNote: "数字を書き換えたときに、進んだ向きから滑り込ませるスクリプトです。なくても使えます。ページの切り替えは、使う側で書きます。",
+    attrs: [
+      ["data-control", ["prev", "next"], "前へのボタンか、次へのボタンか"],
+      ["data-size", ["lg", "md", "sm", "xs"], "サイズ。小さくしても、押せる範囲は44px"],
+      ["dads-page-navigation__arrow-button", [], "矢印だけのボタンに付けるクラス。文字を付けるときは dads-button を使う"],
+      ["dads-page-navigation__counter", [], "ページの数字に付けるクラス"],
+    ],
+  },
+  {
+    id: "progress-indicator",
+    name: "プログレスインジケーター",
+    cls: "dads-progress-indicator",
+    cat: "表示",
+    words: "ローディング 読み込み中 スピナー プログレスバー",
+    lead: "読み込みや送信の途中であることを示します。進み具合がわかるときは、値を付けられます。",
+    tile: () => progress({ value: "35" }),
+    controls: [
+      seg("shape", "形", [["circle", "円"], ["line", "横棒"]], "circle"),
+      seg("type", "並べ方", [["stacked", "縦"], ["inlined", "横"], ["stacked-underlay", "面の上"]], "stacked"),
+      seg("value", "値", [["", "なし"], ["35", "35"], ["70", "70"], ["100", "100"]], "35"),
+      toggle("active", "表示する", true),
+    ],
+    render: (s) => progress(s),
+    motion: [
+      { name: "値が変わったとき", dur: ["slow", 1], ease: "out", note: "線が新しい値まで伸びる", play: "grow" },
+      { name: "100%になったとき", dur: ["slow", 1.6], ease: "out", note: "線が届いてから、円が1.14倍までふくらんで戻る", play: "finish" },
+      { name: "表示したとき", dur: ["slow", 1], ease: "spring", note: "0.85倍からふくらんで出る", play: "appear" },
+    ],
+    examples: [
+      { title: "進み具合がわからないとき", html: `${progress({})}\n${progress({ shape: "line" })}`, note: "value を書かないと、同じ動きをくり返します。" },
+      { title: "文の横に置く", html: progress({ type: "inlined", label: "送信中" }) },
+      {
+        title: "JavaScriptで進める",
+        html: `<button id="upload-start" class="dads-button" type="button" data-type="outline" data-size="md">始める</button>\n${progress({ id: "upload", shape: "line", value: "0", label: "アップロード中", active: false }).replace('intent="passive"', 'intent="explicit"')}`,
+        script: `const upload = document.querySelector("#upload");
+let timer = 0;
+
+document.querySelector("#upload-start").addEventListener("click", () => {
+  clearInterval(timer);
+  upload.value = 0;
+  upload.start();
+  timer = setInterval(() => {
+    upload.value = Math.min(100, upload.value + 20);
+    if (upload.value < 100) return;
+    clearInterval(timer);
+    timer = setTimeout(() => upload.stop(), 1500);
+  }, 700);
+});`,
+      },
+    ],
+    scripts: ["progress-indicator.js"],
+    attrs: [
+      ["intent", ["explicit", "passive"], "必須。explicitは、始まりと終わりを読み上げに伝える"],
+      ["active", [], "付けている間だけ表示する"],
+      ["value", [], "進み具合。0から100まで。書かないと、同じ動きをくり返す"],
+      ["data-type", ["stacked", "inlined", "stacked-underlay"], "文字を下に置くか、横に置くか、白い面に載せるか"],
+      ["announce-interval", [], "読み上げの間隔。単位は秒で、初期値は5"],
+      ["data-js-indicator", [], "円か横棒のsvgに付ける"],
+      ["data-js-percentage", [], "数字を出す場所に付ける"],
     ],
   },
 ];

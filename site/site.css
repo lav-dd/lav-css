@@ -2,7 +2,6 @@
 
 :root {
   color-scheme: light dark;
-  --ease-close: var(--lav-ease-in-out, cubic-bezier(0.45, 0, 0.15, 1));
   --rule: 1px solid var(--lav-color-border);
 }
 
@@ -381,7 +380,7 @@ main {
   min-width: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box) {
   width: 100%;
 }
 
@@ -446,7 +445,7 @@ main:has(.stage dialog) {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, ul) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, ul) {
   flex: 1 1 100%;
 }
 
@@ -454,7 +453,7 @@ main:has(.stage dialog) {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation, > .dads-search-box) {
   width: 100%;
 }
 
@@ -659,13 +658,18 @@ main:has(.stage dialog) {
   max-width: 20rem;
 }
 
+.motion .sample:has(.dads-search-box__detail) {
+  align-content: start;
+  min-height: 17rem;
+}
+
 .motion .sample:has(> .dads-menu-list) {
   align-content: start;
   min-height: 15rem;
 }
 
 /* 高さが変わっても、タブやメニューの位置を動かさない */
-.plate:has(.dads-tab, .sample > .dads-menu-list) {
+.plate:has(.dads-tab, .sample > .dads-menu-list, .dads-search-box__detail) {
   align-items: start;
 }
 
@@ -750,7 +754,7 @@ main:has(.stage dialog) {
   overflow: clip;
   opacity: 0;
   transition:
-    grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--ease-close),
+    grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
     opacity var(--lav-duration-base) var(--lav-ease-out),
     content-visibility calc(var(--lav-duration-slow) * 0.7) allow-discrete;
 }
@@ -767,7 +771,7 @@ main:has(.stage dialog) {
     content-visibility: visible;
     visibility: hidden;
     transition:
-      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--ease-close),
+      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
       opacity var(--lav-duration-base) var(--lav-ease-out),
       visibility calc(var(--lav-duration-slow) * 0.7);
   }
@@ -915,7 +919,7 @@ main:has(.stage dialog) {
     padding: 0;
     font-size: 1rem;
     transition:
-      clip-path calc(var(--lav-duration-slow) * 0.8) var(--ease-close),
+      clip-path calc(var(--lav-duration-slow) * 0.8) var(--lav-ease-in-out),
       visibility calc(var(--lav-duration-slow) * 0.8);
   }
 
@@ -928,7 +932,7 @@ main:has(.stage dialog) {
   .side > div {
     padding-inline: clamp(1rem, 3vw, 2.5rem);
     translate: 0 calc(-1.5rem * var(--lav-motion));
-    transition: translate calc(var(--lav-duration-slow) * 0.8) var(--ease-close);
+    transition: translate calc(var(--lav-duration-slow) * 0.8) var(--lav-ease-in-out);
   }
 
   .side.is-shown > div {

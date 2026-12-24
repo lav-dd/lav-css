@@ -86,6 +86,7 @@ export class ComboboxSelect extends HTMLElement {
     this.#abort.abort();
     clearTimeout(this.#announceTimer);
     this.#cleanupPositioning?.();
+    this.#closingPicker?.remove();
   }
 
   attributeChangedCallback(name) {
@@ -518,6 +519,12 @@ export class ComboboxSelect extends HTMLElement {
     );
 
     this.#picker.addEventListener(
+      "beforetoggle",
+      (e) => this.#handlePickerBeforeToggle(e),
+      { signal },
+    );
+
+    this.#picker.addEventListener(
       "toggle",
       (e) => this.#handlePickerToggle(e),
       { signal },
@@ -635,6 +642,57 @@ export class ComboboxSelect extends HTMLElement {
     this.#picker.hidePopover();
   }
 
+  // lavで足した動き。Safariは閉じた面を最前面から即座に外すため、
+  // 閉じる直前に面の写しを重ねて、写しのほうを薄くする
+  #closingPicker = null;
+
+  #handlePickerBeforeToggle(e) {
+    this.#closingPicker?.remove();
+    this.#closingPicker = null;
+    if (e.newState !== "closed" || CSS.supports("overlay", "auto")) return;
+
+    const copy = this.#picker.cloneNode(true);
+    for (const element of [copy, ...copy.querySelectorAll("[id], [name]")]) {
+      element.removeAttribute("id");
+      element.removeAttribute("name");
+    }
+    copy.popover = "manual";
+    copy.inert = true;
+    copy.dataset.closing = "";
+    this.#picker.after(copy);
+    this.#closingPicker = copy;
+
+    const scrollTops = [this.#picker.scrollTop, this.#listbox.scrollTop];
+    try {
+      this.#fadeClosingPicker(...scrollTops);
+    } catch {
+      // 閉じる途中に別の面を出せないブラウザでは、閉じ終わってから出す
+      this.#picker.addEventListener(
+        "toggle",
+        () => copy.isConnected && this.#fadeClosingPicker(...scrollTops),
+        { once: true },
+      );
+    }
+  }
+
+  #fadeClosingPicker(pickerScrollTop, listboxScrollTop) {
+    const copy = this.#closingPicker;
+    copy.showPopover();
+    copy.scrollTop = pickerScrollTop;
+    copy.querySelector(".dads-combobox-select__listbox").scrollTop = listboxScrollTop;
+
+    const style = getComputedStyle(copy);
+    const motion = Number.parseFloat(style.getPropertyValue("--lav-motion"));
+    copy.animate(
+      { opacity: [1, 0], scale: ["1 1", `1 ${1 - 0.12 * motion}`] },
+      {
+        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-base")),
+        easing: style.getPropertyValue("--lav-ease-in-out").trim(),
+        fill: "forwards",
+      },
+    ).onfinish = () => copy.remove();
+  }
+
   #handlePickerToggle(e) {
     if (e.newState === "open") {
       this.#trigger.setAttribute("aria-expanded", "true");
@@ -673,6 +731,18 @@ export class ComboboxSelect extends HTMLElement {
     let viewportHeight;
     let width;
     let minHeight;
+    let triggerWidth;
+    let offsetFromTrigger;
+
+    // ここから下の位置決めは、lavでデジタル庁の元のコードから変えている。
+    // 元は画面に固定した面をスクロールのたびに置き直すため、高さが変わり、
+    // スマートフォンではボタンから遅れて動く。ページに置いて一緒に流す。
+    const place = () => {
+      const page = viewport.getBoundingClientRect();
+      const rect = trigger.getBoundingClientRect();
+      picker.style.left = `${rect.left - page.left + offsetFromTrigger.x}px`;
+      picker.style.top = `${rect.top - page.top + offsetFromTrigger.y}px`;
+    };
 
     const updatePosition = (rect) => {
       const innerHeight = viewportHeight - margin * 2;
@@ -693,9 +763,11 @@ export class ComboboxSelect extends HTMLElement {
           );
 
       picker.toggleAttribute("data-scroll-panel", scrollPanel);
-      picker.style.left = `${left}px`;
+      offsetFromTrigger = { x: left - rect.left, y: edge - rect.top };
+      place();
       picker.style.maxHeight = `${Math.max(0, maxHeight)}px`;
-      picker.style.top = `${edge}px`;
+      // ボタンのある側から伸び縮みさせる
+      picker.style.transformOrigin = opensBelow ? "50% 0" : "50% 100%";
       // Use the rendered height so filtering can move the panel without remeasuring it.
       picker.style.translate = opensBelow
         ? `0 min(0px, calc(${space}px - 100%))`
@@ -706,6 +778,7 @@ export class ComboboxSelect extends HTMLElement {
       const rect = trigger.getBoundingClientRect();
       viewportWidth = viewport.getBoundingClientRect().width;
       viewportHeight = viewport.clientHeight;
+      triggerWidth = rect.width;
       width = Math.min(
         Math.max(ComboboxSelect.#PICKER_MIN_WIDTH, rect.width),
         Math.max(0, viewportWidth - margin * 2),
@@ -741,27 +814,35 @@ export class ComboboxSelect extends HTMLElement {
 
     const controller = new AbortController();
     const listenerOptions = { passive: true, signal: controller.signal };
-    // Capture scroll events from any ancestor and ignore scrolling inside the picker.
+    // ページのスクロールでは値が変わらない。途中の枠だけが動いたときに追いかける
     const handleScroll = (event) => {
       if (event.target instanceof Node && picker.contains(event.target)) return;
-      updatePosition(trigger.getBoundingClientRect());
+      place();
+    };
+    // 面の高さと向きを決め直すのは、幅が変わったときだけにする。
+    // スマートフォンでは、スクロール中にアドレスバーが縮んで画面の高さが変わる
+    const handleResize = () => {
+      const rect = trigger.getBoundingClientRect();
+      if (
+        viewport.getBoundingClientRect().width !== viewportWidth ||
+        rect.width !== triggerWidth
+      ) {
+        measureAndPosition();
+        return;
+      }
+      if (!picker.hasAttribute("data-scroll-panel")) {
+        offsetFromTrigger.y = getEdge(rect, opensBelow) - rect.top;
+      }
+      place();
     };
     window.addEventListener("scroll", handleScroll, {
       ...listenerOptions,
       capture: true,
     });
-    window.addEventListener(
-      "resize",
-      () => measureAndPosition(),
-      listenerOptions,
-    );
-    const observer = new ResizeObserver(() => measureAndPosition());
+    window.addEventListener("resize", handleResize, listenerOptions);
+    const observer = new ResizeObserver(handleResize);
     observer.observe(viewport, { box: "border-box" });
     observer.observe(trigger, { box: "border-box" });
-    for (const child of picker.children) {
-      if (child === listbox) break;
-      observer.observe(child, { box: "border-box" });
-    }
 
     this.#cleanupPositioning = () => {
       controller.abort();

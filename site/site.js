@@ -1,5 +1,6 @@
 /* 一覧サイトの動作 */
 import { components, defaults, highlight } from "./components.js";
+import { closeDialog } from "./src/components/dialog-motion.js";
 import { closeNotificationBanner } from "./src/components/notification-banner.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -80,11 +81,21 @@ document.addEventListener("click", (e) => {
   /* command に対応していないブラウザのための代わり */
   const button = "commandForElement" in HTMLButtonElement.prototype ? null : e.target.closest("[commandfor]");
   const dialog = button && document.getElementById(button.getAttribute("commandfor"));
-  if (dialog) button.getAttribute("command") === "close" ? dialog.close() : dialog.showModal();
+  if (dialog) button.getAttribute("command") === "close" ? closeDialog(dialog) : dialog.showModal();
+
+  /* 見本のページナビゲーションで、数字を進める。使用例は自分のスクリプトで動く */
+  const control = e.target.closest(".dads-page-navigation:not([id]) [data-control]");
+  if (control) turnPage(control);
 
   const copy = e.target.closest("[data-copy]");
   if (copy) copyCode(copy);
 });
+
+const turnPage = (control) => {
+  const counter = $(".dads-page-navigation__counter", control.closest("nav"));
+  const [now, total] = counter.textContent.split("/").map(Number);
+  counter.textContent = `${Math.min(total, Math.max(1, now + (control.dataset.control === "next" ? 1 : -1)))} / ${total}`;
+};
 
 const copyCode = async (button) => {
   const label = $("span", button);
@@ -220,11 +231,21 @@ const startIndex = () => {
       next.click();
       demo.inert = false;
     },
+    /* 9ページ目の次は、最初へ戻す */
+    "page-navigation": (t) => {
+      const counter = $(".dads-page-navigation__counter", t);
+      if (parseInt(counter.textContent, 10) > 8) counter.textContent = "1 / 10";
+      else turnPage($('[data-control="next"]', t));
+    },
+    "progress-indicator": (t) => {
+      const bar = $("dads-progress-indicator", t);
+      bar.value = bar.value >= 100 ? 0 : Math.min(100, bar.value + 35);
+    },
     heading: (t) => restart($(".dads-heading", t)),
     "step-navigation": (t) => restart($(".dads-step-navigation", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"] };
 
   const cool = () => {
     run++;
@@ -235,7 +256,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -305,6 +326,10 @@ const patch = (live, before, after) => {
     }
     if (old.isEqualNode(next)) return;
     /* 読み込んだあとに中身を組み替える部品なので、丸ごと入れ替える */
+    if (old.localName === "dads-progress-indicator" && old.innerHTML !== next.innerHTML) {
+      target.replaceWith(document.importNode(next, true));
+      return;
+    }
     if (["dads-combobox-select", "dads-tab", "dads-tab-aria"].includes(old.localName)) {
       target.replaceWith(document.importNode(next, true));
       return;
@@ -378,9 +403,23 @@ const startComponent = (component) => {
       dialog.classList.toggle("is-slow", isOn(slow));
       dialog.showModal();
       await wait(ms + 700);
-      dialog.close();
-      await wait(ms);
+      await closeDialog(dialog);
       dialog.classList.remove("is-slow");
+    },
+    async grow(el, ms) {
+      el.value = 80;
+      await wait(ms + 700);
+      el.value = 35;
+    },
+    async finish(el, ms) {
+      el.value = 100;
+      await wait(ms + 700);
+      el.value = 35;
+    },
+    async appear(el) {
+      el.stop();
+      await wait(isOn(slow) ? 1500 : 400);
+      el.start();
     },
     async flip(el, ms) {
       flip(el);

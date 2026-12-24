@@ -2,6 +2,7 @@
  * ドロワー
  * data-placement: left / right
  *
+ * 閉じる動きをiPhoneでも見せるには dialog-motion.js が要る。
  * 背景を暗くする色は ::backdrop ではなく、面の外へ大きく広げた影で付ける。
  * Safariは閉じた瞬間に ::backdrop を消すため、面と一緒に薄くできない。
  * ぼかした影も重ねるとSafariでコマ落ちするので、付けない
@@ -12,11 +13,12 @@
   position: fixed;
   z-index: 1000;
   inset: 0;
+  grid-template: "header" auto "body" minmax(0, 1fr) / minmax(0, 1fr);
   box-sizing: border-box;
   margin: 0;
   border: 0;
   background-color: var(--lav-color-surface);
-  box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0);
+  box-shadow: 0 0 0 100vw rgb(27 18 60 / 0);
   padding: 0;
   width: 18rem;
   max-width: calc(100% - 2.75rem);
@@ -31,10 +33,10 @@
   letter-spacing: 0.02em;
   translate: calc(var(--_from) * var(--lav-motion)) 0;
   transition:
-    translate calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
-    box-shadow calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
-    display calc(var(--lav-duration-slow) * 0.6) allow-discrete,
-    overlay calc(var(--lav-duration-slow) * 0.6) allow-discrete;
+    translate calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
+    box-shadow calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
+    display calc(var(--lav-duration-slow) * 0.7) allow-discrete,
+    overlay calc(var(--lav-duration-slow) * 0.7) allow-discrete;
 }
 
 .dads-drawer[data-placement="left"] {
@@ -54,17 +56,25 @@
 
 .dads-drawer[open] {
   display: grid;
-  grid-template: "header" auto "body" minmax(0, 1fr) / minmax(0, 1fr);
-  box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0.55);
+}
+
+.dads-drawer[open]:not([data-closing]) {
+  box-shadow: 0 0 0 100vw rgb(27 18 60 / 0.55);
   translate: 0 0;
   transition-duration: calc(var(--lav-duration-slow) * 0.8);
+  transition-timing-function: var(--lav-ease-out);
 }
 
 @starting-style {
-  .dads-drawer[open] {
-    box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0);
+  .dads-drawer[open]:not([data-closing]) {
+    box-shadow: 0 0 0 100vw rgb(27 18 60 / 0);
     translate: calc(var(--_from) * var(--lav-motion)) 0;
   }
+}
+
+/* 動き終わってから閉じたとき */
+.dads-drawer[data-closing]:not([open]) {
+  transition: none;
 }
 
 .dads-drawer::backdrop {
