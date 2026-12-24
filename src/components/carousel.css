@@ -231,6 +231,18 @@
   }
 }
 
+/* 狭い枠では、送りボタンと「すべてのスライド」を2段に分ける */
+@container (max-width: 20.5rem) {
+  .dads-carousel__controls:has(.dads-carousel__others) {
+    padding-top: 4rem;
+  }
+
+  .dads-carousel__controls:has(.dads-carousel__others) .dads-carousel__page-nav {
+    left: 0;
+    justify-content: center;
+  }
+}
+
 .dads-carousel__step-nav {
   display: flex;
   justify-content: end;
