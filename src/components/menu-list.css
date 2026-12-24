@@ -1,0 +1,186 @@
+/*
+ * メニューリスト
+ * data-type: standard（角丸） / box（端まで）　data-size: regular / small
+ * 子メニューを開閉するには menu-list.js も読み込む
+ */
+
+.dads-menu-list {
+  position: relative;
+  z-index: 0;
+  color: var(--lav-color-text);
+  font-family: var(--font-family-sans);
+}
+
+.dads-menu-list__title {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+  margin: 0;
+  color: var(--lav-color-text-muted);
+  font-weight: bold;
+  font-size: 1rem;
+  line-height: 1.2;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0;
+}
+
+.dads-menu-list__title[data-size="regular"] {
+  margin-bottom: 0.25rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+}
+
+.dads-menu-list__title[data-size="small"] {
+  padding: 0.25rem 0.75rem 0.25rem 1rem;
+}
+
+.dads-menu-list__list {
+  margin: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.dads-menu-list__item,
+.dads-menu-list__item:any-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+  box-sizing: border-box;
+  border: 0;
+  background-color: transparent;
+  padding-inline: 1rem;
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  color: inherit;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.3;
+  font-family: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    color var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-menu-list__item[data-size="regular"] {
+  padding-block: 0.625rem;
+  min-height: 2.75rem;
+}
+
+.dads-menu-list__item[data-size="small"] {
+  padding-block: 0.375rem;
+  min-height: 2.25rem;
+  line-height: 1.2;
+}
+
+.dads-menu-list__item[data-type="standard"] {
+  margin-left: calc(1rem * var(--menu-list-indentation, 0));
+  border-radius: var(--lav-radius-field);
+}
+
+.dads-menu-list__item[data-type="standard"][data-size="small"] {
+  border-radius: var(--border-radius-8);
+}
+
+.dads-menu-list__item[data-type="box"] {
+  border-radius: 0;
+  padding-left: calc(1rem + 1rem * var(--menu-list-indentation, 0));
+}
+
+/* 中身。ホバーで少し右へ寄り、押すと縮む */
+.dads-menu-list__front-icon,
+.dads-menu-list__label {
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-menu-list__front-icon {
+  flex-shrink: 0;
+}
+
+.dads-menu-list__tail-icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+}
+
+.dads-menu-list__end-icon {
+  flex-shrink: 0;
+  margin-right: -0.25rem;
+  margin-left: auto;
+  transition: rotate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-menu-list__item[data-expanded] .dads-menu-list__end-icon {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .dads-menu-list__item:hover {
+    background-color: color-mix(in srgb, var(--lav-color-soft) 60%, transparent);
+    color: var(--lav-color-link-hover);
+  }
+
+  .dads-menu-list__item:hover :is(.dads-menu-list__front-icon, .dads-menu-list__label) {
+    translate: calc(4px * var(--lav-motion)) 0;
+  }
+}
+
+.dads-menu-list__item:active {
+  background-color: var(--lav-color-soft-active);
+  transition-duration: 0s;
+}
+
+/* 今いる項目。左の棒が上から伸びる */
+.dads-menu-list__item[data-current] {
+  background-color: var(--lav-color-soft);
+  color: var(--lav-color-link-hover);
+  font-weight: bold;
+}
+
+.dads-menu-list__item[data-current]::before {
+  position: absolute;
+  inset: 0.625rem auto 0.625rem 0.25rem;
+  border-radius: var(--border-radius-full);
+  background-color: var(--lav-color-link);
+  width: 4px;
+  content: "";
+  transform-origin: 50% 0;
+  animation: lav-grow-y var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+}
+
+.dads-menu-list__item[data-size="small"][data-current]::before {
+  inset-block: 0.5rem;
+}
+
+.dads-menu-list__item[data-type="box"][data-current]::before {
+  inset: 0 auto 0 0;
+  border-radius: 0;
+}
+
+.dads-menu-list__item:has(+ * [data-current]) {
+  color: var(--lav-color-link-hover);
+}
+
+.dads-menu-list__item:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-menu-list__item[data-type="box"]:focus-visible {
+  outline-offset: -3px;
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .dads-menu-list__item[data-current]::before {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

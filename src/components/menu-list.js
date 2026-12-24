@@ -1,0 +1,40 @@
+/*
+ * メニューリストの子メニューを開閉する。
+ * aria-expanded を付けた項目を押すと、すぐ後ろの子メニュー（ul）の高さをなめらかに変え、
+ * data-expanded と aria-expanded、子メニューの hidden を切り替える
+ */
+
+const running = new WeakMap();
+
+export function toggleMenuList(item, expand = item.getAttribute("aria-expanded") !== "true") {
+  const list = item.nextElementSibling;
+  item.setAttribute("aria-expanded", String(expand));
+  item.toggleAttribute("data-expanded", expand);
+
+  // 動いている途中なら、その高さと濃さから続ける
+  const style = getComputedStyle(list);
+  const from = list.hidden ? { height: "0px", opacity: 0 } : { height: style.height, opacity: style.opacity };
+  running.get(list)?.cancel();
+  list.hidden = false;
+  const to = expand ? { height: style.height, opacity: 1 } : { height: "0px", opacity: 0 };
+
+  const animation = list.animate(
+    [
+      { ...from, overflow: "clip" },
+      { ...to, overflow: "clip" },
+    ],
+    {
+      duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
+      easing: style.getPropertyValue("--lav-ease-out").trim(),
+    },
+  );
+  running.set(list, animation);
+  animation.onfinish = () => {
+    list.hidden = !expand;
+  };
+}
+
+document.addEventListener("click", (event) => {
+  const item = event.target.closest(".dads-menu-list__item[aria-expanded]");
+  if (item?.nextElementSibling?.matches(".dads-menu-list__list")) toggleMenuList(item);
+});

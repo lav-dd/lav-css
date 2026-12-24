@@ -1,0 +1,158 @@
+/*
+ * ドロワー
+ * data-placement: left / right
+ *
+ * 背景を暗くする色は ::backdrop ではなく、面の外へ大きく広げた影で付ける。
+ * Safariは閉じた瞬間に ::backdrop を消すため、面と一緒に薄くできない。
+ * ぼかした影も重ねるとSafariでコマ落ちするので、付けない
+ */
+
+.dads-drawer {
+  --_from: -100%;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background-color: var(--lav-color-surface);
+  box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0);
+  padding: 0;
+  width: 18rem;
+  max-width: calc(100% - 2.75rem);
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+  translate: calc(var(--_from) * var(--lav-motion)) 0;
+  transition:
+    translate calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
+    box-shadow calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
+    display calc(var(--lav-duration-slow) * 0.6) allow-discrete,
+    overlay calc(var(--lav-duration-slow) * 0.6) allow-discrete;
+}
+
+.dads-drawer[data-placement="left"] {
+  right: auto;
+  border-radius: 0 var(--lav-radius-card) var(--lav-radius-card) 0;
+}
+
+.dads-drawer[data-placement="right"] {
+  --_from: 100%;
+  left: auto;
+  border-radius: var(--lav-radius-card) 0 0 var(--lav-radius-card);
+}
+
+.dads-drawer:not([open]) {
+  pointer-events: none;
+}
+
+.dads-drawer[open] {
+  display: grid;
+  grid-template: "header" auto "body" minmax(0, 1fr) / minmax(0, 1fr);
+  box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0.55);
+  translate: 0 0;
+  transition-duration: calc(var(--lav-duration-slow) * 0.8);
+}
+
+@starting-style {
+  .dads-drawer[open] {
+    box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0);
+    translate: calc(var(--_from) * var(--lav-motion)) 0;
+  }
+}
+
+.dads-drawer::backdrop {
+  background-color: transparent;
+}
+
+.dads-drawer__header {
+  display: flex;
+  grid-area: header;
+  padding: 1rem 0.75rem 0.5rem;
+}
+
+.dads-drawer[data-placement="left"] .dads-drawer__header {
+  justify-content: start;
+}
+
+.dads-drawer[data-placement="right"] .dads-drawer__header {
+  justify-content: end;
+}
+
+.dads-drawer__body {
+  grid-area: body;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.75rem 1.5rem;
+  scrollbar-color: var(--lav-color-border-control) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+/* 開くと、×印が回って出て、メニューの項目が1つずつ滑り込む */
+.dads-drawer[open] .dads-drawer__header .dads-hamburger-menu-button__icon {
+  animation: lav-pop var(--lav-duration-slow) var(--lav-ease-spring) calc(160ms * var(--lav-motion))
+    backwards;
+}
+
+@keyframes lav-drawer-item {
+  from {
+    opacity: 0;
+    translate: calc(var(--_from-x) * var(--lav-motion)) 0;
+  }
+}
+
+.dads-drawer[open] .dads-drawer__body > .dads-menu-list > .dads-menu-list__list > li {
+  --_from-x: -1.5rem;
+  animation: lav-drawer-item calc(var(--lav-duration-slow) * 0.8) var(--lav-ease-out)
+    calc((80ms + 45ms * var(--_order, 7)) * var(--lav-motion)) backwards;
+}
+
+.dads-drawer[open][data-placement="right"]
+  .dads-drawer__body > .dads-menu-list > .dads-menu-list__list > li {
+  --_from-x: 1.5rem;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(1) {
+  --_order: 0;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(2) {
+  --_order: 1;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(3) {
+  --_order: 2;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(4) {
+  --_order: 3;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(5) {
+  --_order: 4;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(6) {
+  --_order: 5;
+}
+
+.dads-drawer .dads-menu-list__list > li:nth-child(7) {
+  --_order: 6;
+}
+
+@media (forced-colors: active) {
+  .dads-drawer {
+    border-inline: 1px solid CanvasText;
+  }
+
+  .dads-drawer::backdrop {
+    background-color: #000b;
+  }
+}
