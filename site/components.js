@@ -927,6 +927,193 @@ const fileUpload = ({ id, multiple = true, drop = true, whole = false, items = [
 const fileField = (o) =>
   field({ id: o.id, labelId: `${o.id}-label`, label: o.label ?? "添付ファイル", mark: optional, support: `JPEG、PNG、PDF。1ファイル5MBまで${when(o.multiple !== false, "、3ファイルまで")}`, control: fileUpload({ ...o, support: true }) });
 
+const chevronDown = (cls) => `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+</svg>`;
+/* 項目は [文字, 開くメガメニューのid]。idがなければリンクにする */
+const horizontalMenu = ({ items = [["ホーム"], ["注文"], ["お知らせ"]], current = "", icons = false, panels = {} }) => `<ul class="dads-horizontal-menu"${when(Object.keys(panels).length, " data-js-mega-menu-navigation")}>
+${items
+  .map(([label, target]) => `  <li class="dads-horizontal-menu__item">
+    <${target ? `button class="dads-horizontal-menu__item-inner" type="button" popovertarget="${target}"` : `a class="dads-horizontal-menu__item-inner" href="#"${when(label === current, ' aria-current="page"')}`}>${when(icons, `
+      <svg class="dads-horizontal-menu__front-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+        <path d="${menuIcons[label]}"/>
+      </svg>`)}
+      <span class="dads-horizontal-menu__label">${label}</span>${when(target, `
+      ${indent(chevronDown("dads-horizontal-menu__chevron"), 6)}`)}
+    </${target ? "button" : "a"}>${when(target, `
+    ${indent(panels[target] ?? "", 4)}`)}
+  </li>`)
+  .join("\n")}
+</ul>`;
+
+const megaColumn = (title, items) => `<div class="dads-mega-menu__menu">
+  <div class="dads-menu-list">
+    <h3 class="dads-menu-list__title" data-size="regular">
+      <span class="dads-menu-list__label">${title}</span>
+    </h3>
+    <ul class="dads-menu-list__list">
+${items
+  .map((label) => `      <li>
+        <a class="dads-menu-list__item" href="#" data-type="standard" data-size="regular">
+          <span class="dads-menu-list__label">${label}</span>
+        </a>
+      </li>`)
+  .join("\n")}
+    </ul>
+  </div>
+</div>`;
+const megaBanner = `<div class="dads-mega-menu__banner-menu">
+  <ul class="dads-mega-menu__banner-list">
+    <li>
+      <a class="dads-mega-menu__banner" href="#">
+        <img class="dads-mega-menu__banner-image" src="images/slide-3.svg" width="248" height="140" alt="">
+        <span class="dads-mega-menu__banner-inner">
+          <span class="dads-mega-menu__banner-label">春の新商品</span>
+          <svg class="dads-mega-menu__banner-end-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+            <path d="m8 21 9-9-9-9 1.4-1.4L19.8 12 9.4 22.4z"/>
+          </svg>
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>`;
+const megaMenus = {
+  商品: { text: "カテゴリーや目的から商品を探せます。", link: "すべての商品", columns: [["カテゴリー", ["文房具", "バッグ", "食器"]], ["目的で探す", ["贈り物", "セール", "新着"]]] },
+  サポート: { text: "使い方や手続きを調べられます。", link: "サポートのトップ", columns: [["手続き", ["返品と交換", "領収書", "退会"]], ["使い方", ["はじめての方へ", "お支払い", "配送"]]] },
+};
+const megaMenu = ({ id, title = true, columns = 2, banner = false }) => {
+  const panels = Object.entries(megaMenus).map(([name, menu], i) => [
+    `${id}-${i + 1}`,
+    `<dads-mega-menu id="${id}-${i + 1}" class="dads-mega-menu" popover="auto">
+  ${indent([
+    title && `<div class="dads-mega-menu__title">
+  <h2 class="dads-mega-menu__heading">${name}</h2>
+  <p class="dads-mega-menu__description">${menu.text}</p>
+  <p class="dads-mega-menu__parent-link"><a class="dads-link" href="#">${menu.link}</a></p>
+</div>`,
+    ...menu.columns.slice(0, columns).map((column) => megaColumn(...column)),
+    banner && megaBanner,
+  ].filter(Boolean).join("\n"), 2)}
+</dads-mega-menu>`,
+  ]);
+  return `<nav aria-label="メインメニュー">
+  ${indent(horizontalMenu({ items: Object.keys(megaMenus).map((name, i) => [name, panels[i][0]]), panels: Object.fromEntries(panels) }), 2)}
+</nav>`;
+};
+
+const listMarks = { number: ["1. ", "2. ", "3. "], circle: ["①　", "②　", "③　"] };
+/* 項目が配列のときは、2つ目を子のリストにする */
+const list = ({ items, mark = "", spacing = "8", link = false }) => `<ul class="dads-list"${when(mark, ' data-marker="number"')}${when(spacing, ` data-spacing="${spacing}"`)}>
+${items
+  .map((item, i) => {
+    const [text, child] = [item].flat();
+    const label = `${when(mark, `<span>${listMarks[mark]?.[i]}</span>`)}${text}`;
+    const body = link ? `<a class="dads-link" href="#">${label}</a>` : label;
+    return child ? `  <li>\n    ${body}\n    ${indent(list({ ...child, spacing }), 4)}\n  </li>` : `  <li>${body}</li>`;
+  })
+  .join("\n")}
+</ul>`;
+const returns = ["注文履歴を開く", "返品する商品を選ぶ", "理由を選んで送信する"];
+
+const sections = [["アニメーション", "#motion"], ["使用例", "#examples"], ["属性とクラス", "#attrs"], ["JavaScript", "#js"]];
+const toc = ({ id, border = "", items = sections, nested = false }) => {
+  const entries = (list) => list.map(([name, href]) => `<li><a class="dads-link" href="${href}">${name}</a></li>`).join("\n");
+  return `<nav class="dads-toc"${when(border, ` data-border="${border}"`)} aria-labelledby="${id}-heading">
+  <h2 id="${id}-heading" class="dads-toc__heading">このページの内容</h2>
+  <ul class="dads-list" data-spacing="8">
+    ${indent(nested ? `<li>\n  <a class="dads-link" href="#main">目次</a>\n  <ul class="dads-list" data-spacing="8">\n    ${indent(entries(items), 4)}\n  </ul>\n</li>` : entries(items), 4)}
+  </ul>
+</nav>`;
+};
+
+const slides = ["山と太陽の絵", "海とヨットの絵", "3輪の花の絵", "夜の街と月の絵"];
+const slideImage = (n, alt = "") => `<img src="images/slide-${n}.svg" width="960" height="540" alt="${alt}">`;
+const pageArrow = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+  <path d="${d}" fill="currentcolor"/>
+</svg>`;
+const carousel = ({ id, heading = false, count = 4, link = true }) => {
+  const shown = slides.slice(0, count);
+  const href = when(link, ' href="#"');
+  return `<dads-carousel class="dads-carousel" breakpoint-rem="64" role="region" ${heading ? `aria-labelledby="${id}-heading"` : 'aria-label="おすすめ"'} data-js-unit="スライド">
+  <div class="dads-carousel__inner">${when(heading, `
+    <h2 id="${id}-heading" class="dads-carousel__heading">おすすめ</h2>`)}
+    <div class="dads-carousel__panels">
+      <div class="dads-carousel__panel-set">
+        <p class="dads-carousel__number dads-carousel__panel-number" aria-current="true" aria-hidden="true" data-js-current-number></p>
+        <div class="dads-carousel__main" aria-live="polite" aria-atomic="true">
+          <div class="dads-carousel__main-panel" data-js-main-panel>
+            <a class="dads-carousel__main-link"${href} data-js-main-link>
+              <span class="dads-u-visually-hidden" data-js-main-label>スライド1</span>
+              <div class="dads-carousel__image-container" data-js-main-images>
+                ${slideImage(1, shown[0])}
+              </div>
+            </a>
+          </div>
+        </div>
+        <p class="dads-carousel__next">
+          <button type="button" data-js-next-button>
+            <span class="dads-carousel__next-image-container" data-js-next-image-container>
+              ${slideImage(2)}
+            </span>
+            <span class="dads-carousel__next-image-label">次のスライド</span>
+          </button>
+        </p>
+        <div class="dads-carousel__main-bg"><div data-js-main-bg></div></div>
+        <div class="dads-carousel__next-bg"><div data-js-next-bg></div></div>
+      </div>
+    </div>
+    <div class="dads-carousel__controls">
+      <dads-carousel-step-nav>
+        <ul class="dads-carousel__step-nav" role="tablist" aria-label="スライド選択">
+${shown
+  .map((_, i) => `          <li role="presentation">
+            <button class="dads-carousel__step dads-carousel__number" type="button" role="tab">
+              <span class="dads-u-visually-hidden">スライド</span>${i + 1}
+            </button>
+          </li>`)
+  .join("\n")}
+        </ul>
+      </dads-carousel-step-nav>
+      <p class="dads-carousel__page-nav">
+        <button type="button" data-js-prev-slide-button>
+          ${indent(pageArrow("m5.27 8 5.33-5.33-.93-.94L3.4 8l6.27 6.27.93-.94L5.27 8Z"), 10)}
+          <span class="dads-u-visually-hidden">前のスライド</span>
+        </button>
+        <span data-js-current-slide></span>
+        <button type="button" data-js-next-slide-button>
+          ${indent(pageArrow("m6 1.73-.93.94L10.4 8l-5.33 5.33.93.94L12.27 8 6 1.73Z"), 10)}
+          <span class="dads-u-visually-hidden">次のスライド</span>
+        </button>
+      </p>
+      <details class="dads-carousel__others dads-disclosure">
+        <summary class="dads-disclosure__summary">
+          ${indent(disclosure({ title: "", body: "" }).match(/<svg[\s\S]*?<\/svg>/)[0].replace(/\n {4}/g, "\n"), 10)}
+          すべてのスライド
+        </summary>
+        <div class="dads-carousel__others-content dads-disclosure__content">
+          <ul data-js-slide-container>
+${shown
+  .map((alt, i) => `            <li class="dads-carousel__panel-set" data-js-slide>
+              <p class="dads-carousel__number dads-carousel__panel-number" aria-hidden="true">${i + 1}</p>
+              <div class="dads-carousel__main">
+                <a class="dads-carousel__main-link"${href}>
+                  <span class="dads-u-visually-hidden">スライド${i + 1}</span>
+                  <div class="dads-carousel__image-container">
+                    ${slideImage(i + 1, alt)}
+                  </div>
+                </a>
+              </div>
+              <div class="dads-carousel__main-bg"><div data-js-bg-container></div></div>
+            </li>`)
+  .join("\n")}
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</dads-carousel>`;
+};
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -2037,6 +2224,142 @@ document.querySelector("#visit").addEventListener("date-selected", ({ detail }) 
       ["multiple", [], "inputに付ける。複数選べるようになる"],
       ["accept", [], "inputに付ける。選べる種類"],
       ["data-error", ["true"], "一覧の項目に付ける。エラーの色になる"],
+    ],
+  },
+  {
+    id: "horizontal-menu",
+    name: "水平メニュー",
+    cls: "dads-horizontal-menu",
+    cat: "操作",
+    words: "ナビゲーション グローバルメニュー ヘッダー",
+    lead: "メニューの項目を横に並べます。サイトのヘッダーなどで使います。",
+    tile: () => horizontalMenu({ current: "ホーム" }),
+    controls: [seg("current", "今いる項目", ["ホーム", "注文", "お知らせ"], "ホーム"), toggle("icons", "アイコン", true)],
+    render: (s) => horizontalMenu(s),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "下の棒が中央から左右へ伸び、アイコンが1.12倍になって6度傾く", play: "hover", on: "li:last-child > a" },
+      { name: "今いる項目が変わったとき", dur: ["slow", 1], ease: "spring", note: "前の項目の棒が縮み、次の項目の棒が伸びる", play: "current" },
+    ],
+    examples: [
+      { title: "文字だけ", html: horizontalMenu({ current: "注文" }) },
+      { title: "リンクとボタンを混ぜる", html: horizontalMenu({ items: [["ホーム"], ["商品", "mixed-menu"]], current: "ホーム", panels: { "mixed-menu": `<dads-mega-menu id="mixed-menu" class="dads-mega-menu" popover="auto">\n  ${indent(megaColumn(...megaMenus.商品.columns[0]), 2)}\n</dads-mega-menu>` } }), note: "ボタンで開く面は、メガメニューで作ります。" },
+    ],
+    attrs: [
+      ["aria-current", ["page", "true"], "今いる項目に付ける。文字が太くなり、下に棒が出る"],
+      ["aria-expanded", ["true", "false"], "面を開くボタンに付ける。メガメニューでは mega-menu.js が切り替える"],
+      ["dads-horizontal-menu__front-icon", [], "文字の前のアイコンに付けるクラス"],
+      ["dads-horizontal-menu__chevron", [], "ボタンの下向き矢印に付けるクラス。開くと180度回る"],
+    ],
+  },
+  {
+    id: "mega-menu",
+    name: "メガメニュー",
+    cls: "dads-mega-menu",
+    cat: "操作",
+    words: "ナビゲーション グローバルメニュー ヘッダー ドロップダウン popover",
+    lead: "水平メニューのボタンから開く、大きなメニューです。リンクを列に分けて並べます。",
+    tile: () => megaMenu({ id: "t-mega" }),
+    controls: [
+      seg("content", "中身", [["title", "見出しと2列"], ["columns", "2列"], ["banner", "1列と画像"], ["column", "1列"]], "title"),
+    ],
+    render: (s, id = "") =>
+      megaMenu({ id: `${id}mega`, title: s.content === "title", columns: ["title", "columns"].includes(s.content) ? 2 : 1, banner: s.content === "banner" }),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 0.8], ease: "spring", note: "面が14px下り、中の列が左から70msずつ遅れて出る", play: "expand", on: "button", state: { content: "column" } },
+      { name: "閉じたとき", dur: ["base", 1], ease: "in-out", note: "14px上へ戻りながら消える", play: "collapse", on: "button", state: { content: "column" } },
+    ],
+    examples: [{ title: "画像付きの項目", html: megaMenu({ id: "with-banner", columns: 1, title: false, banner: true }) }],
+    scripts: ["mega-menu.js", "mega-menu-motion.js"],
+    scriptNote: "mega-menu.js は、面を開いたボタンの下に置きます。mega-menu-motion.js は、Safariでも閉じる動きを見せるためのスクリプトで、なくても使えます。horizontal-menu.css、menu-list.css、link.css も使います。",
+    attrs: [
+      ["data-js-mega-menu-navigation", [], "必須。水平メニューの ul に付ける。面の幅と位置はこの要素に合わせる"],
+      ["popovertarget", [], "ボタンに付ける。開くメガメニューのidを書く"],
+      ["popover", ["auto"], "dads-mega-menu に付ける。外側を押すかEscキーで閉じる"],
+      ["popovertargetaction", ["hide"], "面の中に閉じるボタンを置くときに付ける"],
+      ["dads-mega-menu__title", [], "左の見出しの欄。要らなければ書かない"],
+      ["dads-mega-menu__menu", [], "リンクの列。中にメニューリストを置く"],
+      ["dads-mega-menu__banner-menu", [], "画像付きの項目の列"],
+    ],
+  },
+  {
+    id: "toc",
+    name: "目次",
+    cls: "dads-toc",
+    cat: "操作",
+    words: "もくじ ページ内リンク 見出し table of contents",
+    lead: "ページの中の見出しへのリンクを並べます。長いページで使います。",
+    tile: () => toc({ id: "t-toc", items: [["注文について", "#"], ["配送について", "#"], ["返品について", "#"]] }),
+    controls: [seg("border", "枠線", [["", "なし"], ["dotted", "点線"], ["solid", "実線"]], ""), toggle("nested", "階層を付ける")],
+    render: (s, id = "") => toc({ ...s, id: `${id}toc` }),
+    motion: [
+      { name: "読んでいる見出しが変わったとき", dur: ["slow", 1], ease: "spring", note: "左の印が次の項目へ滑る", play: "mark" },
+      { name: "リンクのホバー", dur: ["base", 1.6], ease: "out", note: "下線が左から伸びる", play: "hover", on: "li:nth-child(2) > a" },
+    ],
+    examples: [{ title: "枠線を付ける", html: toc({ id: "bordered", border: "solid", nested: true }), note: "このページの見出しにつながっています。スクロールすると印が動きます。" }],
+    scripts: ["toc-motion.js"],
+    scriptNote: "読んでいる見出しに印を付け、リンクを押すと見出しまでなめらかに動かすスクリプトです。なくても使えます。list.css と link.css も使います。",
+    attrs: [
+      ["data-border", ["dotted", "solid"], "枠線。書かなければ枠なし"],
+      ["aria-labelledby", [], "目次の見出しのidを書く"],
+      ["aria-current", ["true"], "読んでいる見出しのリンクに付く。toc-motion.js が切り替える"],
+    ],
+  },
+  {
+    id: "list",
+    name: "箇条書きリスト",
+    cls: "dads-list",
+    cat: "表示",
+    words: "番号付きリスト ul ol li 手順",
+    lead: "項目を縦に並べます。番号を付けたり、項目の下に別のリストを入れたりできます。",
+    tile: () => list({ items: returns, mark: "number" }),
+    controls: [
+      seg("mark", "番号", [["", "なし"], ["number", "1."], ["circle", "①"]], ""),
+      seg("spacing", "項目の間隔", [["", "なし"], "4", "8", "12"], "8"),
+      toggle("link", "リンク"),
+    ],
+    render: (s) => list({ ...s, items: returns }),
+    motion: [],
+    examples: [
+      { title: "階層を付ける", html: list({ items: [["送るもの", { items: ["商品", "納品書"] }], ["手順", { items: returns, mark: "number" }]] }), note: "中のリストにも同じ data-spacing を付けます。" },
+      { title: "番号とリンク", html: list({ items: returns, mark: "number", link: true }), note: "番号の span は、リンクの中の最初に置きます。" },
+    ],
+    attrs: [
+      ["data-spacing", ["4", "8", "12"], "項目の上下の間隔。単位はpx"],
+      ["data-marker", ["number"], "番号を付ける。番号は各項目の最初の span に書くので、①や(1)にもできる"],
+    ],
+  },
+  {
+    id: "carousel",
+    name: "カルーセル",
+    cls: "dads-carousel",
+    cat: "表示",
+    words: "スライドショー スライダー 画像 バナー",
+    lead: "複数の画像を1枚ずつ切り替えて見せます。スマートフォンでは、指で左右に払っても送れます。",
+    tile: () => carousel({ id: "t-carousel", link: false }),
+    controls: [seg("count", "枚数", ["2", "3", "4"], "4"), toggle("heading", "見出し"), toggle("link", "リンク", true)],
+    render: (s, id = "") => carousel({ ...s, count: Number(s.count), id: `${id}carousel` }),
+    motion: [
+      { name: "次へ送ったとき", dur: ["slow", 0.8], ease: "out", note: "前の画像が左へ抜け、次の画像が右から入る", play: "click", on: "[data-js-next-slide-button]" },
+      { name: "リンクのホバー", dur: ["slow", 1.4], ease: "out", note: "画像が1.03倍になる", play: "hover", on: "[data-js-main-link]" },
+    ],
+    examples: [
+      {
+        title: "画像が1枚のとき",
+        html: `<div class="dads-carousel-single">
+  <a class="dads-carousel-single__link" href="#">
+    <img class="dads-carousel-single__image" src="images/slide-2.svg" width="960" height="540" alt="海とヨットの絵">
+  </a>
+</div>`,
+        note: "carousel-single.css だけで使えます。スクリプトは要りません。",
+      },
+    ],
+    scripts: ["carousel.js", "carousel-motion.js"],
+    scriptNote: "carousel.js が画像を切り替えます。carousel-motion.js は、画像を滑らせる動きと、指で払う操作を付けるスクリプトで、なくても使えます。disclosure.css も使います。",
+    attrs: [
+      ["breakpoint-rem", ["64"], "必須。カルーセルの幅がこの値以上なら、番号のボタンと次の画像を出す。CSSに合わせて64と書く"],
+      ["data-js-unit", [], "番号の前に付けて読み上げる言葉。例: スライド"],
+      ["data-js-slide", [], "「すべてのスライド」の中の、1枚ごとの li に付ける。全部の画像をここに書く"],
+      ["aria-label", [], "カルーセルの名前。見出しがあるときは、代わりに aria-labelledby で見出しのidを書く"],
     ],
   },
 ];

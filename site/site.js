@@ -71,8 +71,8 @@ dark.addEventListener("change", () => {
 /* ---- どのページにもある操作 ---- */
 
 document.addEventListener("click", (e) => {
-  /* 見本のリンクでは移動しない */
-  if (e.target.closest('a[href="#"]')) e.preventDefault();
+  /* 見本のリンクでは移動しない。carousel.js は、href をページのURL付きに書き換える */
+  if (e.target.closest('a[href$="#"]')) e.preventDefault();
 
   /* 見本を閉じたら、少しして戻す */
   const close = e.target.closest(".dads-notification-banner__close");
@@ -95,6 +95,24 @@ const turnPage = (control) => {
   const counter = $(".dads-page-navigation__counter", control.closest("nav"));
   const [now, total] = counter.textContent.split("/").map(Number);
   counter.textContent = `${Math.min(total, Math.max(1, now + (control.dataset.control === "next" ? 1 : -1)))} / ${total}`;
+};
+
+/* 今いる項目を、次のリンクへ移す */
+const nextCurrent = (menu) => {
+  const links = $$("a", menu);
+  const now = links.findIndex((a) => a.ariaCurrent);
+  links[now].removeAttribute("aria-current");
+  links[(now + 1) % links.length].setAttribute("aria-current", "page");
+};
+
+/* 目次の印を動かす。ふだんは toc-motion.js がスクロールに合わせて動かす */
+const markToc = (toc, index) => {
+  const list = $(".dads-list", toc);
+  const links = $$("a", toc);
+  links.forEach((a, i) => (i === index % links.length ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  const { top, height } = links[index % links.length].getBoundingClientRect();
+  list.style.setProperty("--_toc-top", `${top - list.getBoundingClientRect().top}px`);
+  list.style.setProperty("--_toc-height", `${height}px`);
 };
 
 const copyCode = async (button) => {
@@ -249,11 +267,14 @@ const startIndex = () => {
       await wait(1300);
       delete area.dataset.dragover;
     },
+    "horizontal-menu": (t) => nextCurrent(t),
+    toc: (t) => markToc($(".dads-toc", t), $$("a", t).findIndex((a) => a.ariaCurrent) + 1),
+    carousel: (t) => $("[data-js-next-slide-button]", t).click(),
     heading: (t) => restart($(".dads-heading", t)),
     "step-navigation": (t) => restart($(".dads-step-navigation", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"], "date-picker": [".dads-date-picker__calendar-button", "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"], "date-picker": [".dads-date-picker__calendar-button", "is-hover"], "mega-menu": ["button", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -264,14 +285,14 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation", "calendar", "date-picker", "file-upload"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation", "calendar", "date-picker", "file-upload", "carousel", "toc", "horizontal-menu", "mega-menu"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
     const seen = tiles.filter((t) => {
       const { top, height } = t.getBoundingClientRect();
       const center = top + height / 2;
-      return !t.hidden && center > 0 && center < innerHeight;
+      return order.includes(t.dataset.tile) && !t.hidden && center > 0 && center < innerHeight;
     });
     cool();
     if (!seen.length) return;
@@ -284,7 +305,7 @@ const startIndex = () => {
   };
   /* 自動で文字が変わる間は、読み上げソフトに知らせない */
   const hush = (on) => {
-    for (const el of $$("[data-announcer]", grid)) el.setAttribute("aria-live", on ? "off" : el.dataset.announcer);
+    for (const el of $$("[data-announcer], .dads-carousel__main[aria-live]", grid)) el.setAttribute("aria-live", on ? "off" : (el.dataset.announcer ?? "polite"));
   };
   const play = (on) => {
     clearInterval(timer);
@@ -338,7 +359,7 @@ const patch = (live, before, after) => {
       target.replaceWith(document.importNode(next, true));
       return;
     }
-    if (["dads-combobox-select", "dads-tab", "dads-tab-aria", "dads-calendar", "dads-date-picker", "dads-file-upload"].includes(old.localName)) {
+    if (["dads-combobox-select", "dads-tab", "dads-tab-aria", "dads-calendar", "dads-date-picker", "dads-file-upload", "dads-carousel"].includes(old.localName)) {
       target.replaceWith(document.importNode(next, true));
       return;
     }
@@ -417,6 +438,17 @@ const startComponent = (component) => {
     async collapse(el) {
       if (el.ariaExpanded === "true") el.click();
     },
+    async current(el, ms) {
+      nextCurrent(el);
+      await wait(ms + 700);
+      nextCurrent(el);
+      nextCurrent(el);
+    },
+    async mark(el, ms) {
+      markToc(el, 2);
+      await wait(ms + 700);
+      markToc(el, 0);
+    },
     async month(el, ms) {
       $("[data-js-next-month-button]", el).click();
       await wait(ms + 700);
@@ -479,7 +511,7 @@ const startComponent = (component) => {
     }
     /* 開いてから見せる動き */
     if (play === "collapse" || play === "choose") {
-      const button = $(".dads-date-picker__calendar-button", box);
+      const button = $("button[aria-expanded]", box);
       if (button.ariaExpanded !== "true") button.click();
       await wait(isOn(slow) ? 3600 : 900);
     }
