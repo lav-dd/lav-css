@@ -625,6 +625,114 @@ const dialog = ({ id, long = false, close = true, actions = true, width = "", sc
 </dialog>`;
 };
 
+const barsIcon = `<svg class="dads-hamburger-menu-button__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M3 18V16H21V18H3ZM3 13V11H21V13H3ZM3 8V6H21V8H3Z" fill="currentcolor"/>
+</svg>`;
+const hamburger = ({ close = false, attrs = "" }) => `<button class="dads-hamburger-menu-button" type="button"${attrs}>
+  ${indent(close ? closeIcon.replace("dads-modal-dialog__close-icon", "dads-hamburger-menu-button__icon") : barsIcon, 2)}
+  ${close ? "閉じる" : "メニュー"}
+</button>`;
+const hamburgerIcon = `<button class="dads-hamburger-menu-icon-button" type="button">
+  <svg class="dads-hamburger-menu-icon-button__icon" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="メニュー">
+    <path d="M39 23v2H5v-2h34Zm0-6H5v-2h34v2Zm0-8H5V7h34v2ZM31 33.2h8v1.5h-8v-1.5ZM29 33c-.4 1.2-.3 2.5-.5 3.7H30v1.2H23v-1.3H27l.4-2.7H24v-1.3c1.2 0 2.9.3 4.2 0l1 .5ZM14.5 31c2 .2 4.2.2 6.3 0v1.5h-6.3V31Zm-.8 4.9c2.5 0 5.3.2 8 0v1.5a85 85 0 0 0-8 0v-1.5ZM12.3 30.5c-.6 1.2-1 2.5-1.7 3.6.9.7 1.7 1.4 2.4 2.2l-1 1-2.2-2c-.9 1-2 2-3.7 3l-1.1-1c1.6-.8 2.8-1.8 3.7-3a27 27 0 0 0-2.6-1.8l.8-1a40 40 0 0 1 2.6 1.8c.7-1 1.2-2.2 1.4-3.3l1.4.5Z" fill="currentcolor"/>
+  </svg>
+</button>`;
+
+const menuIcons = {
+  ホーム: "M4 21V9l8-6 8 6v12h-6v-7h-4v7H4Zm2-2h2v-7h8v7h2v-9l-6-4.5L6 10v9Z",
+  注文: "M5 3h14v18H5V3Zm2 2v14h10V5H7Zm2 3h6v2H9V8Zm0 4h6v2H9v-2Z",
+  お知らせ: "M3 5h18v14H3V5Zm2 3.2V17h14V8.2l-7 4.8-7-4.8ZM6.2 7l5.8 4 5.8-4H6.2Z",
+};
+/* current は今いる項目の名前。children を開けるのは「注文」だけ */
+const menuList = ({ type = "standard", size = "regular", icons = false, children = true, open = false, current = "ホーム", title = "" }) => {
+  const item = (label, { depth = 0, parent = false } = {}) => {
+    const attrs = `class="dads-menu-list__item"${parent ? ' type="button"' : ' href="#"'} data-type="${type}" data-size="${size}"${when(label === current, ' data-current aria-current="page"')}${when(parent, ` aria-expanded="${open}"${when(open, " data-expanded")}`)}`;
+    const tag = parent ? "button" : "a";
+    return `<${tag} ${attrs}>${when(icons && depth === 0, `
+  <svg class="dads-menu-list__front-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+    <path d="${menuIcons[label]}"/>
+  </svg>`)}
+  <span class="dads-menu-list__label">${label}</span>${when(parent, `
+  <svg class="dads-menu-list__end-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+    <path d="M12.5 17.1 3.5 8l1-1 8 8 8-8 1 1-9 9.1Z"/>
+  </svg>`)}
+</${tag}>`;
+  };
+  const list = (items, attrs = "") => `<ul class="dads-menu-list__list"${attrs}>
+${items.map((html) => `  <li>\n    ${indent(html, 4)}\n  </li>`).join("\n")}
+</ul>`;
+  const sub = () => list(["注文履歴", "領収書"].map((label) => item(label, { depth: 1 })), ` style="--menu-list-indentation: 1"${when(!open, " hidden")}`);
+  return `<div class="dads-menu-list">${when(title, `
+  <h3 class="dads-menu-list__title" data-size="${size}">
+    <span class="dads-menu-list__label">${title}</span>
+  </h3>`)}
+  ${indent(list([item("ホーム"), children ? `${item("注文", { parent: true })}\n${sub()}` : item("注文"), item("お知らせ")]), 2)}
+</div>`;
+};
+
+const drawerOpener = (id) => hamburger({ attrs: ` command="show-modal" commandfor="${id}"` });
+const drawer = ({ id, placement = "left" }) => `<dialog id="${id}" class="dads-drawer" data-placement="${placement}" aria-labelledby="${id}-heading">
+  <h2 id="${id}-heading" class="dads-u-visually-hidden">メニュー</h2>
+  <div class="dads-drawer__header">
+    ${indent(hamburger({ close: true, attrs: ` command="close" commandfor="${id}"` }), 4)}
+  </div>
+  <div class="dads-drawer__body">
+    ${indent(menuList({ icons: true }), 4)}
+  </div>
+</dialog>`;
+
+const stepCheck = (ring) => `<svg class="dads-step-navigation__state-check" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <circle cx="12" cy="12" r="12"/>${when(ring, `
+  <circle class="dads-step-navigation__check-ring" cx="12" cy="12" r="10.25" stroke-width="1.5"/>`)}
+  <path d="M10 17.5 19.8 8l-1.5-1.5-8.1 8-4.1-4L4.5 12l5.6 5.5Z"/>
+</svg>`;
+const stepIcon = (path) => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="${path}"/>
+</svg>`;
+const hiddenText = (text) => `<span class="dads-u-visually-hidden">${text}</span>`;
+const stateLabel = (text) => `<span class="dads-step-navigation__state-label">${text}</span>`;
+const stepStates = {
+  done: [stepCheck(false), hiddenText("済み")],
+  "completed-1": [stepCheck(true), hiddenText("完了")],
+  "completed-2": [stepCheck(true), hiddenText("完了")],
+  editing: [stepIcon("M5.8 20c-.5 0-1-.2-1.3-.5-.3-.4-.5-.8-.5-1.3V5.6c0-.5.2-.9.5-1.3.4-.3.8-.5 1.3-.5h8L12 5.6H5.8v12.6h12.6V12l1.8-1.8v8c0 .5-.2 1-.5 1.3-.4.3-.8.5-1.3.5H5.8Zm3.6-5.4v-3.8l8.3-8.3a1.8 1.8 0 0 1 2.5 0l1.3 1.3.4.6a1.7 1.7 0 0 1 0 1.3c-.1.3-.2.5-.4.6l-8.3 8.3H9.4Zm1.8-1.8h1.3l5.2-5.2L17 7l-.7-.7-5.2 5.2v1.3Z"), stateLabel("編集中")],
+  error: [stepIcon("M1 21 12 2l11 19H1Zm3.5-2h15L12 6 4.5 19Zm7.5-1c.3 0 .5-.1.7-.3.2-.2.3-.4.3-.7a1 1 0 0 0-.3-.7 1 1 0 0 0-.7-.3 1 1 0 0 0-.7.3 1 1 0 0 0-.3.7c0 .3.1.5.3.7.2.2.4.3.7.3Zm-1-3h2v-5h-2v5Z"), stateLabel("エラー")],
+  skipped: ["", hiddenText("スキップされました")],
+};
+/* items は [題名, 状態, 説明] の並び。now は今のステップの番号 */
+const steps = ({ items, now = 0, orientation = "horizontal", size = "normal", link = false }) => {
+  const step = ([title, state = "", description = ""], i) => {
+    const [icon, label] = stepStates[state] ?? [];
+    const linked = link && state;
+    const number = label
+      ? `<span class="dads-step-navigation__number">
+      ${i + 1}${when(icon, `
+      <span class="dads-step-navigation__state-icon">
+        ${indent(icon ?? "", 8)}
+      </span>`)}
+      ${label}
+    </span>`
+      : `<span class="dads-step-navigation__number">${i + 1}</span>`;
+    return `<li class="dads-step-navigation__step"${when(state, ` data-state="${state}"`)}${when(i + 1 === now, ' aria-current="true"')}${when(i === 0, " data-first")}${when(i === items.length - 1, " data-last")}>
+  <${linked ? 'a href="#"' : "span"} class="dads-step-navigation__header">
+    <span class="dads-u-visually-hidden">ステップ</span>
+    ${number}
+    <span class="dads-step-navigation__title">${title}</span>
+  </${linked ? "a" : "span"}>${when(description, `
+  <p class="dads-step-navigation__description">${description}</p>`)}
+</li>`;
+  };
+  const tag = link ? "nav" : "div";
+  return `<${tag} class="dads-step-navigation" data-orientation="${orientation}" data-size="${size}"${when(link, ' aria-label="申し込みの手順"')}>${when(now, `
+  <p class="dads-u-visually-hidden">全${items.length}ステップ中、${now}ステップ目</p>`)}
+  <ul>
+    ${indent(items.map(step).join("\n"), 4)}
+  </ul>
+</${tag}>`;
+};
+const orderSteps = (now, text = false) =>
+  [["カート", "商品と数量"], ["お届け先", "住所と日時"], ["支払い", "カードか振込"], ["確認", "内容の確認"]].map(([title, note], i) => [title, i + 1 < now ? "done" : i + 1 === now ? "reached" : "", text ? note : ""]);
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
@@ -1387,6 +1495,130 @@ for (const button of dialog.querySelectorAll('[command="close"]')) button.addEve
       ["--modal-dialog-width", [], "幅を決めるCSS変数。最小は30rem"],
       ["autofocus", [], "見出しに付ける。開いた直後に、読み上げが見出しから始まる"],
       ["dads-modal-dialog__scroll-area", [], "innerのとき、スクロールさせる部分を囲む"],
+    ],
+  },
+  {
+    id: "step-navigation",
+    name: "ステップ表示",
+    cls: "dads-step-navigation",
+    cat: "表示",
+    words: "ステッパー 進み具合 手順 stepper",
+    lead: "申し込みや購入など、順番に進む手続きで、今どこにいるかを示します。",
+    span: "w2",
+    tile: () => steps({ items: orderSteps(2).slice(0, 3), now: 2, size: "small" }),
+    controls: [
+      seg("now", "今のステップ", ["1", "2", "3", "4"], "3"),
+      seg("orientation", "向き", [["horizontal", "横"], ["vertical", "縦"]], "horizontal"),
+      seg("size", "サイズ", ["normal", "small"], "normal"),
+      toggle("text", "説明"),
+      toggle("link", "リンク"),
+    ],
+    render: (s) => steps({ items: orderSteps(Number(s.now), s.text), now: Number(s.now), orientation: s.orientation, size: s.size, link: s.link }),
+    motion: [
+      { name: "表示したとき", dur: ["slow", 1], ease: "spring", note: "済みの印が手前から260msずつ遅れて出て、線が紫で埋まる", play: "replay", state: { orientation: "vertical", size: "small" } },
+      { name: "今のステップの輪", dur: ["slow", 2], ease: "out", note: "番号の外側の輪が、1.6倍まで広がって消える。2回くり返す", play: "replay", state: { now: "2", orientation: "vertical", size: "small" } },
+      { name: "リンクのホバー", dur: ["slow", 1], ease: "bounce", note: "番号が1.08倍になる", play: "hover", on: "a", state: { orientation: "vertical", size: "small", link: true } },
+    ],
+    examples: [
+      { title: "状態", wide: true, html: steps({ size: "small", items: [["入力", "done"], ["本人確認", "completed-1"], ["審査", "completed-2"], ["住所", "editing"], ["口座", "error"], ["紹介者", "skipped"], ["確認", "reached"], ["完了"]] }), note: "左から done、completed-1、completed-2、editing、error、skipped、reached、指定なしです。" },
+      { title: "縦に並べて説明を付ける", html: steps({ items: orderSteps(3, true), now: 3, orientation: "vertical" }) },
+      { title: "前のステップへ戻れるようにする", html: steps({ items: orderSteps(3), now: 3, orientation: "vertical", size: "small", link: true }), note: "進んだステップだけをリンクにします。" },
+    ],
+    attrs: [
+      ["data-orientation", ["horizontal", "vertical"], "並べる向き"],
+      ["data-size", ["normal", "small"], "サイズ"],
+      ["data-state", ["reached", "done", "completed-1", "completed-2", "editing", "error", "skipped"], "ステップの状態。まだ進んでいないステップには付けない"],
+      ["aria-current", ["true"], "今のステップに付ける"],
+      ["data-first", [], "最初のステップに付ける。手前の線が消える"],
+      ["data-last", [], "最後のステップに付ける。後ろの線が消える"],
+    ],
+  },
+  {
+    id: "menu-list",
+    name: "メニューリスト",
+    cls: "dads-menu-list",
+    cat: "操作",
+    words: "ナビゲーション サイドメニュー 子メニュー",
+    lead: "メニューの項目を縦に並べます。子メニューを付けて開閉できます。",
+    span: "w2",
+    tile: () => menuList({ icons: true, children: false }),
+    controls: [
+      seg("type", "種類", ["standard", "box"], "standard"),
+      seg("size", "サイズ", ["regular", "small"], "regular"),
+      seg("current", "今いる項目", ["ホーム", "領収書", "お知らせ"], "ホーム"),
+      toggle("icons", "アイコン", true),
+      toggle("open", "子メニューを開いておく", true),
+    ],
+    render: (s) => menuList(s),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "spring", note: "アイコンと文字が4px右へ寄り、背景が淡い紫になる", play: "hover", on: ".dads-menu-list > ul > li:last-child > a", state: { open: false } },
+      { name: "子メニューの開閉", dur: ["slow", 0.7], ease: "out", note: "高さが変わり、右の矢印が180度回る", play: "expand", on: "button", state: { open: false } },
+      { name: "今いる項目の印", dur: ["slow", 1], ease: "spring", note: "左の4pxの棒が上から伸びる", play: "replay", state: { open: false } },
+    ],
+    examples: [
+      { title: "見出しを付ける", html: menuList({ title: "マイページ", children: false }) },
+      { title: "box", html: menuList({ type: "box", current: "領収書", open: true }), note: "項目の背景が、置いた場所の端まで広がります。" },
+    ],
+    scripts: ["menu-list.js"],
+    scriptNote: "子メニューを開閉するときに読み込みます。ボタンのすぐ後ろに子メニューの ul を置き、閉じておくときは hidden を付けます。",
+    attrs: [
+      ["data-type", ["standard", "box"], "項目の形。standardは角丸、boxは端まで広がる四角"],
+      ["data-size", ["regular", "small"], "項目と見出しのサイズ"],
+      ["data-current", [], "今いる項目に付ける。aria-current=\"page\" も書く"],
+      ["aria-expanded", ["true", "false"], "子メニューを開閉するボタンに付ける"],
+      ["data-expanded", [], "開いているボタンに付ける。menu-list.js が切り替える"],
+      ["--menu-list-indentation", [], "子メニューの字下げの段数を決めるCSS変数"],
+    ],
+  },
+  {
+    id: "drawer",
+    name: "ドロワー",
+    cls: "dads-drawer",
+    cat: "操作",
+    words: "引き出し サイドメニュー ハンバーガーメニュー dialog",
+    lead: "画面の左右の端から開くメニューです。狭い画面でメニューをしまっておくときに使います。",
+    span: "w2",
+    tile: () => drawerOpener("t-drawer"),
+    outside: () => drawer({ id: "t-drawer" }),
+    controls: [seg("placement", "開く側", [["left", "左"], ["right", "右"]], "left")],
+    render: (s) => (s.only ? drawerOpener("drawer") : `${drawerOpener("drawer")}\n${drawer({ id: "drawer", placement: s.placement })}`),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 0.8], ease: "out", note: "画面の端から滑り込み、背景が暗くなる", play: "modal", state: { only: true } },
+      { name: "メニューの項目", dur: ["slow", 0.8], ease: "out", note: "上から45msずつ遅れて、24px滑り込む", play: "modal", state: { only: true } },
+      { name: "閉じたとき", dur: ["slow", 0.6], ease: "out", note: "開いた側の端へ戻る", play: "modal", state: { only: true } },
+    ],
+    examples: [{ title: "右から開く", html: `${drawerOpener("right-drawer")}\n${drawer({ id: "right-drawer", placement: "right" })}` }],
+    attrs: [
+      ["data-placement", ["left", "right"], "開く側"],
+      ["command", ["show-modal", "close"], "ボタンに付ける。開くか閉じるかを選ぶ"],
+      ["commandfor", [], "ボタンに付ける。dialogのidを書く"],
+      ["aria-labelledby", [], "必須。見出しのidを書く。見出しは dads-u-visually-hidden で隠せる"],
+    ],
+  },
+  {
+    id: "hamburger-menu-button",
+    name: "ハンバーガーメニューボタン",
+    cls: "dads-hamburger-menu-button",
+    cat: "操作",
+    words: "三本線 メニュー dads-hamburger-menu-icon-button",
+    lead: "ドロワーなどのメニューを開閉するボタンです。",
+    span: "w2",
+    tile: () => `${hamburger({})}\n${hamburger({ close: true, attrs: ' command="close"' })}`,
+    controls: [seg("kind", "種類", [["open", "開く"], ["close", "閉じる"], ["icon", "アイコンだけ"]], "open")],
+    render: (s) => (s.kind === "icon" ? hamburgerIcon : hamburger(s.kind === "close" ? { close: true, attrs: ' command="close" commandfor="menu"' } : {})),
+    motion: [
+      { name: "ホバー", dur: ["slow", 1], ease: "bounce", note: "三本線が1.15倍になり、背景が淡い紫になる", play: "hover" },
+      { name: "閉じるボタンのホバー", dur: ["slow", 1], ease: "spring", note: "×印が90度回る", play: "hover", state: { kind: "close" } },
+      { name: "押したとき", dur: ["slow", 1], ease: "bounce", note: "0.92倍に縮む", play: "press" },
+    ],
+    examples: [
+      { title: "文字付き", html: `${hamburger({})}\n${hamburger({ close: true, attrs: ' command="close" commandfor="menu"' })}`, note: "×印が回るのは、command=\"close\" を付けたボタンだけです。" },
+      { title: "アイコンだけ", html: hamburgerIcon, note: "幅の狭い画面で使います。" },
+    ],
+    attrs: [
+      ["class", ["dads-hamburger-menu-button", "dads-hamburger-menu-icon-button"], "文字付きか、アイコンだけか"],
+      ["command", ["show-modal", "close"], "開くか閉じるかを選ぶ"],
+      ["commandfor", [], "開閉するドロワーのidを書く"],
     ],
   },
 ];
