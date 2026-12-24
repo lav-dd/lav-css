@@ -368,7 +368,7 @@ code {
   min-height: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box) {
   width: 100%;
 }
 
@@ -591,7 +591,7 @@ code {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, ul) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, ul) {
   flex: 1 1 100%;
 }
 
@@ -599,7 +599,7 @@ code {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation, > .dads-search-box) {
   width: 100%;
 }
 
@@ -852,13 +852,18 @@ code {
   max-width: 20rem;
 }
 
+.motion .sample:has(.dads-search-box__detail) {
+  align-content: start;
+  min-height: 17rem;
+}
+
 .motion .sample:has(> .dads-menu-list) {
   align-content: start;
   min-height: 15rem;
 }
 
 /* 高さが変わっても、タブやメニューの位置を動かさない */
-.plate:has(.dads-tab, .sample > .dads-menu-list) {
+.plate:has(.dads-tab, .sample > .dads-menu-list, .dads-search-box__detail) {
   align-items: start;
 }
 
