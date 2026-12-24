@@ -2,6 +2,7 @@
  * モーダルダイアログ
  * data-scroll: outer（既定。画面ごと流れる） / inner（枠の中だけ流れる）
  * --modal-dialog-width: 幅
+ * 閉じる動きをiPhoneでも見せるには dialog-motion.js が要る
  *
  * 画面いっぱいの <dialog> 自身に背景の色を付ける。::backdrop に付けると、
  * Safariで閉じるときに背景だけ先に消えるため
@@ -52,9 +53,17 @@
 }
 
 .dads-modal-dialog:modal {
-  --lav-modal-shown: 1;
   display: flex;
+}
+
+.dads-modal-dialog:modal:not([data-closing]) {
+  --lav-modal-shown: 1;
   background-color: rgb(27 18 60 / 0.55);
+}
+
+/* 動き終わってから閉じたとき */
+.dads-modal-dialog[data-closing]:not([open]) {
+  transition: none;
 }
 
 .dads-modal-dialog::backdrop {
@@ -95,7 +104,7 @@
   translate: 0 calc(24px * (1 - var(--lav-modal-shown)) * var(--lav-motion));
 }
 
-.dads-modal-dialog:modal .dads-modal-dialog__dialog {
+.dads-modal-dialog:modal:not([data-closing]) .dads-modal-dialog__dialog {
   opacity: 1;
   scale: 1;
   translate: 0 0;
@@ -106,11 +115,11 @@
 }
 
 @starting-style {
-  .dads-modal-dialog:modal {
+  .dads-modal-dialog:modal:not([data-closing]) {
     background-color: transparent;
   }
 
-  .dads-modal-dialog:modal .dads-modal-dialog__dialog {
+  .dads-modal-dialog:modal:not([data-closing]) .dads-modal-dialog__dialog {
     opacity: 0;
     scale: calc(1 - 0.08 * var(--lav-motion));
     translate: 0 calc(36px * var(--lav-motion));
@@ -269,7 +278,7 @@
 }
 
 @media (forced-colors: active) {
-  .dads-modal-dialog:modal {
+  .dads-modal-dialog:modal:not([data-closing]) {
     background-color: transparent;
   }
 

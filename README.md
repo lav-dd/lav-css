@@ -74,7 +74,9 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 
 メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
 
-モーダルダイアログとドロワーは `<dialog>` なので、開閉にスクリプトは要りません。開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
+モーダルダイアログとドロワーは `<dialog>` なので、スクリプトなしでも開閉できます。ただ、iPhoneのSafariでは閉じる動きが見えず、すぐ消えます。lavのスクリプト `dialog-motion.js` を読み込むと、動き終わってから閉じます。`command="close"` のボタンとEscキーに反応します。自分のコードから閉じるときは、`dialog.close()` の代わりに `closeDialog(dialog)` を呼びます。
+
+開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
 
 ```css
 html {
