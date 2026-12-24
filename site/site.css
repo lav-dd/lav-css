@@ -380,7 +380,7 @@ main {
   min-width: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-file-upload, .dads-carousel, nav:not([class])) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-file-upload, .dads-carousel, .dads-divider, .dads-emergency-banner, nav:not([class])) {
   width: 100%;
 }
 
@@ -392,8 +392,8 @@ main {
   resize: none;
 }
 
-/* 開いたカレンダーを、次の行より前に出す */
-:is(.tile, .plate, .motion):has(.dads-date-picker__calendar-button[aria-expanded="true"], .dads-date-picker__calendar-popover[data-closing]) {
+/* 開いたカレンダーとメニューを、次の行より前に出す */
+:is(.tile, .plate, .motion, .example):has(.dads-menu-list-box__opener[aria-expanded="true"], .dads-menu-list-box__popup[data-closing], .dads-date-picker__calendar-button[aria-expanded="true"], .dads-date-picker__calendar-popover[data-closing]) {
   position: relative;
   z-index: 2;
 }
@@ -451,7 +451,7 @@ main:has(.stage dialog) {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-carousel, nav:not([class]), ul) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-carousel, .dads-divider, .dads-emergency-banner, nav:not([class]), ul) {
   flex: 1 1 100%;
 }
 
@@ -459,7 +459,7 @@ main:has(.stage dialog) {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation, > .dads-search-box, > .dads-carousel, > .dads-horizontal-menu, > nav:not([class])) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation, > .dads-search-box, > .dads-carousel, > .dads-horizontal-menu, > .dads-divider, > .dads-emergency-banner, > [data-full-width], > nav:not([class])) {
   width: 100%;
 }
 
@@ -650,7 +650,7 @@ main:has(.stage dialog) {
 }
 
 /* 使用例の ul の中に置くので、記号を1段目に戻す */
-.sample > .dads-list:not([data-marker]) {
+:is(.sample, .sample > .dads-blockquote) > .dads-list:not([data-marker]) {
   list-style-type: disc;
 }
 
@@ -659,6 +659,14 @@ main:has(.stage dialog) {
 }
 
 .demo > .dads-carousel {
+  max-width: 28rem;
+}
+
+.demo > .dads-image {
+  max-width: 17rem;
+}
+
+.demo > .dads-blockquote {
   max-width: 28rem;
 }
 

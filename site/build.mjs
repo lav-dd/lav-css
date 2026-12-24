@@ -125,7 +125,7 @@ const page = ({ title, description, id, body, toc = "", scripts = "" }) => `<!DO
 <link rel="stylesheet" href="src/lav.css">
 <link rel="stylesheet" href="states.css">
 <link rel="stylesheet" href="site.css">
-${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab", "tab-aria", "tab-motion", "scroll-shadow", "menu-list", "dialog-motion", "page-navigation-motion", "progress-indicator", "calendar", "calendar-motion", "date-picker", "date-picker-motion", "file-upload", "file-upload-motion", "mega-menu", "mega-menu-motion", "toc-motion", "carousel", "carousel-motion"].map((name) => `<script type="module" src="src/components/${name}.js"></script>`).join("\n")}
+${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab", "tab-aria", "tab-motion", "scroll-shadow", "menu-list", "dialog-motion", "page-navigation-motion", "progress-indicator", "calendar", "calendar-motion", "date-picker", "date-picker-motion", "file-upload", "file-upload-motion", "mega-menu", "mega-menu-motion", "toc-motion", "carousel", "carousel-motion", "menu-list-box", "language-selector", "menu-list-box-motion"].map((name) => `<script type="module" src="src/components/${name}.js"></script>`).join("\n")}
 <script type="module" src="site.js"></script>
 </head>
 <body data-page="${id}">
@@ -196,7 +196,7 @@ const control = (c) => {
   if (c.kind === "text")
     return `<div class="dads-form-control-label" data-size="sm"><label class="dads-form-control-label__label" for="${id}">${c.label}</label><div class="dads-form-control-label__field"><span class="dads-input-text"><input id="${id}" class="dads-input-text__input" type="text" data-size="md" maxlength="24" autocomplete="off" value="${esc(c.value)}" data-control="${c.name}"></span></div></div>`;
   if (c.kind === "select")
-    return `<div class="dads-form-control-label" data-size="sm"><label class="dads-form-control-label__label" for="${id}">${c.label}</label><div class="dads-form-control-label__field"><span class="dads-select"><span class="dads-select__control"><select id="${id}" class="dads-select__select" data-size="md" autocomplete="off" data-control="${c.name}">${c.options.map((o) => `<option${o === c.value ? " selected" : ""}>${o}</option>`).join("")}</select><svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/></svg></span></span></div></div>`;
+    return `<div class="dads-form-control-label" data-size="sm"><label class="dads-form-control-label__label" for="${id}">${c.label}</label><div class="dads-form-control-label__field"><span class="dads-select"><span class="dads-select__control"><select id="${id}" class="dads-select__select" data-size="md" autocomplete="off" data-control="${c.name}">${c.options.map(([value, label]) => `<option value="${value}"${value === c.value ? " selected" : ""}>${label}</option>`).join("")}</select><svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/></svg></span></span></div></div>`;
   return `<fieldset class="seg" style="--n: ${c.options.length}"><legend>${c.label}</legend><div>${c.options.map(([value, label], i) => `<label style="--i: ${i}"><input type="radio" name="${id}" value="${value}" autocomplete="off"${value === c.value ? " checked" : ""} data-control="${c.name}"><span>${label}</span></label>`).join("")}<i></i></div></fieldset>`;
 };
 
@@ -235,7 +235,7 @@ const componentPage = (c, i) => {
 ${c.motion.map((m, n) => motionCard(c, m, n)).join("\n")}
 </ul>`,
     },
-    { id: "examples", name: "使用例", body: `<ul class="examples">\n${c.examples.map(example).join("\n")}\n</ul>` },
+    c.examples.length && { id: "examples", name: "使用例", body: `<ul class="examples">\n${c.examples.map(example).join("\n")}\n</ul>` },
     {
       id: "attrs",
       name: "属性とクラス",

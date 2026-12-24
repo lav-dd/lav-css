@@ -272,9 +272,12 @@ const startIndex = () => {
     carousel: (t) => $("[data-js-next-slide-button]", t).click(),
     heading: (t) => restart($(".dads-heading", t)),
     "step-navigation": (t) => restart($(".dads-step-navigation", t)),
+    blockquote: (t) => restart($(".dads-blockquote", t)),
+    divider: (t) => $$(".dads-divider", t).forEach(restart),
+    "emergency-banner": (t) => restart($(".dads-emergency-banner", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"], "date-picker": [".dads-date-picker__calendar-button", "is-hover"], "mega-menu": ["button", "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"], "date-picker": [".dads-date-picker__calendar-button", "is-hover"], "mega-menu": ["button", "is-hover"], image: ["a", "is-hover"], "utility-link": [".dads-utility-link:last-child", "is-hover"], "menu-list-box": ["[data-js-opener]", "is-hover"], "language-selector": ["[data-js-opener]", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -285,7 +288,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation", "calendar", "date-picker", "file-upload", "carousel", "toc", "horizontal-menu", "mega-menu"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation", "calendar", "date-picker", "file-upload", "carousel", "toc", "horizontal-menu", "mega-menu", "blockquote", "utility-link", "divider", "image", "menu-list-box", "emergency-banner", "language-selector"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -500,6 +503,8 @@ const startComponent = (component) => {
   const playCard = async (card) => {
     if (still.matches || card.dataset.busy) return;
     card.dataset.busy = "1";
+    /* 「再生」を押したクリックが終わるのを待つ。開いたメニューが、外側のクリックとして閉じるのを防ぐ */
+    await wait(0);
     const box = $(".sample", card);
     const { play, on, ease } = card.dataset;
     const duration = card.dataset.ms * (isOn(slow) ? 5 : 1);

@@ -1114,10 +1114,132 @@ ${shown
 </dads-carousel>`;
 };
 
+/* 引用ブロック */
+const quoteBodies = {
+  one: `<p>商品の到着から8日以内であれば、返品できます。返品の送料はお客様の負担です。</p>`,
+  many: `<p>商品の到着から8日以内であれば、返品できます。</p>
+  <p>開封した商品と、名入れをした商品は返品できません。</p>`,
+  list: `<p>次の商品は返品できません。</p>
+  <ul class="dads-list" data-spacing="4">
+    <li>開封した商品</li>
+    <li>名入れをした商品</li>
+  </ul>`,
+};
+const blockquote = ({ body = "one" } = {}) => `<blockquote class="dads-blockquote">
+  ${quoteBodies[body]}
+</blockquote>`;
+
+/* 説明リスト。marker: "" / bullet / number / icon */
+const orderFacts = [["注文番号", "A-20261224"], ["配送方法", "宅配便"], ["お届け予定", "12月27日の午前中"]];
+const descriptionList = ({ marker = "", items = orderFacts }) => {
+  const mark = (i) => ({ number: `<span>${i + 1}.</span>`, icon: `<span>${checkIcon("").replace(' class=""', "").replace(/"24"/g, '"20"').replace(/\n\s*/g, "")}</span>` })[marker] ?? "";
+  const type = { bullet: "bullet", number: "custom", icon: "custom" }[marker];
+  return `<dl class="dads-description-list"${when(type, ` data-marker="${type}"`)}>
+${items.map(([term, text], i) => `  <div class="dads-description-list__item">
+    <dt>${mark(i)}${term}</dt>
+    <dd>${text}</dd>
+  </div>`).join("\n")}
+</dl>`;
+};
+
+const divider = ({ tag = "hr", color = "solid-gray-420", line = "solid", width = "1" } = {}) =>
+  `<${tag} class="dads-divider" data-color="${color}" data-style="${line}" data-width="${width}">${when(tag === "div", "</div>")}`;
+
+const image = ({ n = 1, alt = "山と太陽の絵", caption = "dashed", bordered = true, full = false, link = false }) => {
+  const tag = link ? "a" : "div";
+  return `<figure class="dads-image"${when(full, " data-full-width")}>
+  <${tag} class="dads-image__image-area"${when(link, ' href="#"')}${when(bordered && !link, " data-bordered")}>
+    <img class="dads-image__img" src="images/slide-${n}.svg" width="480" height="270" alt="${alt}">
+  </${tag}>${when(caption, `
+  <figcaption class="dads-image__caption"${when(caption !== "plain", ` data-style="${caption}"`)}>夏の企画展のメインビジュアル</figcaption>`)}
+</figure>`;
+};
+
+const emergencyBanner = ({ time = true, action = true } = {}) => `<article class="dads-emergency-banner">
+  <header class="dads-emergency-banner__header">
+    <h2 class="dads-emergency-banner__heading">【緊急】大雪のため、北海道への配送を停止しています</h2>${when(time, `
+    <time class="dads-emergency-banner__timestamp" datetime="2026-12-24T06:00:00+09:00">2026年12月24日 06:00更新</time>`)}
+  </header>
+  <div class="dads-emergency-banner__body">
+    <p>再開の見込みは立っていません。発送前の注文は、注文履歴から取り消せます。</p>
+  </div>${when(action, `
+  <div class="dads-emergency-banner__action">
+    <a class="dads-emergency-banner__button" href="#" target="_blank">
+      配送状況を確認する
+      <span class="dads-emergency-banner__button-icon">
+        ${indent(newTabIcon("dads-emergency-banner__button-icon-glyph"), 8)}
+      </span>
+    </a>
+  </div>`)}
+</article>`;
+
+const helpIcon = `<svg class="dads-utility-link__lead-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentcolor" stroke-width="2" aria-hidden="true">
+  <circle cx="12" cy="12" r="9"/>
+  <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16v1.5"/>
+</svg>`;
+const utilityLink = ({ label = "ヘルプ", icon = false, tab: newTab = false }) => `<a class="dads-utility-link" href="#"${when(newTab, ' target="_blank"')}>${when(icon, `
+  ${indent(helpIcon, 2)}`)}
+  <span class="dads-utility-link__label">${esc(label)}</span>${when(newTab, `
+  ${indent(newTabIcon("dads-utility-link__tail-icon"), 2)}`)}
+</a>`;
+
+/* メニューリストボックスとランゲージセレクターのボタン */
+const boxOpener = ({ id, label, icon = "", size = "md", look = "outlined", weight = "normal", attrs }) => `<button id="${id}-opener" class="dads-menu-list-box__opener" type="button" data-js-opener ${attrs} aria-expanded="false" data-size="${size}" data-style="${look}" data-text-weight="${weight}">${when(icon, `
+  <svg class="dads-menu-list-box__opener-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+    <path d="${icon}"/>
+  </svg>`)}
+  ${label}
+  <svg class="dads-menu-list-box__opener-arrow" width="16" height="16" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+    <path d="m20.5 6.6-8 8-8-8L3.1 8l9.4 9.4L21.9 8l-1.4-1.4Z"/>
+  </svg>
+</button>`;
+const boxActions = {
+  編集: "M4 20v-4.2L15.8 4 20 8.2 8.2 20H4Zm2-2h1.4l9.8-9.8-1.4-1.4L6 16.6V18Z",
+  複製: "M8 3h12v14H8V3Zm2 2v10h8V5h-8ZM4 7h2v12h10v2H4V7Z",
+  削除: "M9 3h6v2h5v2H4V5h5V3ZM6 8h12v13H6V8Zm2 2v9h8v-9H8Z",
+};
+const menuListBox = ({ id, icons = true, ...o }) => `<dads-menu-list-box class="dads-menu-list-box">
+  ${indent(boxOpener({ ...o, id, label: "操作", attrs: `aria-controls="${id}-menu" aria-haspopup="menu"` }), 2)}
+  <div class="dads-menu-list-box__popup" data-js-popup hidden>
+    <div class="dads-menu-list">
+      <ul id="${id}-menu" class="dads-menu-list__list" data-js-menu role="menu" aria-labelledby="${id}-opener">
+${Object.entries(boxActions).map(([label, path]) => `        <li role="presentation">
+          <button class="dads-menu-list__item" type="button" data-type="box" data-size="regular" role="menuitem" data-js-menu-item>${when(icons, `
+            <svg class="dads-menu-list__front-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentcolor" aria-hidden="true">
+              <path d="${path}"/>
+            </svg>`)}
+            <span class="dads-menu-list__label">${label}</span>
+          </button>
+        </li>`).join("\n")}
+      </ul>
+    </div>
+  </div>
+</dads-menu-list-box>`;
+
+const globe = "M12 21.5A9.5 9.5 0 0 1 2.5 12c0-5.2 4.3-9.5 9.5-9.5s9.6 4.3 9.5 9.5c0 5.2-4.3 9.5-9.5 9.5Zm0-1.5c1-1.3 1.7-2.8 2.1-4.3H10c.4 1.5 1 3 2.1 4.3Zm-2-.3c-.8-1.2-1.4-2.6-1.7-4H5c1 2 3 3.5 5.2 4Zm4 0c2.2-.5 4-2 5-4h-3.3c-.4 1.4-1 2.8-1.8 4Zm-9.7-5.5H8a13 13 0 0 1 0-4.4H4.3a8 8 0 0 0 0 4.4Zm5.2 0h5c.2-1.5.2-3 0-4.4h-5c-.2 1.5-.2 3 0 4.4Zm6.5 0h3.7a8 8 0 0 0 0-4.4H16c.2 1.5.2 3 0 4.4Zm-.3-5.9H19c-1-2-3-3.5-5.2-4 .8 1.2 1.4 2.6 1.8 4Zm-5.8 0H14A12 12 0 0 0 12 4a12 12 0 0 0-2.1 4.3Zm-5 0h3.4c.4-1.4 1-2.8 1.8-4-2.3.5-4.1 2-5.2 4Z";
+const languages = [["ja", "日本語"], ["en", "English"], ["zh-cn", "简体中文"], ["ko", "한국어"], ["vi", "Tiếng Việt"]];
+const languageSelector = ({ id, now = "ja", ...o }) => `<dads-language-selector class="dads-language-selector">
+  <div class="dads-menu-list-box">
+    ${indent(boxOpener({ ...o, id, label: "Language", icon: globe, attrs: `aria-controls="${id}-popup"` }), 4)}
+    <div id="${id}-popup" class="dads-menu-list-box__popup" data-js-popup hidden>
+      <div class="dads-menu-list">
+        <ul class="dads-menu-list__list" data-js-menu>
+${languages.map(([lang, label]) => `          <li>
+            <a class="dads-menu-list__item" data-js-menu-item href="#" lang="${lang}" hreflang="${lang}" data-type="box" data-size="regular"${when(lang === now, ' data-current aria-current="true"')}>
+              ${indent(checkIcon("dads-menu-list__front-icon dads-language-selector__check"), 14)}
+              <span class="dads-menu-list__label">${label}</span>
+            </a>
+          </li>`).join("\n")}
+        </ul>
+      </div>
+    </div>
+  </div>
+</dads-language-selector>`;
+
 const seg = (name, label, options, value) => ({ kind: "seg", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 const toggle = (name, label, value = false) => ({ kind: "switch", name, label, value });
 const text = (name, label, value) => ({ kind: "text", name, label, value });
-const pick = (name, label, options, value) => ({ kind: "select", name, label, options, value });
+const pick = (name, label, options, value) => ({ kind: "select", name, label, options: options.map((o) => [o, o].flat().slice(0, 2)), value });
 
 const errors = { name: "＊氏名を入力してください。", memo: "＊お問い合わせ内容を入力してください。", pref: "＊都道府県を選んでください。" };
 const focusMotion = { name: "フォーカスしたとき", dur: ["slow", 1], ease: "spring", note: "外側に輪が5px広がる", play: "focus" };
@@ -2360,6 +2482,207 @@ document.querySelector("#visit").addEventListener("date-selected", ({ detail }) 
       ["data-js-unit", [], "番号の前に付けて読み上げる言葉。例: スライド"],
       ["data-js-slide", [], "「すべてのスライド」の中の、1枚ごとの li に付ける。全部の画像をここに書く"],
       ["aria-label", [], "カルーセルの名前。見出しがあるときは、代わりに aria-labelledby で見出しのidを書く"],
+    ],
+  },
+  {
+    id: "blockquote",
+    name: "引用ブロック",
+    cls: "dads-blockquote",
+    cat: "表示",
+    words: "引用文 blockquote",
+    lead: "ほかの文書から引用した文章を、地の文と分けて見せます。",
+    tile: () => blockquote(),
+    controls: [seg("body", "中身", [["one", "段落1つ"], ["many", "段落2つ"], ["list", "リスト"]], "one")],
+    render: (s) => blockquote(s),
+    motion: [{ name: "表示されたとき", dur: ["slow", 1], ease: "spring", note: "左上と右下のかぎ括弧が、内側から外へ14px動いて出る", play: "replay" }],
+    examples: [
+      { title: "リストを入れる", html: blockquote({ body: "list" }), note: "最初と最後の要素の外側の余白は、自動で消えます。" },
+    ],
+    attrs: [["dads-blockquote", [], "blockquote タグに付ける。中には p やリストを入れる"]],
+  },
+  {
+    id: "description-list",
+    name: "説明リスト",
+    cls: "dads-description-list",
+    cat: "表示",
+    words: "定義リスト dl dt dd 用語",
+    lead: "項目名と説明を組にして並べます。",
+    tile: () => descriptionList({}),
+    controls: [seg("marker", "マーカー", [["", "なし"], ["bullet", "点"], ["number", "番号"], ["icon", "アイコン"]], "")],
+    render: (s) => descriptionList(s),
+    motion: [],
+    examples: [
+      { title: "番号を付ける", html: descriptionList({ marker: "number", items: [["商品を箱に入れる", "届いたときの箱を使えます。"], ["伝票を貼る", "箱に入っている返品用の伝票を使います。"]] }), note: "番号は、dt の最初の span に書きます。" },
+    ],
+    attrs: [
+      ["data-marker", ["bullet", "custom"], "bulletは点を付ける。customは dt の最初の span に、番号やアイコンを書く"],
+      ["dads-description-list__item", [], "dt と dd の組を囲む div に付けるクラス"],
+    ],
+  },
+  {
+    id: "divider",
+    name: "ディバイダー",
+    cls: "dads-divider",
+    cat: "表示",
+    words: "区切り線 罫線 hr",
+    lead: "内容の区切りに横線を引きます。",
+    tile: () => [divider(), divider({ line: "dashed", width: "2" }), divider({ color: "black", width: "4" })].join("\n"),
+    controls: [
+      seg("color", "色", [["solid-gray-420", "gray-420"], ["solid-gray-536", "gray-536"], "black"], "solid-gray-420"),
+      seg("line", "線の種類", ["solid", "dashed"], "solid"),
+      seg("width", "太さ", ["1", "2", "3", "4"], "1"),
+    ],
+    render: (s) => divider(s),
+    motion: [{ name: "表示されたとき", dur: ["slow", 1.4], ease: "out", note: "線が左から右へ伸びる", play: "replay", state: { width: "4" } }],
+    examples: [
+      { title: "話題を区切る", html: `<p>ご注文ありがとうございます。</p>\n${divider()}\n<p>領収書は、注文履歴から発行できます。</p>` },
+      { title: "飾りとして引く", html: `${divider({ tag: "div", color: "black", width: "2" })}\n<p>配送について</p>`, note: "話題の区切りではない線には、hr ではなく div を使います。" },
+    ],
+    attrs: [
+      ["data-color", ["solid-gray-420", "solid-gray-536", "black"], "線の色"],
+      ["data-style", ["solid", "dashed"], "実線か破線か"],
+      ["data-width", ["1", "2", "3", "4"], "線の太さ。単位はpx"],
+    ],
+  },
+  {
+    id: "image",
+    name: "画像",
+    cls: "dads-image",
+    cat: "表示",
+    words: "写真 図 キャプション figure img",
+    lead: "画像を角丸で表示します。キャプションやリンクを付けられます。",
+    tile: () => image({ link: true, caption: "" }),
+    controls: [
+      seg("caption", "キャプション", [["", "なし"], ["plain", "枠なし"], "dashed", "solid"], "dashed"),
+      toggle("bordered", "枠線", true),
+      toggle("link", "リンク"),
+      toggle("full", "幅いっぱい"),
+    ],
+    render: (s) => image(s),
+    motion: [
+      { name: "リンクのホバー", dur: ["slow", 1.4], ease: "out", note: "画像が枠の中で1.05倍になり、枠線が1pxから3pxになる", play: "hover", on: "a", state: { link: true, caption: "" } },
+      { name: "リンクを押したとき", dur: ["slow", 1], ease: "spring", note: "0.98倍に縮む", play: "press", on: "a", state: { link: true, caption: "" } },
+    ],
+    examples: [
+      { title: "リンクにする", html: image({ n: 2, alt: "海とヨットの絵", link: true, caption: "plain" }), note: "枠の div を a に替えます。枠線はリンクの色になります。" },
+    ],
+    attrs: [
+      ["data-full-width", [], "置いた場所の幅いっぱいに広げる。figure に付ける"],
+      ["data-bordered", [], "枠線を付ける。dads-image__image-area に付ける"],
+      ["data-style", ["dashed", "solid"], "キャプションの枠。書かなければ枠なし"],
+    ],
+  },
+  {
+    id: "emergency-banner",
+    name: "緊急時バナー",
+    cls: "dads-emergency-banner",
+    cat: "表示",
+    words: "災害 警告 重要 お知らせ",
+    lead: "災害や大きな障害など、すぐに読んでほしい情報をページの上に出します。",
+    tile: () => emergencyBanner({ action: false }),
+    controls: [toggle("time", "更新日時", true), toggle("action", "ボタン", true)],
+    render: (s) => emergencyBanner(s),
+    motion: [
+      { name: "表示されたとき", dur: ["slow", 1.8], ease: "out", note: "下から出たあと、赤い輪が外へ16px広がって消える。2回繰り返す", play: "replay", state: { action: false } },
+      { name: "ボタンのホバー", dur: ["slow", 1], ease: "spring", note: "2px上がり、アイコンが右上へ2px寄る", play: "hover", on: ".dads-emergency-banner__button" },
+    ],
+    examples: [],
+    attrs: [
+      ["dads-emergency-banner__timestamp", [], "更新日時の time タグに付けるクラス。datetime も書く"],
+      ["dads-emergency-banner__body", [], "本文を囲むクラス"],
+      ["dads-emergency-banner__button", [], "詳しいページへのリンクに付けるクラス"],
+    ],
+  },
+  {
+    id: "utility-link",
+    name: "ユーティリティーリンク",
+    cls: "dads-utility-link",
+    cat: "操作",
+    words: "補助 ヘッダー フッター a",
+    lead: "ヘルプやお問い合わせなど、ヘッダーやフッターに置く補助的なリンクです。",
+    tile: () => [utilityLink({ icon: true }), utilityLink({ label: "採用情報", tab: true })].join("\n"),
+    controls: [text("label", "文字", "ヘルプ"), toggle("icon", "前のアイコン", true), toggle("tab", "新しいタブで開く")],
+    render: (s) => utilityLink(s),
+    motion: [
+      { name: "ホバーの下線", dur: ["base", 1.6], ease: "out", note: "下線が左から1pxから2pxに変わる", play: "hover" },
+      { name: "ホバーのアイコン", dur: ["slow", 1], ease: "spring", note: "後ろのアイコンが右上へ2px寄る", play: "hover", state: { tab: true } },
+    ],
+    examples: [
+      { title: "横に並べる", html: `<div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem">\n  ${indent([utilityLink({}), utilityLink({ label: "お問い合わせ" }), utilityLink({ label: "採用情報", tab: true })].join("\n"), 2)}\n</div>` },
+    ],
+    attrs: [
+      ["dads-utility-link__label", [], "リンクの文字に付けるクラス。下線はここに付く"],
+      ["dads-utility-link__lead-icon", [], "文字の前のアイコンに付けるクラス"],
+      ["dads-utility-link__tail-icon", [], "文字の後ろのアイコンに付けるクラス"],
+    ],
+  },
+  {
+    id: "menu-list-box",
+    name: "メニューリストボックス",
+    cls: "dads-menu-list-box",
+    cat: "操作",
+    words: "ドロップダウン ポップアップ メニュー",
+    lead: "ボタンを押すと、操作の一覧が開きます。矢印キーでも選べます。",
+    tile: () => menuListBox({ id: "t-menu" }),
+    controls: [
+      seg("look", "スタイル", ["text", "outlined", "filled"], "outlined"),
+      seg("size", "サイズ", ["md", "sm"], "md"),
+      seg("weight", "文字の太さ", ["normal", "bold"], "normal"),
+      toggle("icons", "項目のアイコン", true),
+    ],
+    render: (s, id = "") => menuListBox({ ...s, id: `${id}box` }),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 0.8], ease: "spring", note: "一覧が10px上から0.9倍で出て、項目が40msずつ遅れて並ぶ。矢印は180度回る", play: "expand", on: "[data-js-opener]" },
+      { name: "閉じたとき", dur: ["base", 1], ease: "in-out", note: "8px上がりながら薄くなる", play: "collapse", on: "[data-js-opener]" },
+    ],
+    examples: [
+      {
+        title: "選んだ項目を受け取る",
+        html: `<div id="row-menu">\n  ${indent(menuListBox({ id: "row" }), 2)}\n</div>\n<p id="row-result" role="status">まだ選ばれていません</p>`,
+        script: `const result = document.querySelector("#row-result");
+document.querySelector("#row-menu").addEventListener("menuitemselect", (event) => {
+  result.textContent = \`「\${event.detail.selectedValue}」を選びました\`;
+});`,
+        note: "項目を選ぶと menuitemselect イベントが起きます。",
+      },
+    ],
+    scripts: ["menu-list-box.js", "menu-list-box-motion.js"],
+    scriptNote: "menu-list-box.js が開閉と矢印キーの操作を受け持ちます。menu-list-box-motion.js は、薄くなりながら閉じる動きを付け、画面の右にはみ出す一覧を左へずらします。menu-list.css も使います。",
+    attrs: [
+      ["data-style", ["text", "outlined", "filled"], "ボタンの見た目"],
+      ["data-size", ["sm", "md"], "ボタンのサイズ"],
+      ["data-text-weight", ["normal", "bold"], "ボタンの文字の太さ"],
+      ["aria-controls", [], "一覧の ul の id を書く"],
+      ["data-js-menu-item", [], "選べる項目に付ける。role=\"menuitem\" も書く"],
+    ],
+  },
+  {
+    id: "language-selector",
+    name: "ランゲージセレクター",
+    cls: "dads-language-selector",
+    cat: "操作",
+    words: "言語切り替え 多言語 翻訳",
+    lead: "ページの言語を切り替えるリンクを、ボタンから開く一覧にまとめます。",
+    tile: () => languageSelector({ id: "t-language" }),
+    controls: [
+      seg("look", "スタイル", ["text", "outlined", "filled"], "text"),
+      seg("size", "サイズ", ["md", "sm"], "sm"),
+      pick("now", "今の言語", languages, "ja"),
+    ],
+    render: (s, id = "") => languageSelector({ ...s, id: `${id}language` }),
+    motion: [
+      { name: "開いたとき", dur: ["slow", 0.8], ease: "spring", note: "一覧が10px上から0.9倍で出て、最後に今の言語のチェックが弾んで出る", play: "expand", on: "[data-js-opener]" },
+      { name: "閉じたとき", dur: ["base", 1], ease: "in-out", note: "8px上がりながら薄くなる", play: "collapse", on: "[data-js-opener]" },
+    ],
+    examples: [],
+    scripts: ["language-selector.js", "menu-list-box-motion.js"],
+    scriptNote: "language-selector.js が開閉と矢印キーの操作を受け持ちます。menu-list-box-motion.js は、薄くなりながら閉じる動きを付け、画面の右にはみ出す一覧を左へずらします。menu-list.css と menu-list-box.css も使います。",
+    attrs: [
+      ["href", [], "その言語のページのURL"],
+      ["lang", [], "項目の文字の言語。hreflang には、リンク先のページの言語を書く"],
+      ["data-current", [], "今の言語に付ける。aria-current=\"true\" も書く。チェックはこの項目にだけ出る"],
+      ["data-style", ["text", "outlined", "filled"], "ボタンの見た目"],
+      ["data-size", ["sm", "md"], "ボタンのサイズ"],
     ],
   },
 ];
