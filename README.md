@@ -12,7 +12,6 @@
 - `src/motion.css`：ふわっと出る、順番に出る、などの動き
 - `src/components/`：部品のCSSとJavaScript
 - `src/lav.js`：部品のJavaScriptをまとめて読み込むファイル
-- `src/tailwind.css`：Tailwind CSS v4で使うための設定
 - `dist/`：`src` を1ファイルずつにまとめたもの
 
 | 部品 | ファイル | 主なクラス名 |
@@ -183,39 +182,6 @@ import "lav-css/components/button.css";
 
 - `lav.js` はブラウザの中でだけ動きます。Next.jsなど、サーバーでもコードが動く環境では、`useEffect` の中で `import("lav-css/lav.js")` と書きます。
 - Viteは、標準の設定では `light-dark()` を古いブラウザ向けに書き換えます。書き換えると、`<html>` 以外に付けた `data-theme` が効きません。避けるには `build.cssTarget` を `["chrome123", "firefox128", "safari17.5"]` にします。
-
-### Tailwind CSSと使う
-
-v4用です。`lav.css` の代わりに `tailwind.css` を読み込みます。
-
-```css
-@import "lav-css/fonts.css";
-@import "tailwindcss";
-@import "lav-css/tailwind.css";
-```
-
-`fonts.css` は必ず最初に書きます。後ろに書くと、書体が読み込まれません。
-
-部品は `components` レイヤーに入るので、Tailwindのクラスで上書きできます。
-
-```html
-<button class="dads-button mt-4 w-full" type="button" data-type="solid-fill" data-size="md">保存する</button>
-```
-
-lavの値も、Tailwindのクラスで使えます。
-
-| 種類 | クラスの例 |
-|---|---|
-| 紫の段階 | `bg-lav-900`、`text-lav-700`（50〜1200） |
-| 役割で選ぶ色 | `bg-lav-surface`、`text-lav-muted`、`border-lav-border` |
-| 書体 | `font-lav` |
-| 角丸 | `rounded-lav-card`、`rounded-lav-tile`、`rounded-lav-field` |
-| 影 | `shadow-lav-rest`、`shadow-lav-lift`、`shadow-lav-glow` |
-| 動き | `animate-lav-enter`、`animate-lav-pop`、`animate-lav-drop`、`ease-lav-spring` |
-
-役割で選ぶ色はライトとダークで切り替わるので、`dark:` は要りません。全部の名前は `src/tailwind.css` にあります。
-
-Tailwindは `<p>` や `<ul>` の余白を消します。引用ブロックやモーダルダイアログの中に書いた文章の余白は、`space-y-4` などで付けてください。
 
 ### ページの背景と文字色
 
