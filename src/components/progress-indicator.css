@@ -1,0 +1,224 @@
+/*
+ * プログレスインジケーター。進み具合は value、表示するかどうかは active で切り替える
+ * data-type: stacked / stacked-underlay / inlined
+ */
+
+.dads-progress-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 0.5rem;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-progress-indicator[data-type="stacked"] {
+  flex-direction: column;
+}
+
+.dads-progress-indicator[data-type="stacked-underlay"] {
+  flex-direction: column;
+  box-sizing: border-box;
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  padding: 1.5rem;
+  box-shadow: var(--lav-shadow-lift);
+}
+
+.dads-progress-indicator[data-type="stacked-underlay"]:has(
+    .dads-progress-indicator__spinner,
+    .dads-progress-indicator__static
+  ) {
+  min-width: 8rem;
+  min-height: 8rem;
+  padding: 1rem;
+}
+
+/* active の付け外しで、ふくらんで出て、縮んで消える */
+
+dads-progress-indicator {
+  transition:
+    opacity var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-spring),
+    display var(--lav-duration-base) allow-discrete;
+}
+
+@starting-style {
+  dads-progress-indicator[active] {
+    opacity: 0;
+    scale: calc(1 - 0.15 * var(--lav-motion));
+  }
+}
+
+dads-progress-indicator:not([active]) {
+  display: none;
+  opacity: 0;
+  scale: calc(1 - 0.15 * var(--lav-motion));
+}
+
+/* 線 */
+
+.dads-progress-indicator__track {
+  stroke: currentcolor;
+  color: var(--lav-color-soft-active);
+}
+
+/* 0%のときに丸い端だけが見えないよう、すき間を線より長くする */
+.dads-progress-indicator__bar {
+  color: var(--lav-color-link);
+  stroke-dasharray: 100 110;
+  stroke-dashoffset: calc(100 - clamp(0, var(--value, 35), 100));
+  transition: stroke-dashoffset var(--lav-duration-slow) var(--lav-ease-out);
+}
+
+/* 線の縁取りは使わない。コントラストを上げる設定のときだけ出す */
+.dads-progress-indicator__border {
+  display: none;
+}
+
+/* 円 */
+
+.dads-progress-indicator__spinner {
+  flex-shrink: 0;
+}
+
+.dads-progress-indicator__spinner g {
+  transform-origin: center;
+}
+
+.dads-progress-indicator__spinner .dads-progress-indicator__bar {
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.dads-progress-indicator__spinner[data-indeterminate] > g {
+  animation: lav-spinner-turn 2s linear infinite;
+}
+
+.dads-progress-indicator__spinner[data-indeterminate] .dads-progress-indicator__bar {
+  animation: lav-spinner-dash 1.5s ease-in-out infinite;
+}
+
+@keyframes lav-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 頭が先に伸び、しっぽが追いつく */
+@keyframes lav-spinner-dash {
+  0% {
+    stroke-dasharray: 1 200;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 70 200;
+    stroke-dashoffset: -14;
+  }
+
+  100% {
+    stroke-dasharray: 70 200;
+    stroke-dashoffset: -99;
+  }
+}
+
+/* 横棒。線の太さは4pxから8pxにする */
+
+.dads-progress-indicator__linear {
+  flex-shrink: 0;
+  max-width: 100%;
+  height: 0.5rem;
+  border-radius: var(--border-radius-full);
+  overflow: hidden;
+}
+
+.dads-progress-indicator__linear :is(.dads-progress-indicator__track, .dads-progress-indicator__bar) {
+  stroke-width: 8px;
+}
+
+.dads-progress-indicator__linear[data-indeterminate] .dads-progress-indicator__bar {
+  animation: lav-linear-dash 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+/* 左の外から入り、伸びながら進んで、縮みながら右へ抜ける */
+@keyframes lav-linear-dash {
+  0% {
+    stroke-dasharray: 20 200;
+    stroke-dashoffset: 20;
+  }
+
+  50% {
+    stroke-dasharray: 60 200;
+    stroke-dashoffset: -15;
+  }
+
+  100% {
+    stroke-dasharray: 20 200;
+    stroke-dashoffset: -100;
+  }
+}
+
+/* 100%まで進んだら、線が届いたところで1回はずむ */
+dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dads-progress-indicator__linear) {
+  animation: lav-progress-done var(--lav-duration-slow) var(--lav-ease-out)
+    calc(var(--lav-duration-slow) * 0.6);
+}
+
+@keyframes lav-progress-done {
+  35% {
+    scale: calc(1 + 0.14 * var(--lav-motion));
+  }
+
+  65% {
+    scale: calc(1 - 0.05 * var(--lav-motion));
+  }
+}
+
+/* 動かないアイコン */
+
+.dads-progress-indicator__static {
+  color: var(--lav-color-link);
+}
+
+.dads-progress-indicator__percentage span {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: right;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 動きを減らす設定では、一部だけ塗った形で止める */
+@media (prefers-reduced-motion: reduce) {
+  .dads-progress-indicator :is(g, .dads-progress-indicator__bar) {
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .dads-progress-indicator[data-type="stacked-underlay"] {
+    border: 1px solid CanvasText;
+  }
+
+  .dads-progress-indicator__track {
+    color: Canvas;
+  }
+
+  .dads-progress-indicator__border {
+    display: inline;
+  }
+
+  .dads-progress-indicator__bar,
+  .dads-progress-indicator__border,
+  .dads-progress-indicator__static {
+    color: CanvasText;
+  }
+}

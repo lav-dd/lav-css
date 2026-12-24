@@ -20,8 +20,11 @@
 @import "./components/modal-dialog.css";
 @import "./components/notice-block.css";
 @import "./components/notification-banner.css";
+@import "./components/page-navigation.css";
+@import "./components/progress-indicator.css";
 @import "./components/radio.css";
 @import "./components/resource-list.css";
+@import "./components/search-box.css";
 @import "./components/select.css";
 @import "./components/step-navigation.css";
 @import "./components/switch-mode.css";

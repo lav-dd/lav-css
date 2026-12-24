@@ -41,12 +41,15 @@
 | ハンバーガーメニューボタン | `hamburger-menu-button.css` | `dads-hamburger-menu-button`、`dads-hamburger-menu-icon-button` |
 | メニューリスト | `menu-list.css` | `dads-menu-list` |
 | ステップ表示 | `step-navigation.css` | `dads-step-navigation` |
+| 検索ボックス | `search-box.css` | `dads-search-box` |
+| ページナビゲーション | `page-navigation.css` | `dads-page-navigation` |
+| プログレスインジケーター | `progress-indicator.css` | `dads-progress-indicator` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の7つは、DADSのスクリプトをそのまま入れています。使うものだけ読み込みます。
+次の8つは、DADSのスクリプトです。使うものだけ読み込みます。`combobox-select.js` だけは、面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。ほかの7つは元のままです。
 
 | ファイル | 用途 |
 |---|---|
@@ -57,6 +60,7 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `tab.js` | タブを切り替える（Tabキーで移動） |
 | `tab-aria.js` | タブを切り替える（矢印キーで移動） |
 | `scroll-shadow.js` | 横にはみ出すテーブルの端に影を付ける |
+| `progress-indicator.js` | プログレスインジケーターの値を反映し、読み上げに伝える |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
@@ -66,9 +70,13 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 
 タブには、lavのスクリプト `tab-motion.js` も用意しています。`tab.js` か `tab-aria.js` と一緒に読み込むと、選択中の印が次のタブまで滑り、パネルの枠の高さが0.4秒ほどで変わります。
 
+ページナビゲーションの数字を書き換えるときは、lavのスクリプト `page-navigation-motion.js` を読み込むと、進んだ向きから数字が滑り込みます。ページの切り替えそのものは、使う側で行います。
+
 メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
 
-モーダルダイアログとドロワーは `<dialog>` なので、開閉にスクリプトは要りません。開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
+モーダルダイアログとドロワーは `<dialog>` なので、スクリプトなしでも開閉できます。ただ、iPhoneのSafariでは閉じる動きが見えず、すぐ消えます。lavのスクリプト `dialog-motion.js` を読み込むと、動き終わってから閉じます。`command="close"` のボタンとEscキーに反応します。自分のコードから閉じるときは、`dialog.close()` の代わりに `closeDialog(dialog)` を呼びます。
+
+開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
 
 ```css
 html {

@@ -1,0 +1,202 @@
+/*
+ * ページナビゲーション。乗せると矢印が進む向きに出て、押すとさらに飛ぶ
+ * 矢印だけのボタンの data-size: lg / md / sm / xs
+ */
+
+.dads-page-navigation {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-page-navigation [data-control="prev"] {
+  --_direction: -1;
+}
+
+.dads-page-navigation [data-control="next"] {
+  --_direction: 1;
+}
+
+.dads-page-navigation__counter {
+  min-width: 3.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 矢印だけのボタン */
+
+.dads-page-navigation__arrow-button {
+  --_size: 2.75rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--_size);
+  height: var(--_size);
+  border: 1px solid color-mix(in srgb, var(--lav-color-link) 35%, transparent);
+  border-radius: 50%;
+  background-color: var(--lav-color-surface);
+  padding: 0;
+  color: var(--lav-color-link);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    border-color var(--lav-duration-base) var(--lav-ease-out),
+    color var(--lav-duration-base) var(--lav-ease-out),
+    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+}
+
+.dads-page-navigation__arrow-button[data-size="md"] {
+  --_size: 2rem;
+}
+
+.dads-page-navigation__arrow-button[data-size="sm"] {
+  --_size: 1.5rem;
+}
+
+.dads-page-navigation__arrow-button[data-size="xs"] {
+  --_size: 1.25rem;
+}
+
+.dads-page-navigation__arrow-button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.dads-page-navigation__arrow-button[data-size="md"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.dads-page-navigation__arrow-button:is([data-size="sm"], [data-size="xs"]) svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* 小さいボタンも、押せる範囲は44pxにする */
+.dads-page-navigation__arrow-button:not([data-size="lg"])::after {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  margin: auto;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.dads-page-navigation__arrow-button:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-page-navigation__arrow-button:disabled {
+  border-color: var(--lav-color-border);
+  background-color: var(--lav-color-disabled-bg);
+  color: var(--lav-color-disabled-text);
+  cursor: default;
+}
+
+/* 矢印の動き。文字の付いたボタンの矢印も同じ */
+
+.dads-page-navigation__button-icon {
+  flex-shrink: 0;
+}
+
+.dads-page-navigation [data-control] svg {
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+@media (hover: hover) {
+  .dads-page-navigation__arrow-button:is(:any-link, :enabled):hover {
+    border-color: transparent;
+    background-color: var(--lav-color-soft);
+    color: var(--lav-color-link-hover);
+    scale: calc(1 + 0.08 * var(--lav-motion));
+  }
+
+  .dads-page-navigation .dads-button[data-control]:hover .dads-button__icon:is(:first-child, :last-child),
+  .dads-page-navigation__arrow-button:is(:any-link, :enabled):hover svg {
+    translate: calc(3px * var(--_direction, 0) * var(--lav-motion)) 0;
+    rotate: none;
+    scale: none;
+  }
+}
+
+.dads-page-navigation__arrow-button:is(:any-link, :enabled):active {
+  background-color: var(--lav-color-soft-active);
+  scale: calc(1 - 0.1 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
+}
+
+.dads-page-navigation .dads-button[data-control]:active .dads-button__icon:is(:first-child, :last-child),
+.dads-page-navigation__arrow-button:is(:any-link, :enabled):active svg {
+  translate: calc(6px * var(--_direction, 0) * var(--lav-motion)) 0;
+  transition-duration: var(--lav-duration-fast);
+}
+
+/* 矢印のある側の余白をつめる */
+
+.dads-page-navigation .dads-button[data-type="text"][data-control="prev"] {
+  padding-left: 0.5rem;
+}
+
+.dads-page-navigation .dads-button[data-type="text"][data-control="next"] {
+  padding-right: 0.5rem;
+}
+
+.dads-page-navigation .dads-button[data-type="outline"][data-control="prev"] {
+  padding-left: 1.125rem;
+}
+
+.dads-page-navigation .dads-button[data-type="outline"][data-control="next"] {
+  padding-right: 1.125rem;
+}
+
+.dads-page-navigation .dads-button {
+  white-space: nowrap;
+}
+
+/* 幅が狭いときは、文字の付いた2つのボタンを横に並べ、数字を上に置く */
+@media (max-width: 30rem) {
+  .dads-page-navigation:has(> .dads-button ~ .dads-button) {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 0.5rem;
+  }
+
+  .dads-page-navigation:has(> .dads-button ~ .dads-button) > .dads-page-navigation__counter {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .dads-page-navigation .dads-button[data-type="outline"][data-control="prev"] {
+    padding-right: 1.25rem;
+  }
+
+  .dads-page-navigation .dads-button[data-type="outline"][data-control="next"] {
+    padding-left: 1.25rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .dads-page-navigation__arrow-button {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  .dads-page-navigation__arrow-button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
