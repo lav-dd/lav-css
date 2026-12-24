@@ -7,7 +7,14 @@
  * Safariで閉じるときに背景だけ先に消えるため
  */
 
+@property --lav-modal-shown {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .dads-modal-dialog {
+  --lav-modal-shown: 0;
   --modal-dialog-width: fit-content;
   position: fixed;
   z-index: 1000;
@@ -34,9 +41,10 @@
   overscroll-behavior: contain;
   scrollbar-color: rgb(255 255 255 / 0.6) transparent;
   transition:
-    background-color var(--lav-duration-base) var(--lav-ease-out),
-    display var(--lav-duration-base) allow-discrete,
-    overlay var(--lav-duration-base) allow-discrete;
+    --lav-modal-shown calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-in-out),
+    background-color calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-in-out),
+    display calc(var(--lav-duration-slow) * 0.6) allow-discrete,
+    overlay calc(var(--lav-duration-slow) * 0.6) allow-discrete;
 }
 
 .dads-modal-dialog:not([open]) {
@@ -44,6 +52,7 @@
 }
 
 .dads-modal-dialog:modal {
+  --lav-modal-shown: 1;
   display: flex;
   background-color: rgb(27 18 60 / 0.55);
 }
@@ -62,7 +71,11 @@
   content: "";
 }
 
-/* 面。開くときは下からはずんで出て、閉じるときは早めに薄くなる */
+/*
+ * 面。開くときは下からはずんで出て、閉じるときは沈みながら薄くなる。
+ * Safariは閉じる <dialog> の中の要素の transition を飛ばすので、閉じる動きは
+ * <dialog> 自身の --lav-modal-shown を 1 から 0 に動かし、面がその値を使う
+ */
 .dads-modal-dialog__dialog {
   display: flex;
   flex-shrink: 0;
@@ -77,13 +90,9 @@
   min-width: min(30rem, calc(100cqw - 2rem));
   max-width: 100%;
   min-height: 0;
-  opacity: 0;
-  scale: calc(1 - 0.04 * var(--lav-motion));
-  translate: 0 calc(12px * var(--lav-motion));
-  transition:
-    opacity calc(var(--lav-duration-base) * 0.8) var(--lav-ease-out),
-    scale var(--lav-duration-base) var(--lav-ease-out),
-    translate var(--lav-duration-base) var(--lav-ease-out);
+  opacity: var(--lav-modal-shown);
+  scale: calc(1 - 0.06 * (1 - var(--lav-modal-shown)) * var(--lav-motion));
+  translate: 0 calc(24px * (1 - var(--lav-modal-shown)) * var(--lav-motion));
 }
 
 .dads-modal-dialog:modal .dads-modal-dialog__dialog {

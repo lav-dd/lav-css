@@ -25,7 +25,7 @@ export function toggleMenuList(item, expand = item.getAttribute("aria-expanded")
     ],
     {
       duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
-      easing: style.getPropertyValue("--lav-ease-out").trim(),
+      easing: style.getPropertyValue(expand ? "--lav-ease-out" : "--lav-ease-in-out").trim(),
     },
   );
   running.set(list, animation);

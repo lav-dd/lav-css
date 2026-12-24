@@ -31,10 +31,10 @@
   letter-spacing: 0.02em;
   translate: calc(var(--_from) * var(--lav-motion)) 0;
   transition:
-    translate calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
-    box-shadow calc(var(--lav-duration-slow) * 0.6) var(--lav-ease-out),
-    display calc(var(--lav-duration-slow) * 0.6) allow-discrete,
-    overlay calc(var(--lav-duration-slow) * 0.6) allow-discrete;
+    translate calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
+    box-shadow calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-in-out),
+    display calc(var(--lav-duration-slow) * 0.7) allow-discrete,
+    overlay calc(var(--lav-duration-slow) * 0.7) allow-discrete;
 }
 
 .dads-drawer[data-placement="left"] {
@@ -58,6 +58,7 @@
   box-shadow: 0 0 0 200vmax rgb(27 18 60 / 0.55);
   translate: 0 0;
   transition-duration: calc(var(--lav-duration-slow) * 0.8);
+  transition-timing-function: var(--lav-ease-out);
 }
 
 @starting-style {

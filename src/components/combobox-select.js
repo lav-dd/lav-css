@@ -86,6 +86,7 @@ export class ComboboxSelect extends HTMLElement {
     this.#abort.abort();
     clearTimeout(this.#announceTimer);
     this.#cleanupPositioning?.();
+    this.#closingPicker?.remove();
   }
 
   attributeChangedCallback(name) {
@@ -518,6 +519,12 @@ export class ComboboxSelect extends HTMLElement {
     );
 
     this.#picker.addEventListener(
+      "beforetoggle",
+      (e) => this.#handlePickerBeforeToggle(e),
+      { signal },
+    );
+
+    this.#picker.addEventListener(
       "toggle",
       (e) => this.#handlePickerToggle(e),
       { signal },
@@ -635,6 +642,57 @@ export class ComboboxSelect extends HTMLElement {
     this.#picker.hidePopover();
   }
 
+  // lavで足した動き。Safariは閉じた面を最前面から即座に外すため、
+  // 閉じる直前に面の写しを重ねて、写しのほうを薄くする
+  #closingPicker = null;
+
+  #handlePickerBeforeToggle(e) {
+    this.#closingPicker?.remove();
+    this.#closingPicker = null;
+    if (e.newState !== "closed" || CSS.supports("overlay", "auto")) return;
+
+    const copy = this.#picker.cloneNode(true);
+    for (const element of [copy, ...copy.querySelectorAll("[id], [name]")]) {
+      element.removeAttribute("id");
+      element.removeAttribute("name");
+    }
+    copy.popover = "manual";
+    copy.inert = true;
+    copy.dataset.closing = "";
+    this.#picker.after(copy);
+    this.#closingPicker = copy;
+
+    const scrollTops = [this.#picker.scrollTop, this.#listbox.scrollTop];
+    try {
+      this.#fadeClosingPicker(...scrollTops);
+    } catch {
+      // 閉じる途中に別の面を出せないブラウザでは、閉じ終わってから出す
+      this.#picker.addEventListener(
+        "toggle",
+        () => copy.isConnected && this.#fadeClosingPicker(...scrollTops),
+        { once: true },
+      );
+    }
+  }
+
+  #fadeClosingPicker(pickerScrollTop, listboxScrollTop) {
+    const copy = this.#closingPicker;
+    copy.showPopover();
+    copy.scrollTop = pickerScrollTop;
+    copy.querySelector(".dads-combobox-select__listbox").scrollTop = listboxScrollTop;
+
+    const style = getComputedStyle(copy);
+    const motion = Number.parseFloat(style.getPropertyValue("--lav-motion"));
+    copy.animate(
+      { opacity: [1, 0], scale: ["1 1", `1 ${1 - 0.12 * motion}`] },
+      {
+        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-base")),
+        easing: style.getPropertyValue("--lav-ease-in-out").trim(),
+        fill: "forwards",
+      },
+    ).onfinish = () => copy.remove();
+  }
+
   #handlePickerToggle(e) {
     if (e.newState === "open") {
       this.#trigger.setAttribute("aria-expanded", "true");
@@ -708,6 +766,8 @@ export class ComboboxSelect extends HTMLElement {
       offsetFromTrigger = { x: left - rect.left, y: edge - rect.top };
       place();
       picker.style.maxHeight = `${Math.max(0, maxHeight)}px`;
+      // ボタンのある側から伸び縮みさせる
+      picker.style.transformOrigin = opensBelow ? "50% 0" : "50% 100%";
       // Use the rendered height so filtering can move the panel without remeasuring it.
       picker.style.translate = opensBelow
         ? `0 min(0px, calc(${space}px - 100%))`
