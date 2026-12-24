@@ -189,10 +189,12 @@ import "lav-css/components/button.css";
 v4用です。`lav.css` の代わりに `tailwind.css` を読み込みます。
 
 ```css
-@import "tailwindcss";
 @import "lav-css/fonts.css";
+@import "tailwindcss";
 @import "lav-css/tailwind.css";
 ```
+
+`fonts.css` は必ず最初に書きます。後ろに書くと、書体が読み込まれません。
 
 部品は `components` レイヤーに入るので、Tailwindのクラスで上書きできます。
 

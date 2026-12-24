@@ -1,6 +1,7 @@
 /*
- * Tailwind CSS v4で使うための設定。Tailwindの後に読み込む
+ * Tailwind CSS v4で使うための設定。fonts.css、Tailwind、このファイルの順に読み込む
  *
+ * @import "lav-css/fonts.css";
  * @import "tailwindcss";
  * @import "lav-css/tailwind.css";
  *
