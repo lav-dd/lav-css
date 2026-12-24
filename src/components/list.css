@@ -1,0 +1,60 @@
+/*
+ * 箇条書きリスト
+ * data-spacing: 4 / 8 / 12　data-marker="number": 番号を <span> で書く
+ */
+
+.dads-list {
+  margin-block: 0;
+  padding-left: 1.75rem;
+  list-style-type: revert;
+}
+
+.dads-list > li {
+  --_spacing: 0rem;
+  padding-block: var(--_spacing);
+}
+
+.dads-list > li::marker {
+  color: var(--lav-color-link);
+}
+
+.dads-list[data-spacing="4"] > li {
+  --_spacing: 0.25rem;
+}
+
+.dads-list[data-spacing="8"] > li {
+  --_spacing: 0.5rem;
+}
+
+.dads-list[data-spacing="12"] > li {
+  --_spacing: 0.75rem;
+}
+
+.dads-list[data-marker="number"] {
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.dads-list[data-marker="number"] > li {
+  padding-left: 2rem;
+}
+
+.dads-list[data-marker="number"] > li > a:only-child {
+  margin-left: -2rem;
+  padding-left: 2rem;
+}
+
+.dads-list[data-marker="number"] > li > span:first-child,
+.dads-list[data-marker="number"] > li > a:only-child > span:first-child {
+  display: inline-block;
+  margin-left: -2rem;
+  min-width: 2rem;
+  color: var(--lav-color-link);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.dads-list .dads-list {
+  margin-top: var(--_spacing);
+  margin-bottom: calc(-1 * var(--_spacing));
+}

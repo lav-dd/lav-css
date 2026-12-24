@@ -1,0 +1,244 @@
+/*
+ * メガメニュー。水平メニューの項目から開く大きな面
+ * 動かすには mega-menu.js が要る。mega-menu-motion.js を足すと、Safariでも閉じるときに薄くなる
+ */
+
+.dads-mega-menu {
+  --_mega-menu-margin: 1rem;
+  --_mega-menu-top: var(--_mega-menu-margin);
+  --_mega-menu-left: var(--_mega-menu-margin);
+  --_mega-menu-viewport-width: 100vw;
+  position: fixed;
+  inset: calc(var(--_mega-menu-top) + 0.5rem) auto auto var(--_mega-menu-left);
+  margin: 0;
+  display: flex;
+  gap: 1rem 1.5rem;
+  box-sizing: border-box;
+  width: var(--_mega-menu-width, max-content);
+  max-width: max(
+    0rem,
+    calc(var(--_mega-menu-viewport-width) - var(--_mega-menu-margin) * 2)
+  );
+  max-height: max(
+    16rem,
+    calc(100dvh - var(--_mega-menu-top) - 0.5rem - var(--_mega-menu-margin))
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--lav-radius-card);
+  background-color: var(--lav-color-surface);
+  padding: 1rem;
+  box-shadow:
+    0 0 0 1px var(--lav-color-border),
+    0 16px 40px rgb(27 25 37 / 0.2);
+  color: var(--lav-color-text);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* ページと一緒に流れるときは、面の中ではなくページをスクロールして読む */
+.dads-mega-menu[style*="absolute"] {
+  max-height: none;
+}
+
+.dads-mega-menu[popover]:not(:popover-open) {
+  display: none;
+}
+
+.dads-mega-menu[popover]:defined:popover-open:not([data-positioned]) {
+  opacity: 0;
+}
+
+/* 面が下り、中の列が左から順に出る */
+
+.dads-mega-menu[popover]:popover-open[data-positioned]:not([data-closing]) {
+  animation: lav-mega-menu-open calc(var(--lav-duration-slow) * 0.8) var(--lav-ease-spring);
+}
+
+.dads-mega-menu:not([data-closing]) > * {
+  animation: lav-drop var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+}
+
+.dads-mega-menu > :nth-child(1) {
+  animation-delay: calc(40ms * var(--lav-motion));
+}
+
+.dads-mega-menu > :nth-child(2) {
+  animation-delay: calc(110ms * var(--lav-motion));
+}
+
+.dads-mega-menu > :nth-child(3) {
+  animation-delay: calc(180ms * var(--lav-motion));
+}
+
+.dads-mega-menu > :nth-child(n + 4) {
+  animation-delay: calc(250ms * var(--lav-motion));
+}
+
+@keyframes lav-mega-menu-open {
+  from {
+    opacity: 0;
+    translate: 0 calc(-14px * var(--lav-motion));
+  }
+}
+
+/* 閉じる動き。最前面に残せないSafariでは、mega-menu-motion.js が写しを薄くする */
+@supports (overlay: auto) {
+  .dads-mega-menu[popover]:not(:popover-open) {
+    opacity: 0;
+    translate: 0 calc(-14px * var(--lav-motion));
+    transition:
+      opacity var(--lav-duration-base) var(--lav-ease-in-out),
+      translate var(--lav-duration-base) var(--lav-ease-in-out),
+      display var(--lav-duration-base) allow-discrete,
+      overlay var(--lav-duration-base) allow-discrete;
+  }
+}
+
+.dads-mega-menu__title {
+  flex: 0 1 17rem;
+  box-sizing: border-box;
+  min-width: 11rem;
+  border-radius: var(--lav-radius-tile);
+  background-color: var(--lav-color-bg-tint);
+  padding: 1.25rem;
+}
+
+.dads-mega-menu__heading {
+  margin: 0;
+  font-weight: bold;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.dads-mega-menu__description {
+  margin: 0.5rem 0 0;
+  color: var(--lav-color-text-muted);
+}
+
+.dads-mega-menu__parent-link {
+  margin: 1.25rem 0 0;
+}
+
+.dads-mega-menu__menu,
+.dads-mega-menu__banner-menu {
+  flex: 0 1 15.5rem;
+  padding-block: 0.5rem;
+}
+
+.dads-mega-menu__menu {
+  min-width: 9.5rem;
+}
+
+.dads-mega-menu__banner-menu {
+  min-width: 12.5rem;
+}
+
+@media (width < 48rem) {
+  .dads-mega-menu {
+    flex-direction: column;
+  }
+
+  .dads-mega-menu > * {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* 画像の付いた項目 */
+
+.dads-mega-menu__banner-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5rem;
+  padding-left: 0;
+  list-style-type: none;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.dads-mega-menu__banner,
+.dads-mega-menu__banner:any-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-radius: var(--lav-radius-tile);
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--lav-duration-base) var(--lav-ease-out),
+    color var(--lav-duration-base) var(--lav-ease-out),
+    translate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-mega-menu__banner-image {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  border-radius: var(--lav-radius-tile);
+}
+
+.dads-mega-menu__banner-inner {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+}
+
+.dads-mega-menu__banner-front-icon {
+  flex-shrink: 0;
+}
+
+.dads-mega-menu__banner-tail-icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+}
+
+.dads-mega-menu__banner-end-icon {
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+@media (hover: hover) {
+  .dads-mega-menu__banner:hover {
+    background-color: color-mix(in srgb, var(--lav-color-soft) 60%, transparent);
+    color: var(--lav-color-link-hover);
+    translate: 0 calc(-2px * var(--lav-motion));
+  }
+
+  .dads-mega-menu__banner:hover .dads-mega-menu__banner-end-icon {
+    translate: calc(3px * var(--lav-motion)) 0;
+  }
+}
+
+.dads-mega-menu__banner:active {
+  background-color: var(--lav-color-soft-active);
+}
+
+.dads-mega-menu__banner:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+@media (forced-colors: active) {
+  .dads-mega-menu {
+    border: 1px solid CanvasText;
+  }
+}

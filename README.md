@@ -47,15 +47,21 @@
 | カレンダー | `calendar.css` | `dads-calendar` |
 | 日付ピッカー | `date-picker.css` | `dads-date-picker` |
 | ファイルアップロード | `file-upload.css` | `dads-file-upload` |
+| 水平メニュー | `horizontal-menu.css` | `dads-horizontal-menu` |
+| メガメニュー | `mega-menu.css` | `dads-mega-menu` |
+| 箇条書きリスト | `list.css` | `dads-list` |
+| 目次 | `toc.css` | `dads-toc` |
+| カルーセル | `carousel.css`、画像1枚のものは `carousel-single.css` | `dads-carousel` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の11個は、DADSのスクリプトです。使うものだけ読み込みます。2つだけ中身を変えていて、ほかは元のままです。
+次の13個は、DADSのスクリプトです。使うものだけ読み込みます。3つだけ中身を変えていて、ほかは元のままです。
 
 - `combobox-select.js`: 面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。
 - `calendar.js`: ボタンに `type="button"` を補います。DADSのHTMLには `type` がなく、フォームの中で日付や月のボタンを押すと送信されるためです。
+- `mega-menu.js`: 開いた面をページの上に置き、ボタンと一緒にスクロールさせます。メニューが画面に固定されているときだけ、面も固定します。
 
 | ファイル | 用途 |
 |---|---|
@@ -70,6 +76,8 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `calendar.js` | カレンダーを表示し、日付を選ぶ |
 | `date-picker.js` | 日付ピッカーの入力欄を動かし、カレンダーを開く（カレンダー付きは `calendar.js` も使う） |
 | `file-upload.js` | ファイルを選び、数、大きさ、種類を確かめて一覧に出す |
+| `mega-menu.js` | メガメニューの面を、開いたボタンの下に置く |
+| `carousel.js` | カルーセルの画像を切り替える |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
@@ -84,6 +92,12 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 カレンダーと日付ピッカーには、lavのスクリプト `calendar-motion.js` と `date-picker-motion.js` があります。`calendar-motion.js` は、月を替えたときに、進んだ向きから日付を滑り込ませます。`date-picker-motion.js` は、カレンダーを動き終わってから閉じ、選んだ日付を入力欄へ順に入れます。画面の右にはみ出すときは、カレンダーを左へずらします。
 
 ファイルアップロードには、lavのスクリプト `file-upload-motion.js` があります。ファイルを足したり外したりすると、一覧とエラーの高さがなめらかに変わります。
+
+メガメニューには、lavのスクリプト `mega-menu-motion.js` があります。Safariでも、薄くなりながら閉じるようになります。ほかのブラウザでは、CSSだけで同じように閉じます。
+
+カルーセルには、lavのスクリプト `carousel-motion.js` があります。画像が進む向きに滑り、スマートフォンでは指で左右に払っても送れます。
+
+目次には、lavのスクリプト `toc-motion.js` があります。スクロールすると、読んでいる見出しに `aria-current="true"` が付き、左の印がその項目へ滑ります。リンクを押すと、見出しまでなめらかに動きます。
 
 メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
 
