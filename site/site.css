@@ -2,6 +2,7 @@
 
 :root {
   color-scheme: light dark;
+  --ease-close: var(--lav-ease-in-out, cubic-bezier(0.45, 0, 0.15, 1));
   --rule: 1px solid var(--lav-color-border);
 }
 
@@ -749,7 +750,7 @@ main:has(.stage dialog) {
   overflow: clip;
   opacity: 0;
   transition:
-    grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
+    grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--ease-close),
     opacity var(--lav-duration-base) var(--lav-ease-out),
     content-visibility calc(var(--lav-duration-slow) * 0.7) allow-discrete;
 }
@@ -757,6 +758,7 @@ main:has(.stage dialog) {
 .example > details[open]::details-content {
   grid-template-rows: 1fr;
   opacity: 1;
+  transition-timing-function: var(--lav-ease-out);
 }
 
 /* Safariは、閉じ始めた瞬間に中身の計算を止めて高さが飛ぶので、visibility で隠す */
@@ -765,13 +767,14 @@ main:has(.stage dialog) {
     content-visibility: visible;
     visibility: hidden;
     transition:
-      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--lav-ease-out),
+      grid-template-rows calc(var(--lav-duration-slow) * 0.7) var(--ease-close),
       opacity var(--lav-duration-base) var(--lav-ease-out),
       visibility calc(var(--lav-duration-slow) * 0.7);
   }
 
   .example > details[open]::details-content {
     visibility: visible;
+    transition-timing-function: var(--lav-ease-out);
   }
 }
 
@@ -900,32 +903,37 @@ main:has(.stage dialog) {
     padding-top: 2rem;
   }
 
-  /* 目次は、ヘッダーのメニューボタンで開く。高さは行の 0fr と 1fr で動かす */
+  /* 目次は、ヘッダーのメニューボタンで開く。見える範囲を上から広げ、閉じるときは上へ戻す */
   .side {
     z-index: 4;
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
     position: fixed;
     inset-inline: 0;
+    clip-path: inset(0 0 100%);
+    visibility: hidden;
+    border-bottom: var(--rule);
     background: var(--lav-color-bg);
     padding: 0;
     font-size: 1rem;
     transition:
-      grid-template-rows var(--lav-duration-slow) var(--lav-ease-out),
-      visibility var(--lav-duration-slow);
+      clip-path calc(var(--lav-duration-slow) * 0.8) var(--ease-close),
+      visibility calc(var(--lav-duration-slow) * 0.8);
   }
 
   .side.is-shown {
-    grid-template-rows: 1fr;
+    clip-path: inset(0);
     visibility: visible;
-    border-bottom: var(--rule);
+    transition-timing-function: var(--lav-ease-out);
   }
 
   .side > div {
-    min-height: 0;
-    overflow: clip;
     padding-inline: clamp(1rem, 3vw, 2.5rem);
+    translate: 0 calc(-1.5rem * var(--lav-motion));
+    transition: translate calc(var(--lav-duration-slow) * 0.8) var(--ease-close);
+  }
+
+  .side.is-shown > div {
+    translate: 0 0;
+    transition-timing-function: var(--lav-ease-out);
   }
 
   .side > div::before,
