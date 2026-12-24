@@ -589,6 +589,10 @@ main:has(.stage dialog) {
   margin-bottom: 1rem;
 }
 
+.sec > .code + .code {
+  margin-top: 1rem;
+}
+
 .sec-head {
   display: flex;
   flex-wrap: wrap;

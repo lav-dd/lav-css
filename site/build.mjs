@@ -175,18 +175,71 @@ ${components.flatMap((c) => c.outside?.() ?? []).join("\n")}`,
 
 /* ---- 使い方 ---- */
 
+/* 使い方と部品のページで使う、区画とその目次 */
+const tocNav = (sections) => `<nav class="toc" aria-label="このページの内容"><h2>このページの内容</h2>
+<ul>${sections.map((s) => `<li><a href="#${s.id}">${s.name}</a></li>`).join("")}</ul></nav>`;
+const section = (s) => `<section class="sec" id="${s.id}"><h2>${s.name}</h2>\n${s.body}</section>`;
+
+const cdn = "https://cdn.jsdelivr.net/gh/lav-dd/lav-css@main";
+const steps = [
+  {
+    id: "html",
+    name: "HTMLで読み込む",
+    body: `<p>次の3行を head に書きます。lav.js は、カルーセルやタブなど、スクリプトが要るコンポーネントを使うときだけ読み込みます。</p>
+${codeBox(`<link rel="stylesheet" href="${cdn}/src/fonts.css">
+<link rel="stylesheet" href="${cdn}/dist/lav.css">
+<script type="module" src="${cdn}/dist/lav.js"></script>`)}
+<p>@main は最新版を指すので、更新で見た目が変わることがあります。公開するサイトでは、@main の代わりに<a class="dads-link" href="https://github.com/lav-dd/lav-css/commits/main">コミットの番号</a>を書いて固定してください。</p>`,
+  },
+  {
+    id: "npm",
+    name: "npmで入れる",
+    body: `<p>npmには公開していないので、GitHubから入れます。</p>
+${codeBox("npm install github:lav-dd/lav-css")}
+${codeBox(`import "lav-css/fonts.css";
+import "lav-css/lav.css";
+import "lav-css/lav.js";`)}
+<p>lav.js はブラウザの中でだけ動きます。Next.jsなど、サーバーでもコードが動く環境では、useEffect の中で import("lav-css/lav.js") と書きます。</p>`,
+  },
+  {
+    id: "write",
+    name: "コンポーネントを書く",
+    body: `<p>DADSのHTML版と同じクラス名と属性で書きます。DADS用に書いたHTMLも、そのまま使えます。</p>
+${codeBox(`<button class="dads-button" type="button"
+  data-type="solid-fill" data-size="md">保存する</button>`)}
+<p>それぞれのコードは、<a class="dads-link" href="index.html">コンポーネント一覧</a>の各ページからコピーできます。</p>`,
+  },
+  {
+    id: "page",
+    name: "ページの背景と文字色",
+    body: `<p>ページ全体の色と書体は、使う側のCSSで指定します。</p>
+${codeBox(`body {
+  background: var(--lav-color-bg);
+  color: var(--lav-color-text);
+  font-family: var(--font-family-sans);
+}`)}`,
+  },
+  {
+    id: "theme",
+    name: "ライトとダーク",
+    body: `<p>指定がなければOSの設定に従います。固定するときは data-theme に light か dark を書きます。</p>
+${codeBox('<html data-theme="light">')}`,
+  },
+  {
+    id: "browsers",
+    name: "対応ブラウザ",
+    body: "<p>CSSの light-dark() に対応したブラウザが必要です。主要なブラウザは、2024年5月以降の版で対応しています。</p>",
+  },
+];
+
 const start = page({
   title: "使い方 | lav",
-  description: "lavのCSSを読み込む方法。",
+  description: "lavのCSSとJavaScriptを読み込む方法。",
   id: "start",
-  body: `<div class="title"><h1>使い方</h1><p>srcフォルダーを自分のプロジェクトに置いて、2つのCSSを読み込みます。</p></div>
-${codeBox(`<link rel="stylesheet" href="src/fonts.css">
-<link rel="stylesheet" href="src/lav.css">`)}
-<p>HTMLは、DADSのHTML版と同じクラス名と属性で書きます。対応済みのコンポーネントなら、DADS用に書いたHTMLもそのまま使えます。</p>
-${codeBox(`<button class="dads-button" type="button"
-  data-type="solid-fill" data-size="md">保存する</button>`)}`,
+  toc: tocNav(steps),
+  body: `<div class="title"><h1>使い方</h1><p>CSSを読み込んで、DADSと同じクラス名でHTMLを書きます。</p></div>
+${steps.map(section).join("\n")}`,
 });
-
 
 /* ---- 部品のページ ---- */
 
@@ -246,8 +299,8 @@ ${c.attrs.map(attribute).join("\n")}
     c.scripts && {
       id: "js",
       name: "JavaScript",
-      body: `<p>${c.scriptNote ?? "動かすには、CSSのほかに次のファイルを読み込みます。"}</p>
-${codeBox(c.scripts.map((name) => `<script type="module" src="src/components/${name}"></script>`).join("\n"))}`,
+      body: `<p><a class="dads-link" href="start.html">lav.js</a> を読み込んでいれば、追加で読み込むものはありません。1ファイルずつ読み込むときは、次のファイルを使います。</p>
+${c.scriptNote ? `<p>${c.scriptNote}</p>\n` : ""}${codeBox(c.scripts.map((name) => `<script type="module" src="src/components/${name}"></script>`).join("\n"))}`,
     },
   ].filter(Boolean);
   return page({
@@ -255,8 +308,7 @@ ${codeBox(c.scripts.map((name) => `<script type="module" src="src/components/${n
     description: `${c.name}（${c.cls}）。${c.lead}`,
     id: c.id,
     scripts: c.examples.filter((e) => e.script).map((e) => `<script type="module">\n${e.script}\n</script>\n`).join(""),
-    toc: `<nav class="toc" aria-label="このページの内容"><h2>このページの内容</h2>
-<ul>${sections.map((s) => `<li><a href="#${s.id}">${s.name}</a></li>`).join("")}</ul></nav>`,
+    toc: tocNav(sections),
     body: `<div class="title"><h1>${c.name}</h1><code>${c.cls}</code><p>${c.lead}</p></div>
 <div class="stage">
 <div class="plate" style="view-transition-name: tile-${c.id}"><div class="sample">
@@ -267,7 +319,7 @@ ${c.controls.map(control).join("\n")}
 </form>
 ${codeBox(html)}
 </div>
-${sections.map((s) => `<section class="sec" id="${s.id}"><h2>${s.name}</h2>\n${s.body}</section>`).join("\n")}
+${sections.map(section).join("\n")}
 <nav class="near" aria-label="前後のコンポーネント">${near(ordered[i - 1], "前", "M19 12H5M11 6l-6 6 6 6")}${near(ordered[i + 1], "次")}</nav>`,
   });
 };
