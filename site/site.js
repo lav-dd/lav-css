@@ -221,9 +221,10 @@ const startIndex = () => {
       demo.inert = false;
     },
     heading: (t) => restart($(".dads-heading", t)),
+    "step-navigation": (t) => restart($(".dads-step-navigation", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -234,7 +235,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;

@@ -37,6 +37,10 @@
 | タブ | `tab.css` | `dads-tab` |
 | テーブル | `table.css` | `dads-table` |
 | モーダルダイアログ | `modal-dialog.css` | `dads-modal-dialog` |
+| ドロワー | `drawer.css` | `dads-drawer` |
+| ハンバーガーメニューボタン | `hamburger-menu-button.css` | `dads-hamburger-menu-button`、`dads-hamburger-menu-icon-button` |
+| メニューリスト | `menu-list.css` | `dads-menu-list` |
+| ステップ表示 | `step-navigation.css` | `dads-step-navigation` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
@@ -62,7 +66,9 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 
 タブには、lavのスクリプト `tab-motion.js` も用意しています。`tab.js` か `tab-aria.js` と一緒に読み込むと、選択中の印が次のタブまで滑り、パネルの枠の高さが0.4秒ほどで変わります。
 
-モーダルダイアログは `<dialog>` なので、開閉にスクリプトは要りません。開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
+メニューリストの子メニューは、lavのスクリプト `menu-list.js` で開閉できます。親の項目に `aria-expanded` を付け、すぐ後ろに子メニューの `<ul>` を置きます。閉じておくときは `aria-expanded="false"` と、`<ul>` に `hidden` を付けます。
+
+モーダルダイアログとドロワーは `<dialog>` なので、開閉にスクリプトは要りません。開いている間にページが動かないように、使う側で次のCSSを足します。閉じる途中、Safariでは普通の要素に戻るので、`overflow` や `transform` を付けた要素の中には置かないでください。
 
 ```css
 html {

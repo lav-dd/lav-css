@@ -380,7 +380,7 @@ main {
   min-width: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation) {
   width: 100%;
 }
 
@@ -445,7 +445,7 @@ main:has(.stage dialog) {
   margin: 0;
 }
 
-.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, ul) {
+.sample > :is(.dads-notification-banner, .dads-card-example-1-list, .dads-heading, .dads-accordion, .dads-disclosure, .dads-breadcrumb, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, ul) {
   flex: 1 1 100%;
 }
 
@@ -453,7 +453,7 @@ main:has(.stage dialog) {
   justify-content: center;
 }
 
-.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow) {
+.plate .sample:has(> .dads-notification-banner, > .dads-form-control-label[data-direction], > details, > .dads-notice-block, > .dads-resource-list, > .dads-tab, > dads-scroll-shadow, > .dads-menu-list, > .dads-step-navigation) {
   width: 100%;
 }
 
@@ -654,8 +654,17 @@ main:has(.stage dialog) {
   min-height: 13rem;
 }
 
-/* 高さが変わっても、タブの位置を動かさない */
-.plate:has(.dads-tab) {
+:is(.demo, .sample) > .dads-menu-list {
+  max-width: 20rem;
+}
+
+.motion .sample:has(> .dads-menu-list) {
+  align-content: start;
+  min-height: 15rem;
+}
+
+/* 高さが変わっても、タブやメニューの位置を動かさない */
+.plate:has(.dads-tab, .sample > .dads-menu-list) {
   align-items: start;
 }
 
@@ -792,6 +801,12 @@ main:has(.stage dialog) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.125rem;
+}
+
+@media (min-width: 601px) {
+  .attrs tbody th code {
+    white-space: nowrap;
+  }
 }
 
 .attrs tbody code {
