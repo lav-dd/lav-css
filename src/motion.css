@@ -3,6 +3,7 @@
  * lav-enter: 表示されたときに、下からふわっと出る
  * lav-stagger: 直下の子を、1つずつ順番に出す
  * lav-reveal: スクロールで見えてきたときに出る（対応ブラウザだけ。ほかでは最初から見える）
+ * 最後に、指でタップしたときの見え方をまとめて決めている
  */
 
 @keyframes lav-enter {
@@ -92,5 +93,44 @@
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
+  }
+}
+
+/* iPhoneがタップ中に重ねる灰色の四角を消す。押したことは、部品の色や大きさで示す */
+[class*="dads-"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * 指でのタップは0.1秒ほどで終わり、iPhoneでは :active が続けて2回付く。
+ * そのままだと2回光るので、すぐに押した見た目にし、離してから --lav-tap-hold だけ待って戻す。
+ * 中のアイコンなどが動く部品は、それぞれのCSSで同じ変数を使う。
+ * :is() の #_ は、部品側の transition より優先させるために書いている
+ */
+@media (hover: none) {
+  :is(#_, [class*="dads-"]):is(a, button, summary, .dads-checkbox__checkbox, .dads-radio__radio),
+  :is(#_, [class*="dads-"]):is(a, button)::before {
+    transition-delay: var(--lav-tap-hold);
+  }
+
+  :is(#_, [class*="dads-"]):is(a, button, summary):active,
+  :is(#_, [class*="dads-"]):is(a, button):active::before,
+  :is(#_, .dads-checkbox):active .dads-checkbox__checkbox,
+  :is(#_, .dads-radio):active .dads-radio__radio {
+    transition-delay: 0s;
+  }
+
+  :is(#_, [class*="dads-"]):is(a, button, summary):active {
+    transition-duration: calc(var(--lav-duration-fast) / 2);
+  }
+
+  /* 文字のリンクは、下線を引き終わる前に指が離れるので、背景の色で示す */
+  :is(#_, .dads-link, .dads-breadcrumb__link, .dads-utility-link):active {
+    background-color: var(--lav-color-soft);
+  }
+
+  /* 選択中と同じ淡い色にとどめ、強く光らせない */
+  :is(.dads-menu-list__item, .dads-horizontal-menu__item-inner, .dads-mega-menu__banner):active:active {
+    background-color: var(--lav-color-soft);
   }
 }

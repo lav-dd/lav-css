@@ -438,7 +438,7 @@
   transition:
     background-color var(--lav-duration-base) var(--lav-ease-out),
     border-color var(--lav-duration-base) var(--lav-ease-out),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-combobox-select__option-check > svg {
@@ -461,6 +461,7 @@
   .dads-combobox-select__option-check {
   scale: calc(1 - 0.18 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 @media (hover: hover) {

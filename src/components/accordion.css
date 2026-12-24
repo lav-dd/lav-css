@@ -90,7 +90,7 @@
     background-color var(--lav-duration-base) var(--lav-ease-out),
     color var(--lav-duration-base) var(--lav-ease-out),
     rotate var(--lav-duration-slow) var(--lav-ease-spring),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-accordion__icon-svg {
@@ -119,6 +119,7 @@
 .dads-accordion__summary:active .dads-accordion__icon {
   scale: calc(1 - 0.12 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 /* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */

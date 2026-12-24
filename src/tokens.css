@@ -313,6 +313,7 @@
   --lav-duration-fast: 140ms;
   --lav-duration-base: 260ms;
   --lav-duration-slow: 620ms;
+  --lav-tap-hold: 0s;
   --lav-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --lav-ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
   --lav-ease-spring: linear(0, 0.044, 0.153, 0.297, 0.452, 0.602, 0.736, 0.848, 0.937, 1.001, 1.045, 1.071, 1.082, 1.083, 1.077, 1.066, 1.053, 1.041, 1.028, 1.018, 1.009, 1.003, 0.998, 0.995, 0.994, 0.993, 0.993, 0.994, 1);
@@ -327,6 +328,13 @@
   --lav-space-32: 2rem;
   --lav-space-48: 3rem;
   --lav-space-64: 4rem;
+}
+
+/* 指でタップする端末では、離してからこの時間だけ押した見た目を残す。理由は motion.css に書いた */
+@media (hover: none) {
+  :root {
+    --lav-tap-hold: 100ms;
+  }
 }
 
 /* 端末で「視差効果を減らす」などを選んでいる人には、動きを見せない */
