@@ -673,6 +673,18 @@ export class ComboboxSelect extends HTMLElement {
     let viewportHeight;
     let width;
     let minHeight;
+    let triggerWidth;
+    let offsetFromTrigger;
+
+    // ここから下の位置決めは、lavでデジタル庁の元のコードから変えている。
+    // 元は画面に固定した面をスクロールのたびに置き直すため、高さが変わり、
+    // スマートフォンではボタンから遅れて動く。ページに置いて一緒に流す。
+    const place = () => {
+      const page = viewport.getBoundingClientRect();
+      const rect = trigger.getBoundingClientRect();
+      picker.style.left = `${rect.left - page.left + offsetFromTrigger.x}px`;
+      picker.style.top = `${rect.top - page.top + offsetFromTrigger.y}px`;
+    };
 
     const updatePosition = (rect) => {
       const innerHeight = viewportHeight - margin * 2;
@@ -693,9 +705,9 @@ export class ComboboxSelect extends HTMLElement {
           );
 
       picker.toggleAttribute("data-scroll-panel", scrollPanel);
-      picker.style.left = `${left}px`;
+      offsetFromTrigger = { x: left - rect.left, y: edge - rect.top };
+      place();
       picker.style.maxHeight = `${Math.max(0, maxHeight)}px`;
-      picker.style.top = `${edge}px`;
       // Use the rendered height so filtering can move the panel without remeasuring it.
       picker.style.translate = opensBelow
         ? `0 min(0px, calc(${space}px - 100%))`
@@ -706,6 +718,7 @@ export class ComboboxSelect extends HTMLElement {
       const rect = trigger.getBoundingClientRect();
       viewportWidth = viewport.getBoundingClientRect().width;
       viewportHeight = viewport.clientHeight;
+      triggerWidth = rect.width;
       width = Math.min(
         Math.max(ComboboxSelect.#PICKER_MIN_WIDTH, rect.width),
         Math.max(0, viewportWidth - margin * 2),
@@ -741,27 +754,35 @@ export class ComboboxSelect extends HTMLElement {
 
     const controller = new AbortController();
     const listenerOptions = { passive: true, signal: controller.signal };
-    // Capture scroll events from any ancestor and ignore scrolling inside the picker.
+    // ページのスクロールでは値が変わらない。途中の枠だけが動いたときに追いかける
     const handleScroll = (event) => {
       if (event.target instanceof Node && picker.contains(event.target)) return;
-      updatePosition(trigger.getBoundingClientRect());
+      place();
+    };
+    // 面の高さと向きを決め直すのは、幅が変わったときだけにする。
+    // スマートフォンでは、スクロール中にアドレスバーが縮んで画面の高さが変わる
+    const handleResize = () => {
+      const rect = trigger.getBoundingClientRect();
+      if (
+        viewport.getBoundingClientRect().width !== viewportWidth ||
+        rect.width !== triggerWidth
+      ) {
+        measureAndPosition();
+        return;
+      }
+      if (!picker.hasAttribute("data-scroll-panel")) {
+        offsetFromTrigger.y = getEdge(rect, opensBelow) - rect.top;
+      }
+      place();
     };
     window.addEventListener("scroll", handleScroll, {
       ...listenerOptions,
       capture: true,
     });
-    window.addEventListener(
-      "resize",
-      () => measureAndPosition(),
-      listenerOptions,
-    );
-    const observer = new ResizeObserver(() => measureAndPosition());
+    window.addEventListener("resize", handleResize, listenerOptions);
+    const observer = new ResizeObserver(handleResize);
     observer.observe(viewport, { box: "border-box" });
     observer.observe(trigger, { box: "border-box" });
-    for (const child of picker.children) {
-      if (child === listbox) break;
-      observer.observe(child, { box: "border-box" });
-    }
 
     this.#cleanupPositioning = () => {
       controller.abort();
