@@ -199,7 +199,16 @@ ${codeBox("npm install github:lav-dd/lav-css")}
 ${codeBox(`import "lav-css/fonts.css";
 import "lav-css/lav.css";
 import "lav-css/lav.js";`)}
-<p>lav.js はブラウザの中でだけ動きます。Next.jsなど、サーバーでもコードが動く環境では、useEffect の中で import("lav-css/lav.js") と書きます。</p>`,
+<p>lav.js はブラウザでしか動きません。Next.jsでは import "lav-css/lav.js" の代わりに、次のクライアントコンポーネントを作って layout.js に置きます。</p>
+${codeBox(`"use client";
+import { useEffect } from "react";
+
+export default function LavScript() {
+  useEffect(() => {
+    import("lav-css/lav.js");
+  }, []);
+  return null;
+}`)}`,
   },
   {
     id: "write",
@@ -222,13 +231,14 @@ ${codeBox(`body {
   {
     id: "theme",
     name: "ライトとダーク",
-    body: `<p>指定がなければOSの設定に従います。固定するときは data-theme に light か dark を書きます。</p>
+    body: `<p>指定がなければOSの設定に従います。固定するときは html タグの data-theme に light か dark を書きます。ほかの要素に付けると、ViteやNext.jsでビルドしたときに効かなくなります。</p>
 ${codeBox('<html data-theme="light">')}`,
   },
   {
     id: "browsers",
     name: "対応ブラウザ",
-    body: "<p>CSSの light-dark() に対応したブラウザが必要です。主要なブラウザは、2024年5月以降の版で対応しています。</p>",
+    body: `<p>light-dark() と popover を使っているので、2024年5月以降のブラウザが必要です。</p>
+<p>モーダルダイアログとドロワーを開くボタンは command 属性を使っていて、Chrome 135、Safari 26.2、Firefox 144から動きます。それより古いブラウザでも開くには、JavaScriptで showModal() を呼びます。</p>`,
   },
 ];
 
