@@ -3,6 +3,12 @@
  * 読み込むだけで動く。数字の書き換えそのものは、使う側で行う。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 const readPage = (text) => Number.parseInt(text.replaceAll(",", ""), 10);
 
 const observer = new MutationObserver((records) => {
@@ -23,7 +29,7 @@ const observer = new MutationObserver((records) => {
     counter.animate(
       { opacity: [0, 1], translate: [`${distance}px 0`, "0 0"] },
       {
-        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
+        duration: readDuration(style, "--lav-duration-slow") * 0.7,
         easing: style.getPropertyValue("--lav-ease-spring").trim(),
       },
     );

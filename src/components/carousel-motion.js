@@ -3,6 +3,12 @@
  * carousel.js と一緒に読み込むだけで動く。画像の入れ替えそのものは、そちらが行う。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 /** 直前の操作で決まった向き（1: 次へ、-1: 前へ）と、指で動かした量 */
 const intents = new WeakMap();
 const running = new WeakMap();
@@ -14,7 +20,7 @@ function readTiming(element) {
   return {
     motion: Number.parseFloat(style.getPropertyValue("--lav-motion")),
     options: {
-      duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.8,
+      duration: readDuration(style, "--lav-duration-slow") * 0.8,
       easing: style.getPropertyValue("--lav-ease-out").trim(),
       fill: "both",
     },

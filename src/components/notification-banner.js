@@ -3,6 +3,12 @@
  * 読み込むだけで、ページ内のすべての「閉じる」ボタンで動く
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 const closing = new WeakSet();
 
 /** 並びの中で、枠と一緒に消える隙間を先に詰めるための相手と量 */
@@ -26,7 +32,7 @@ export async function closeNotificationBanner(banner) {
 
   const style = getComputedStyle(banner);
   const options = {
-    duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
+    duration: readDuration(style, "--lav-duration-slow") * 0.7,
     easing: style.getPropertyValue("--lav-ease-out").trim(),
     fill: "forwards",
   };

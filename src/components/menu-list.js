@@ -4,6 +4,12 @@
  * data-expanded と aria-expanded、子メニューの hidden を切り替える
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 const running = new WeakMap();
 
 export function toggleMenuList(item, expand = item.getAttribute("aria-expanded") !== "true") {
@@ -24,7 +30,7 @@ export function toggleMenuList(item, expand = item.getAttribute("aria-expanded")
       { ...to, overflow: "clip" },
     ],
     {
-      duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.7,
+      duration: readDuration(style, "--lav-duration-slow") * 0.7,
       easing: style.getPropertyValue(expand ? "--lav-ease-out" : "--lav-ease-in-out").trim(),
     },
   );

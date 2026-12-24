@@ -3,6 +3,12 @@
  * tab.js か tab-aria.js と一緒に読み込む。切り替えそのものは、そちらが行う。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 const running = new WeakMap();
 
 function findSelected(tabs) {
@@ -45,7 +51,7 @@ function follow(event) {
     panels.style.setProperty("--lav-tab-direction", Math.sign(to - from));
 
     const style = getComputedStyle(panels);
-    const slow = Number.parseFloat(style.getPropertyValue("--lav-duration-slow"));
+    const slow = readDuration(style, "--lav-duration-slow");
     const easeOut = style.getPropertyValue("--lav-ease-out").trim();
     const easeSpring = style.getPropertyValue("--lav-ease-spring").trim();
     const bar = measureBar(tabs[to], list);

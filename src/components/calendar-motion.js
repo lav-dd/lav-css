@@ -3,6 +3,12 @@
  * calendar.js と一緒に読み込むだけで動く。
  */
 
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 /** 並んでいる日付から、年と月を通し番号で読む */
 function readMonth(rows) {
   for (const row of rows) {
@@ -16,7 +22,7 @@ function slide(calendar, tbody, direction) {
   const style = getComputedStyle(calendar);
   const motion = Number.parseFloat(style.getPropertyValue("--lav-motion"));
   const options = {
-    duration: Number.parseFloat(style.getPropertyValue("--lav-duration-slow")) * 0.8,
+    duration: readDuration(style, "--lav-duration-slow") * 0.8,
     easing: style.getPropertyValue("--lav-ease-spring").trim(),
     fill: "backwards",
   };

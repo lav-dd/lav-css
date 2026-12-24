@@ -686,7 +686,7 @@ export class ComboboxSelect extends HTMLElement {
     copy.animate(
       { opacity: [1, 0], scale: ["1 1", `1 ${1 - 0.12 * motion}`] },
       {
-        duration: Number.parseFloat(style.getPropertyValue("--lav-duration-base")),
+        duration: readDuration(style, "--lav-duration-base"),
         easing: style.getPropertyValue("--lav-ease-in-out").trim(),
         fill: "forwards",
       },
@@ -1377,6 +1377,12 @@ export class ComboboxSelect extends HTMLElement {
 }
 
 customElements.define("dads-combobox-select", ComboboxSelect);
+
+/** 時間の変数をミリ秒で読む。CSSをまとめるツールは、620ms を .62s に書き換えることがある */
+function readDuration(style, name) {
+  const value = style.getPropertyValue(name).trim();
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
 
 /** DOMに依存しない検索・選択済みフィルターの判定。 */
 export function matchesOption(item, query, showSelectedOnly) {
