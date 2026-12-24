@@ -1,0 +1,48 @@
+/* 引用ブロック。かぎ括弧が、内側から外へ開く */
+
+.dads-blockquote {
+  position: relative;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  color: var(--lav-color-text);
+}
+
+.dads-blockquote::before,
+.dads-blockquote::after {
+  position: absolute;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0 solid var(--lav-color-link);
+  content: "";
+  animation: lav-blockquote-open var(--lav-duration-slow) var(--lav-ease-spring) backwards;
+}
+
+.dads-blockquote::before {
+  --_from: 14px;
+  top: 0;
+  left: 0;
+  border-width: 3px 0 0 3px;
+}
+
+.dads-blockquote::after {
+  --_from: -14px;
+  right: 0;
+  bottom: 0;
+  border-width: 0 3px 3px 0;
+}
+
+@keyframes lav-blockquote-open {
+  from {
+    opacity: 0;
+    translate: calc(var(--_from) * var(--lav-motion)) calc(var(--_from) * var(--lav-motion));
+  }
+}
+
+.dads-blockquote > *:first-child {
+  margin-top: 0 !important;
+}
+
+.dads-blockquote > *:last-child {
+  margin-bottom: 0 !important;
+}

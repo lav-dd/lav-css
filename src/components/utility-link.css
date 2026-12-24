@@ -1,0 +1,66 @@
+/* ユーティリティーリンク。補助的な、目立たせないリンク */
+
+.dads-utility-link:any-link {
+  display: block;
+  width: fit-content;
+  border-radius: var(--border-radius-4);
+  color: var(--lav-color-text-muted);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-wrap: pretty;
+  transition: color var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-utility-link:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-utility-link__lead-icon,
+.dads-utility-link__tail-icon {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.15em;
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-utility-link__label {
+  background:
+    linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 2px,
+    linear-gradient(
+        color-mix(in srgb, currentcolor 55%, transparent),
+        color-mix(in srgb, currentcolor 55%, transparent)
+      )
+      no-repeat 0 100% / 100% 1px;
+  padding-bottom: 0.1em;
+  transition: background-size calc(var(--lav-duration-base) * 1.6) var(--lav-ease-out);
+}
+
+@media (hover: hover) {
+  .dads-utility-link:hover {
+    color: var(--lav-color-link-hover);
+  }
+
+  .dads-utility-link:hover .dads-utility-link__label {
+    background-size:
+      100% 2px,
+      100% 1px;
+  }
+
+  .dads-utility-link:hover .dads-utility-link__tail-icon {
+    translate: calc(2px * var(--lav-motion)) calc(-2px * var(--lav-motion));
+  }
+}
+
+@media (forced-colors: active) {
+  .dads-utility-link__label {
+    background: none;
+    text-decoration: underline;
+  }
+}

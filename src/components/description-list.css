@@ -1,0 +1,37 @@
+/*
+ * 説明リスト
+ * data-marker: bullet / custom（<dt> の先頭の <span> に番号やアイコンを書く）
+ */
+
+.dads-description-list {
+  display: grid;
+  gap: 0.75rem 0;
+  margin-block: 1rem;
+  color: var(--lav-color-text);
+  overflow-wrap: anywhere;
+}
+
+.dads-description-list dt {
+  font-weight: bold;
+}
+
+.dads-description-list dt::marker {
+  color: var(--lav-color-link);
+}
+
+.dads-description-list[data-marker="bullet"] dt {
+  display: list-item;
+  margin-left: 2rem;
+  list-style-type: disc;
+}
+
+.dads-description-list[data-marker="custom"] dt > span:first-child {
+  display: inline-block;
+  min-width: 2rem;
+  color: var(--lav-color-link);
+}
+
+.dads-description-list dd {
+  margin-left: 2rem;
+  color: var(--lav-color-text-muted);
+}
