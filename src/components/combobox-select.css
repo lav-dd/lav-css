@@ -171,11 +171,12 @@
 /* ---- 開いた面 ---- */
 
 /*
- * 位置と高さはスクリプトが style に書く。上下どちらに開いても
- * ボタンとの間が空くように、上下に透明な枠線を付ける
+ * 位置と高さはスクリプトが style に書く。ページに置くので、開いたまま
+ * スクロールするとボタンと一緒に流れる。上下どちらに開いてもボタンとの
+ * 間が空くように、上下に透明な枠線を付ける
  */
 .dads-combobox-select__picker {
-  position: fixed;
+  position: absolute;
   right: auto;
   bottom: auto;
   display: none;
