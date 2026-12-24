@@ -1,0 +1,16 @@
+/* ランゲージセレクター。menu-list-box.css と language-selector.js も使う */
+
+.dads-language-selector {
+  display: block;
+  width: fit-content;
+}
+
+.dads-language-selector__check {
+  visibility: hidden;
+}
+
+[aria-current] > .dads-language-selector__check {
+  visibility: visible;
+  animation: lav-pop var(--lav-duration-slow) var(--lav-ease-bounce)
+    calc(180ms * var(--lav-motion)) backwards;
+}

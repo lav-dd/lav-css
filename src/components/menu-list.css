@@ -102,6 +102,11 @@
   flex-shrink: 0;
 }
 
+/* 色の指定がないアイコンも、文字と同じ色にする */
+.dads-menu-list__front-icon:not([fill]) {
+  fill: currentcolor;
+}
+
 .dads-menu-list__tail-icon {
   display: inline-block;
   vertical-align: -0.15em;

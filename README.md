@@ -52,12 +52,20 @@
 | 箇条書きリスト | `list.css` | `dads-list` |
 | 目次 | `toc.css` | `dads-toc` |
 | カルーセル | `carousel.css`、画像1枚のものは `carousel-single.css` | `dads-carousel` |
+| 引用ブロック | `blockquote.css` | `dads-blockquote` |
+| 説明リスト | `description-list.css` | `dads-description-list` |
+| ディバイダー | `divider.css` | `dads-divider` |
+| 画像 | `image.css` | `dads-image` |
+| 緊急時バナー | `emergency-banner.css` | `dads-emergency-banner` |
+| ユーティリティーリンク | `utility-link.css` | `dads-utility-link` |
+| メニューリストボックス | `menu-list-box.css`（中の項目は `menu-list.css`） | `dads-menu-list-box` |
+| ランゲージセレクター | `language-selector.css`（`menu-list-box.css` と `menu-list.css` も使う） | `dads-language-selector` |
 
 HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と同じです。
 
 ### スクリプトが要る部品
 
-次の13個は、DADSのスクリプトです。使うものだけ読み込みます。3つだけ中身を変えていて、ほかは元のままです。
+次の15個は、DADSのスクリプトです。使うものだけ読み込みます。3つだけ中身を変えていて、ほかは元のままです。
 
 - `combobox-select.js`: 面の位置の決め方と、閉じるときの動きを変えています。開いたままスクロールしてもボタンと一緒に動き、Safariでも薄くなりながら閉じます。
 - `calendar.js`: ボタンに `type="button"` を補います。DADSのHTMLには `type` がなく、フォームの中で日付や月のボタンを押すと送信されるためです。
@@ -78,6 +86,8 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 | `file-upload.js` | ファイルを選び、数、大きさ、種類を確かめて一覧に出す |
 | `mega-menu.js` | メガメニューの面を、開いたボタンの下に置く |
 | `carousel.js` | カルーセルの画像を切り替える |
+| `menu-list-box.js` | メニューリストボックスを開閉し、矢印キーで項目を移る |
+| `language-selector.js` | ランゲージセレクターを開閉し、矢印キーで項目を移る |
 
 ```html
 <script type="module" src="src/components/switch-on-off.js"></script>
@@ -94,6 +104,8 @@ HTMLの書き方は[DADSのHTML版](https://design.digital.go.jp/dads/html/)と�
 ファイルアップロードには、lavのスクリプト `file-upload-motion.js` があります。ファイルを足したり外したりすると、一覧とエラーの高さがなめらかに変わります。
 
 メガメニューには、lavのスクリプト `mega-menu-motion.js` があります。Safariでも、薄くなりながら閉じるようになります。ほかのブラウザでは、CSSだけで同じように閉じます。
+
+メニューリストボックスとランゲージセレクターには、lavのスクリプト `menu-list-box-motion.js` があります。面が薄くなりながら閉じ、画面の右にはみ出すときは左へずれます。
 
 カルーセルには、lavのスクリプト `carousel-motion.js` があります。画像が進む向きに滑り、スマートフォンでは指で左右に払っても送れます。
 

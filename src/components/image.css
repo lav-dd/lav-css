@@ -1,0 +1,91 @@
+/*
+ * 画像
+ * data-full-width: 幅いっぱい　data-bordered: 枠線　キャプションの data-style: dashed / solid
+ */
+
+.dads-image {
+  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.dads-image[data-full-width],
+.dads-image[data-full-width] .dads-image__img {
+  width: 100%;
+}
+
+.dads-image__image-area {
+  display: block;
+  overflow: clip;
+  border-radius: var(--lav-radius-tile);
+}
+
+.dads-image__image-area[data-bordered] {
+  outline: 1px solid var(--lav-color-border-control);
+  outline-offset: -1px;
+}
+
+.dads-image__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* リンク付き。画像が枠の中でゆっくり寄る */
+
+.dads-image__image-area:any-link {
+  outline: 1px solid var(--lav-color-link);
+  outline-offset: -1px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--lav-duration-slow) var(--lav-ease-spring),
+    box-shadow var(--lav-duration-slow) var(--lav-ease-out);
+}
+
+.dads-image__image-area:any-link .dads-image__img {
+  transition: scale calc(var(--lav-duration-slow) * 1.4) var(--lav-ease-out);
+}
+
+@media (hover: hover) {
+  .dads-image__image-area:any-link:hover {
+    outline-width: 3px;
+    outline-offset: -3px;
+    box-shadow: var(--lav-shadow-lift);
+  }
+
+  .dads-image__image-area:any-link:hover .dads-image__img {
+    scale: calc(1 + 0.05 * var(--lav-motion));
+  }
+}
+
+.dads-image__image-area:any-link:active {
+  scale: calc(1 - 0.02 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
+}
+
+.dads-image__image-area:any-link:focus-visible {
+  outline: 3px solid var(--lav-color-focus);
+  outline-offset: 2px;
+  animation: lav-focus var(--lav-duration-base) var(--lav-ease-out);
+}
+
+.dads-image__caption {
+  contain: inline-size;
+  margin: 0.5rem 0 0;
+  border-radius: var(--lav-radius-field);
+  padding: 0.5rem 1rem;
+  color: var(--lav-color-text-muted);
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: var(--font-family-sans);
+  letter-spacing: 0.02em;
+}
+
+.dads-image__caption[data-style="dashed"] {
+  border: 1px dashed var(--lav-color-border-control);
+}
+
+.dads-image__caption[data-style="solid"] {
+  border: 1px solid var(--lav-color-border-control);
+}
