@@ -368,7 +368,7 @@ code {
   min-height: 0;
 }
 
-.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box) {
+.demo > :is(.dads-form-control-label, .dads-notification-banner, .dads-select, .dads-card-example-1, .dads-accordion, .dads-disclosure, .dads-notice-block, .dads-resource-list, .dads-tab, dads-scroll-shadow, .dads-menu-list, .dads-step-navigation, .dads-search-box, .dads-file-upload) {
   width: 100%;
 }
 
@@ -378,6 +378,20 @@ code {
 
 .demo textarea {
   resize: none;
+}
+
+/* 一覧では高さが決まっているので、枠だけ見せる */
+.tile .dads-file-upload__drop-area {
+  padding-block: 0.75rem;
+}
+
+.tile .dads-file-upload__select-summary {
+  display: none;
+}
+
+/* 開いたカレンダーを、次のタイルやカードより前に出す */
+:is(.tile, .motion):has(.dads-date-picker__calendar-button[aria-expanded="true"], .dads-date-picker__calendar-popover[data-closing]) {
+  z-index: 2;
 }
 
 .chips {

@@ -215,11 +215,19 @@ const startIndex = () => {
       const bar = $("dads-progress-indicator", t);
       bar.value = bar.value >= 100 ? 0 : Math.min(100, bar.value + 35);
     },
+    /* 次の月と前の月を交互に出す */
+    calendar: (t) => $(turn % 2 ? "[data-js-next-month-button]" : "[data-js-prev-month-button]", t).click(),
+    async "file-upload"(t) {
+      const area = $("[data-js-drop-area]", t);
+      area.dataset.dragover = "true";
+      await wait(1300);
+      delete area.dataset.dragover;
+    },
     heading: (t) => restart($(".dads-heading", t)),
     "step-navigation": (t) => restart($(".dads-step-navigation", t)),
   };
   /* 自動再生中だけ .is-hover などを付ける要素 */
-  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"] };
+  const marks = { button: [".dads-button", "is-hover"], breadcrumb: [".dads-breadcrumb__link", "is-hover"], card: [".dads-card-example-1", "is-hover"], link: [".dads-link", "is-hover"], select: ["select", "is-open"], "input-text": ["input", "is-focus"], "form-control-label": ["input", "is-focus"], textarea: ["textarea", "is-focus"], "combobox-select": [".dads-combobox-select__trigger", "is-focus"], "resource-list": [".dads-resource-list__body", "is-hover"], table: ["tbody tr", "is-hover"], "modal-dialog": [".dads-button", "is-hover"], "menu-list": ["li:last-child > a", "is-hover"], drawer: [".dads-hamburger-menu-button", "is-hover"], "hamburger-menu-button": [".dads-hamburger-menu-button:last-child", "is-hover"], "search-box": ["input", "is-focus"], "page-navigation": ['[data-control="next"]', "is-hover"], "date-picker": [".dads-date-picker__calendar-button", "is-hover"] };
 
   const cool = () => {
     run++;
@@ -230,7 +238,7 @@ const startIndex = () => {
     }
   };
   /* まだ動いていないものを、隣が続かない順で選ぶ */
-  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation"];
+  const order = ["switch", "card", "button", "checkbox", "notification-banner", "chip-label", "textarea", "radio", "accordion", "heading", "input-text", "breadcrumb", "link", "form-control-label", "disclosure", "resource-list", "notice-block", "tab", "select", "table", "combobox-select", "modal-dialog", "step-navigation", "drawer", "menu-list", "hamburger-menu-button", "progress-indicator", "search-box", "page-navigation", "calendar", "date-picker", "file-upload"];
   const played = (t) => Number(t.dataset.played ?? order.indexOf(t.dataset.tile) - order.length);
   const step = () => {
     if (document.hidden) return;
@@ -304,7 +312,7 @@ const patch = (live, before, after) => {
       target.replaceWith(document.importNode(next, true));
       return;
     }
-    if (["dads-combobox-select", "dads-tab", "dads-tab-aria"].includes(old.localName)) {
+    if (["dads-combobox-select", "dads-tab", "dads-tab-aria", "dads-calendar", "dads-date-picker", "dads-file-upload"].includes(old.localName)) {
       target.replaceWith(document.importNode(next, true));
       return;
     }
@@ -380,6 +388,35 @@ const startComponent = (component) => {
       await closeDialog(dialog);
       dialog.classList.remove("is-slow");
     },
+    async collapse(el) {
+      if (el.ariaExpanded === "true") el.click();
+    },
+    async month(el, ms) {
+      $("[data-js-next-month-button]", el).click();
+      await wait(ms + 700);
+      $("[data-js-prev-month-button]", el).click();
+    },
+    async date(el, ms) {
+      $$("[data-js-date-button]:enabled", el)[9].click();
+      await wait(ms + 700);
+      $("[data-js-delete-button]", el).click();
+    },
+    async choose(el, ms) {
+      $$("[data-js-date-button]:enabled", el)[9].click();
+      await wait(ms + 700);
+      for (const input of $$("input", el)) input.value = "";
+    },
+    async drag(el, ms) {
+      el.dataset.dragover = "true";
+      await wait(ms + 900);
+      delete el.dataset.dragover;
+    },
+    async attach(el, ms, name = "領収書.pdf") {
+      el.addFiles([new File(["lav".repeat(9000)], name)]);
+      await wait(ms + 900);
+      el.removeFile(el.files[0]?.id);
+    },
+    reject: (el, ms) => plays.attach(el, ms, "会議の録画.mov"),
     async grow(el, ms) {
       el.value = 80;
       await wait(ms + 700);
@@ -413,6 +450,12 @@ const startComponent = (component) => {
       target.classList.add("is-active");
       await wait(300);
       target.classList.remove("is-active");
+    }
+    /* 開いてから見せる動き */
+    if (play === "collapse" || play === "choose") {
+      const button = $(".dads-date-picker__calendar-button", box);
+      if (button.ariaExpanded !== "true") button.click();
+      await wait(isOn(slow) ? 3600 : 900);
     }
     const dot = $(".curve g", card);
     dot.animate([{ transform: "none" }, { transform: "translateX(264px)" }], { duration, fill: "forwards" });

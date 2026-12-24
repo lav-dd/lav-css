@@ -115,7 +115,7 @@ const page = ({ title, description, id, body, scripts = "" }) => `<!DOCTYPE html
 <link rel="stylesheet" href="src/lav.css">
 <link rel="stylesheet" href="states.css">
 <link rel="stylesheet" href="site.css">
-${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab", "tab-aria", "tab-motion", "scroll-shadow", "menu-list", "dialog-motion", "page-navigation-motion", "progress-indicator"].map((name) => `<script type="module" src="src/components/${name}.js"></script>`).join("\n")}
+${["switch-on-off", "switch-mode", "textarea-counter", "combobox-select", "tab", "tab-aria", "tab-motion", "scroll-shadow", "menu-list", "dialog-motion", "page-navigation-motion", "progress-indicator", "calendar", "calendar-motion", "date-picker", "date-picker-motion", "file-upload", "file-upload-motion"].map((name) => `<script type="module" src="src/components/${name}.js"></script>`).join("\n")}
 <script type="module" src="site.js"></script>
 </head>
 <body data-page="${id}">
