@@ -378,15 +378,17 @@ dads-scroll-shadow:focus-visible {
 
 .dads-scroll-shadow__left,
 .dads-scroll-shadow__right {
+  /* ダークモードでは暗い影が背景に溶けるので、明るい紫にする */
+  --_shadow: light-dark(rgb(27 18 60 / 0.28), rgb(196 176 255 / 0.4));
   z-index: 1;
 }
 
 .dads-scroll-shadow__left {
-  background: linear-gradient(to right, rgb(27 18 60 / 0.28), transparent) !important;
+  background: linear-gradient(to right, var(--_shadow), transparent) !important;
 }
 
 .dads-scroll-shadow__right {
-  background: linear-gradient(to left, rgb(27 18 60 / 0.28), transparent) !important;
+  background: linear-gradient(to left, var(--_shadow), transparent) !important;
 }
 
 @media (forced-colors: active) {
