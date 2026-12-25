@@ -101,6 +101,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 「次の月」などを続けて押したときに、iPhoneがダブルタップとみなして拡大するのを防ぐ */
+[class*="dads-"]:is(a, button, summary, label) {
+  touch-action: manipulation;
+}
+
+/*
+ * ドロワーやモーダルダイアログの外を指でなぞっても、後ろのページを動かさない。
+ * マウスの端末では、スクロールバーが消えて横にずれるので止めない
+ */
+@media (hover: none) {
+  html:has(:is(.dads-drawer, .dads-modal-dialog):modal) {
+    overflow: hidden;
+  }
+}
+
 /*
  * 指でのタップは0.1秒ほどで終わり、iPhoneでは :active が続けて2回付く。
  * そのままだと2回光るので、すぐに押した見た目にし、離してから --lav-tap-hold だけ待って戻す。
