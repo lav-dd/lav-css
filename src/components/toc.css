@@ -87,6 +87,7 @@
   color: inherit;
   transition:
     color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
     background-size calc(var(--lav-duration-base) * 1.6) var(--lav-ease-out);
 }
 

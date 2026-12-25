@@ -392,6 +392,12 @@ main {
   resize: none;
 }
 
+/* タッチの端末で「押したとき」を再生するとき、motion.css の待ち時間を入れない */
+.motion :is(#_, .is-active),
+.motion :is(#_, .is-active)::before {
+  transition-delay: 0s;
+}
+
 /* 開いたカレンダーとメニューを、次の行より前に出す */
 :is(.tile, .plate, .motion, .example):has(.dads-menu-list-box__opener[aria-expanded="true"], .dads-menu-list-box__popup[data-closing], .dads-date-picker__calendar-button[aria-expanded="true"], .dads-date-picker__calendar-popover[data-closing]) {
   position: relative;

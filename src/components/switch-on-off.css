@@ -69,7 +69,7 @@
 .dads-switch-on-off__thumb circle {
   transform-box: fill-box;
   transform-origin: left;
-  transition: transform var(--lav-duration-slow) var(--lav-ease-spring);
+  transition: transform var(--lav-duration-slow) var(--lav-ease-spring) var(--lav-tap-hold);
 }
 
 .dads-switch-on-off__button[aria-checked="true"]
@@ -82,6 +82,8 @@
   .dads-switch-on-off__thumb
   circle {
   transform: scaleX(calc(1 + 0.28 * var(--lav-motion)));
+  transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-switch-on-off__icon {

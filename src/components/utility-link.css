@@ -12,7 +12,9 @@
   letter-spacing: 0;
   text-decoration: none;
   text-wrap: pretty;
-  transition: color var(--lav-duration-base) var(--lav-ease-out);
+  transition:
+    color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-utility-link:focus-visible {

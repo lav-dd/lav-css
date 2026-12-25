@@ -114,7 +114,7 @@
 }
 
 .dads-page-navigation [data-control] svg {
-  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring) var(--lav-tap-hold);
 }
 
 @media (hover: hover) {
@@ -137,12 +137,14 @@
   background-color: var(--lav-color-soft-active);
   scale: calc(1 - 0.1 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-page-navigation .dads-button[data-control]:active .dads-button__icon:is(:first-child, :last-child),
 .dads-page-navigation__arrow-button:is(:any-link, :enabled):active svg {
   translate: calc(6px * var(--_direction, 0) * var(--lav-motion)) 0;
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 /* 矢印のある側の余白をつめる */

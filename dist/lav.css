@@ -318,6 +318,7 @@
   --lav-duration-fast: 140ms;
   --lav-duration-base: 260ms;
   --lav-duration-slow: 620ms;
+  --lav-tap-hold: 0s;
   --lav-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --lav-ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
   --lav-ease-spring: linear(0, 0.044, 0.153, 0.297, 0.452, 0.602, 0.736, 0.848, 0.937, 1.001, 1.045, 1.071, 1.082, 1.083, 1.077, 1.066, 1.053, 1.041, 1.028, 1.018, 1.009, 1.003, 0.998, 0.995, 0.994, 0.993, 0.993, 0.994, 1);
@@ -332,6 +333,13 @@
   --lav-space-32: 2rem;
   --lav-space-48: 3rem;
   --lav-space-64: 4rem;
+}
+
+/* 指でタップする端末では、離してからこの時間だけ押した見た目を残す。理由は motion.css に書いた */
+@media (hover: none) {
+  :root {
+    --lav-tap-hold: 100ms;
+  }
 }
 
 /* 端末で「視差効果を減らす」などを選んでいる人には、動きを見せない */
@@ -357,6 +365,7 @@
  * lav-enter: 表示されたときに、下からふわっと出る
  * lav-stagger: 直下の子を、1つずつ順番に出す
  * lav-reveal: スクロールで見えてきたときに出る（対応ブラウザだけ。ほかでは最初から見える）
+ * 最後に、指でタップしたときの見え方をまとめて決めている
  */
 
 @keyframes lav-enter {
@@ -446,6 +455,45 @@
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
+  }
+}
+
+/* iPhoneがタップ中に重ねる灰色の四角を消す。押したことは、部品の色や大きさで示す */
+[class*="dads-"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * 指でのタップは0.1秒ほどで終わり、iPhoneでは :active が続けて2回付く。
+ * そのままだと2回光るので、すぐに押した見た目にし、離してから --lav-tap-hold だけ待って戻す。
+ * 中のアイコンなどが動く部品は、それぞれのCSSで同じ変数を使う。
+ * :is() の #_ は、部品側の transition より優先させるために書いている
+ */
+@media (hover: none) {
+  :is(#_, [class*="dads-"]):is(a, button, summary, .dads-checkbox__checkbox, .dads-radio__radio),
+  :is(#_, [class*="dads-"]):is(a, button)::before {
+    transition-delay: var(--lav-tap-hold);
+  }
+
+  :is(#_, [class*="dads-"]):is(a, button, summary):active,
+  :is(#_, [class*="dads-"]):is(a, button):active::before,
+  :is(#_, .dads-checkbox):active .dads-checkbox__checkbox,
+  :is(#_, .dads-radio):active .dads-radio__radio {
+    transition-delay: 0s;
+  }
+
+  :is(#_, [class*="dads-"]):is(a, button, summary):active {
+    transition-duration: calc(var(--lav-duration-fast) / 2);
+  }
+
+  /* 文字のリンクは、下線を引き終わる前に指が離れるので、背景の色で示す */
+  :is(#_, .dads-link, .dads-breadcrumb__link, .dads-utility-link):active {
+    background-color: var(--lav-color-soft);
+  }
+
+  /* 選択中と同じ淡い色にとどめ、強く光らせない */
+  :is(.dads-menu-list__item, .dads-horizontal-menu__item-inner, .dads-mega-menu__banner):active:active {
+    background-color: var(--lav-color-soft);
   }
 }
 /* 画面には出さず、読み上げにだけ使う文字 */
@@ -549,7 +597,7 @@
     background-color var(--lav-duration-base) var(--lav-ease-out),
     color var(--lav-duration-base) var(--lav-ease-out),
     rotate var(--lav-duration-slow) var(--lav-ease-spring),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-accordion__icon-svg {
@@ -578,6 +626,7 @@
 .dads-accordion__summary:active .dads-accordion__icon {
   scale: calc(1 - 0.12 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 /* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */
@@ -777,6 +826,7 @@
   text-decoration: none;
   transition:
     color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
     background-size calc(var(--lav-duration-base) * 1.6) var(--lav-ease-out);
 }
 
@@ -788,7 +838,6 @@
 }
 
 .dads-breadcrumb__link:active {
-  background-size: 100% 2px;
   color: var(--lav-color-link-hover);
 }
 
@@ -2514,6 +2563,12 @@
   max-width: 100%;
   overflow: clip;
   border-radius: var(--lav-radius-card);
+  transition: scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-carousel-single__link:any-link:active {
+  scale: calc(1 - 0.02 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
 }
 
 .dads-carousel-single__image {
@@ -2642,13 +2697,14 @@
   cursor: inherit;
   transition:
     border-color var(--lav-duration-base) var(--lav-ease-out),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-checkbox:active
   .dads-checkbox__input:not(:disabled, [aria-disabled="true"]) {
   scale: calc(1 - 0.18 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-checkbox__input:focus-visible {
@@ -3364,7 +3420,7 @@
   transition:
     background-color var(--lav-duration-base) var(--lav-ease-out),
     border-color var(--lav-duration-base) var(--lav-ease-out),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-combobox-select__option-check > svg {
@@ -3387,6 +3443,7 @@
   .dads-combobox-select__option-check {
   scale: calc(1 - 0.18 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 @media (hover: hover) {
@@ -3956,7 +4013,7 @@
   transition:
     color var(--lav-duration-base) var(--lav-ease-out),
     rotate var(--lav-duration-slow) var(--lav-ease-spring),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-disclosure__icon-triangle {
@@ -3986,6 +4043,7 @@
 .dads-disclosure__summary:active .dads-disclosure__icon {
   scale: calc(1 - 0.12 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 /* 開閉。高さは行の 0fr と 1fr で動かす。閉じ終わるまで中身を残す */
@@ -5596,6 +5654,7 @@
   text-decoration: none;
   transition:
     color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
     background-size calc(var(--lav-duration-base) * 1.6) var(--lav-ease-out);
 }
 
@@ -7144,7 +7203,7 @@
 }
 
 .dads-page-navigation [data-control] svg {
-  transition: translate var(--lav-duration-slow) var(--lav-ease-spring);
+  transition: translate var(--lav-duration-slow) var(--lav-ease-spring) var(--lav-tap-hold);
 }
 
 @media (hover: hover) {
@@ -7167,12 +7226,14 @@
   background-color: var(--lav-color-soft-active);
   scale: calc(1 - 0.1 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-page-navigation .dads-button[data-control]:active .dads-button__icon:is(:first-child, :last-child),
 .dads-page-navigation__arrow-button:is(:any-link, :enabled):active svg {
   translate: calc(6px * var(--_direction, 0) * var(--lav-motion)) 0;
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 /* 矢印のある側の余白をつめる */
@@ -7539,6 +7600,7 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
 .dads-radio:active .dads-radio__input:not(:disabled, [aria-disabled="true"]) {
   scale: calc(1 - 0.18 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-radio__input {
@@ -7559,7 +7621,7 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
   border: var(--_radio-border-width) solid var(--_border-color);
   transition:
     border-color var(--lav-duration-base) var(--lav-ease-out),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-radio__input:focus-visible {
@@ -8664,7 +8726,7 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
     background-color var(--lav-duration-base) var(--lav-ease-out),
     border-color var(--lav-duration-base) var(--lav-ease-out),
     color var(--lav-duration-base) var(--lav-ease-out),
-    scale var(--lav-duration-slow) var(--lav-ease-bounce);
+    scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-step-navigation[data-size="small"] .dads-step-navigation__number {
@@ -8832,6 +8894,7 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
 .dads-step-navigation__header:is(:any-link, :enabled):active .dads-step-navigation__number {
   scale: calc(1 - 0.08 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-step-navigation__header:focus-visible {
@@ -9290,7 +9353,7 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
 .dads-switch-on-off__thumb circle {
   transform-box: fill-box;
   transform-origin: left;
-  transition: transform var(--lav-duration-slow) var(--lav-ease-spring);
+  transition: transform var(--lav-duration-slow) var(--lav-ease-spring) var(--lav-tap-hold);
 }
 
 .dads-switch-on-off__button[aria-checked="true"]
@@ -9303,6 +9366,8 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
   .dads-switch-on-off__thumb
   circle {
   transform: scaleX(calc(1 + 0.28 * var(--lav-motion)));
+  transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 .dads-switch-on-off__icon {
@@ -9473,12 +9538,13 @@ dads-progress-indicator[value="100"] :is(.dads-progress-indicator__spinner, .dad
   padding: 0.625rem var(--_bar-inset) 0.75rem;
   line-height: 1.2;
   letter-spacing: 0;
-  transition: scale var(--lav-duration-slow) var(--lav-ease-bounce);
+  transition: scale var(--lav-duration-slow) var(--lav-ease-bounce) var(--lav-tap-hold);
 }
 
 .dads-tab__tab:active > span {
   scale: calc(1 - 0.05 * var(--lav-motion));
   transition-duration: var(--lav-duration-fast);
+  transition-delay: 0s;
 }
 
 @media (hover: hover) {
@@ -10202,6 +10268,7 @@ dads-scroll-shadow:focus-visible {
   color: inherit;
   transition:
     color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out),
     background-size calc(var(--lav-duration-base) * 1.6) var(--lav-ease-out);
 }
 
@@ -10242,7 +10309,9 @@ dads-scroll-shadow:focus-visible {
   letter-spacing: 0;
   text-decoration: none;
   text-wrap: pretty;
-  transition: color var(--lav-duration-base) var(--lav-ease-out);
+  transition:
+    color var(--lav-duration-base) var(--lav-ease-out),
+    background-color var(--lav-duration-base) var(--lav-ease-out);
 }
 
 .dads-utility-link:focus-visible {

@@ -16,6 +16,12 @@
   max-width: 100%;
   overflow: clip;
   border-radius: var(--lav-radius-card);
+  transition: scale var(--lav-duration-slow) var(--lav-ease-spring);
+}
+
+.dads-carousel-single__link:any-link:active {
+  scale: calc(1 - 0.02 * var(--lav-motion));
+  transition-duration: var(--lav-duration-fast);
 }
 
 .dads-carousel-single__image {
