@@ -72,7 +72,9 @@ export async function closeNotificationBanner(banner) {
 }
 
 document.addEventListener("click", (event) => {
-  const button = event.target.closest(".dads-notification-banner__close");
+  const button = event.target.closest(
+    ".dads-notification-banner__close, .dads-notification-banner__mobile-close",
+  );
   const banner = button?.closest(".dads-notification-banner");
   if (banner) closeNotificationBanner(banner);
 });

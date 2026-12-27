@@ -248,6 +248,19 @@
   height: 2.75rem;
 }
 
+/* 2つの閉じるボタンを __close、__mobile-close の順に並べると、幅に合わせて片方だけが出る */
+@media (width < 48rem) {
+  .dads-notification-banner__close:has(+ .dads-notification-banner__mobile-close) {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .dads-notification-banner__close + .dads-notification-banner__mobile-close {
+    display: none;
+  }
+}
+
 .dads-notification-banner__body {
   display: grid;
   row-gap: 0.375rem;

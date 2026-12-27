@@ -1471,7 +1471,7 @@ ${["富良野のラベンダー畑|北海道。7月が見頃です。", "たん�
       ["data-style", ["standard", "color-chip"], "color-chipは左に帯が付く"],
       ["hidden", [], "閉じた状態。スクリプトを使わずに付けると、薄くなって消える"],
       ["dads-notification-banner__actions", [], "ボタンを並べる場所。中のボタンは種類に合わせた色になる"],
-      ["dads-notification-banner__mobile-close", [], "狭い画面用の、アイコンだけの閉じるボタン"],
+      ["dads-notification-banner__mobile-close", [], "狭い画面用の、アイコンだけの閉じるボタン。__close のすぐ後ろに並べると、幅48rem未満ではこちらだけが出る"],
     ],
     scripts: ["notification-banner.js"],
     scriptNote: "「閉じる」を使うときは、CSSのほかに次のファイルを読み込みます。自分のコードから閉じるときは、このファイルの closeNotificationBanner(要素) を呼びます。",
